@@ -677,3 +677,27 @@
  .snapshot-requirements-head h2{font-size:17px;}
  .snapshot-requirements-list b{font-size:8px;}
 }
+
+/* BEX fixed-supply panel — clear headline figure and branded network facts */
+.airdrop-supply-card{display:block;margin:16px 0;padding:15px;border:1px solid #d9b66f35;border-radius:18px;background:linear-gradient(145deg,#18251f 0%,#111a18 58%,#11191b 100%);box-shadow:0 10px 24px #0004,inset 0 1px #ffffff0a;}
+.supply-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.supply-card-heading h2{margin:4px 0;color:#f0f4ef;font-size:19px;letter-spacing:-.35px;}
+.supply-card-heading p{margin:0;color:#a0afa6;font-size:9px;line-height:1.5;}
+.supply-card-heading .supply-emblem{width:38px;height:38px;}
+.supply-total-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #d9b66f48;border-radius:13px;background:linear-gradient(105deg,#25291b,#1b251b 75%,#19241f);}
+.supply-total-panel>div{display:flex;flex-direction:column;gap:4px;}
+.supply-total-panel small{color:#b4b99a;font-size:7px;font-weight:900;letter-spacing:.8px;}
+.supply-total-panel strong{color:#d9f18e;font-size:25px;line-height:1.05;font-weight:950;letter-spacing:-.7px;}
+.supply-total-panel>b{padding-left:11px;border-left:1px solid #ffffff25;color:#f0d89d;font-size:13px;letter-spacing:.5px;}
+.supply-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:13px;}
+.supply-features>div{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:7px 5px 2px;text-align:center;}
+.supply-features>div+div{border-left:1px solid #ffffff13;}
+.supply-feature-icon{width:27px;height:27px;display:grid;place-items:center;margin-bottom:1px;}
+.supply-feature-icon svg{width:23px;height:23px;}
+.fixed-feature{color:#d9ed83;}
+.community-feature{color:#d9ed83;}
+.ton-feature{overflow:hidden;border-radius:50%;}
+.ton-feature svg{display:block;width:26px;height:26px;}
+.supply-features b{color:#e8eee8;font-size:7px;font-weight:950;letter-spacing:.45px;}
+.supply-features small{color:#a3b0a8;font-size:8px;line-height:1.45;}
+@media(max-width:390px){.supply-total-panel strong{font-size:23px;}.supply-features b{font-size:6px;}.supply-features small{font-size:7px;}}
