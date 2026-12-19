@@ -83,6 +83,22 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
 
 function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
+  const [walletInput,setWalletInput]=useState(airdrop?.tonWallet||"");
+  const [savingWallet,setSavingWallet]=useState(false);
+  const [walletMessage,setWalletMessage]=useState("");
+  useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
+  async function submitSnapshotWallet(event){
+    event.preventDefault();
+    if(savingWallet||!walletInput.trim())return;
+    setSavingWallet(true);setWalletMessage("");
+    try{
+      const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
+      onAirdropUpdate?.(result.airdrop);
+      setWalletInput(result.airdrop?.tonWallet||walletInput.trim());
+      setWalletMessage("Your TON wallet has been submitted.");
+    }catch(error){setWalletMessage(error.message||"Could not submit your TON wallet.");}
+    finally{setSavingWallet(false);}
+  }
   const communityItems = [
     { label: "Follow us on Facebook", detail: "Follow BOX EARN on Facebook.", Icon: Facebook, platform:"facebook" },
     { label: "Join our Telegram", detail: "Join BOX EARN on Telegram.", Icon: Send, platform:"telegram" },
@@ -110,8 +126,14 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon"><Wallet size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Submit your TON wallet address.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("airdrop")}>{airdrop?.walletSubmitted?"View wallet":"Submit"}</button>
+          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Enter the TON wallet address where you want to receive your airdrop.</p>
+            <form className="eligibility-wallet-form task-wallet-form" onSubmit={submitSnapshotWallet}>
+              <div className="eligibility-wallet-field"><Wallet size={16}/><input aria-label="TON wallet address" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Enter your TON wallet address" autoComplete="off" spellCheck="false"/></div>
+              <button type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Submitting…":airdrop?.walletSubmitted?"Update submitted wallet":"Submit TON wallet"} <ArrowRight size={14}/></button>
+              {walletMessage&&<small className={airdrop?.walletSubmitted?"wallet-save-success":"task-wallet-message"}>{walletMessage}</small>}
+            </form>
+            <span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span>
+          </div>
         </article>
         <article className={"action-task community-action snapshot-referral-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon"><Users size={19}/></span>
@@ -205,12 +227,7 @@ function ProfilePage({ user, onWithdraw }) {
 
 
 function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
-  const [walletInput,setWalletInput]=useState("");
-  const [savingWallet,setSavingWallet]=useState(false);
-  const [pageError,setPageError]=useState("");
   const [now,setNow]=useState(Date.now());
-  const [walletSaved,setWalletSaved]=useState(false);
-  useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
   useEffect(()=>{
     const timer=window.setInterval(()=>setNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
@@ -219,21 +236,12 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   const total=Math.max(0,snapshotAt-now);
   const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
   const requirements=[
-    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel.",action:"channel"},
+    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel."},
     {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Add “BOX EARN” to your Telegram first or last name.'},
-    {key:"walletSubmitted",number:"03",title:"Connect your TON wallet",detail:"Submit a TON wallet you control.",action:"wallet"},
+    {key:"walletSubmitted",number:"03",title:"Submit your TON wallet",detail:"Submit a TON wallet address you control."},
     {key:"referralRequirement",number:"04",title:"Bring at least 2 friends",detail:"Invite 2 friends with your link.",count:true}
   ];
   const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
-  async function saveWallet(e){
-    e.preventDefault();if(savingWallet)return;
-    setSavingWallet(true);setPageError("");setWalletSaved(false);
-    try{
-      const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
-      onAirdropUpdate?.(result.airdrop);setWalletInput(result.airdrop?.tonWallet||walletInput.trim());setWalletSaved(true);
-    }catch(error){setPageError(error.message||"Could not save your TON wallet.");}
-    finally{setSavingWallet(false);}
-  }
   return <div className="page-content subpage airdrop-page">
     <header className="airdrop-page-heading"><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Complete the checklist before snapshot day.</p></header>
     <section className="snapshot-feature">
@@ -276,14 +284,12 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
           <div className="eligibility-number">{done?<Check size={17}/>:item.number}</div>
           <div className="eligibility-item-main"><div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"COMPLETED":"REQUIRED"}</span></div><p>{item.detail}</p>
             {item.count&&<div className="referral-progress-note"><Users size={14}/><b>{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</b></div>}
-            {item.action==="channel"&&(airdrop?.channelUrl?<a className="eligibility-inline-action" href={airdrop.channelUrl} target="_blank" rel="noreferrer"><Send size={15}/> Join official channel <ArrowUpRight size={14}/></a>:<div className="eligibility-inline-pending"><Send size={14}/> Official channel link will appear here.</div>)}
-            {item.action==="wallet"&&<form className="eligibility-wallet-form" onSubmit={saveWallet}><div className="eligibility-wallet-field"><Wallet size={16}/><input aria-label="TON wallet address" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Enter your TON wallet address" autoComplete="off" spellCheck="false"/></div><button type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Saving…":airdrop?.walletSubmitted?"Update wallet":"Save wallet"} <ArrowRight size={14}/></button>{walletSaved&&<small className="wallet-save-success"><CheckCircle2 size={13}/> Wallet saved.</small>}</form>}
+
           </div>
         </article>;
       })}</div>
       <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
       <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong>+560 BEX + 3 boxes</strong><p>Complete all 4 checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Complete snapshot requirements <ArrowRight size={17}/></button>
-      {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
     </section>
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
   </div>;
