@@ -377,7 +377,7 @@ async function api(request, env) {
       ON CONFLICT(telegram_id) DO UPDATE SET ton_wallet=excluded.ton_wallet, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
       .bind(uid, tonWallet).run();
     const [participant, referralTotal] = await Promise.all([
-      env.DB.prepare("SELECT ton_wallet FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT ton_wallet,rewarded_at FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
     ]);
     let channelJoined = false;
