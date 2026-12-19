@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, Briefcase, CalendarCheck2, Check,
-  CheckCircle2, ChevronRight, CircleHelp, CloudDownload, Coins, Copy, Droplet, Gift, History, Home, Infinity,
+  CheckCircle2, ChevronRight, CircleHelp, Coins, Copy, Droplet, Gift, History, Home, Infinity,
   Link2, LockKeyhole, LogOut, Megaphone, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
@@ -10,7 +10,13 @@ import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
 function AirdropIcon({ size = 20, className = "" }) {
-  return <CloudDownload size={size} strokeWidth={1.8} className={className} aria-hidden="true"/>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M3.2 9.1a8.8 8.8 0 0 1 17.6 0"/>
+    <path d="M3.2 9.1c2.1 0 3.2-1.1 4.4-2.1 1.2 1 2.8 1.7 4.4 1.7s3.2-.7 4.4-1.7c1.2 1 2.3 2.1 4.4 2.1"/>
+    <path d="m5.2 9.1 5.1 6.1M18.8 9.1l-5.1 6.1M12 9v6.2"/>
+    <path d="M8 15.3h8v6H8zM8 17.7h8M12 15.3v6"/>
+    <path d="m10 15.3-.8-1.2a1.6 1.6 0 0 1 2.8-.1 1.6 1.6 0 0 1 2.8.1l-.8 1.2"/>
+  </svg>;
 }
 
 const navItems = [
