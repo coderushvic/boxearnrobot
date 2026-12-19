@@ -107,14 +107,19 @@ async function qualifyReferral(db, inviteeId) {
   const total=totalRow?.total||0;
   if(total>=3)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
   let awarded=0;
-  if(total>3){
-    const base=await db.batch([
-      db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+80000,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+80000<=budget_micro"),
-      db.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE invitee_id=? AND gram_rewarded_at IS NULL AND changes()=1").bind(inviteeId),
-      db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+80000 WHERE telegram_id=? AND changes()=1").bind(inviterId),
-      db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',80000,?,? WHERE changes()=1").bind(crypto.randomUUID(),inviterId,`referral-gram:${inviteeId}`,JSON.stringify({inviteeId,rateGram:0.08}))
-    ]);
-    if(base[3]?.meta?.changes)awarded+=80000;
+  if(total>=3){
+    const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
+    const rewardCount=unpaid?.total||0;
+    if(rewardCount>0){
+      const amount=rewardCount*80000;
+      const base=await db.batch([
+        db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro").bind(amount,amount),
+        db.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL AND changes()>0").bind(inviterId),
+        db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()>0").bind(amount,inviterId),
+        db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',?,?,? WHERE changes()>0").bind(crypto.randomUUID(),inviterId,`referral-gram-batch:${total}`,amount,JSON.stringify({qualifiedReferralsCredited:rewardCount,rateGram:0.08}))
+      ]);
+      if(base[3]?.meta?.changes)awarded+=amount;
+    }
   }
   const milestoneRewards={200:20000000,500:50000000,1000:100000000,5000:500000000,10000:1000000000};
   for(const [milestoneText,amount] of Object.entries(milestoneRewards)){
