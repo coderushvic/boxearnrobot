@@ -642,3 +642,38 @@
  .eligibility-item strong{font-size:8px;}
  .eligibility-status{font-size:5px;}
 }
+
+
+/* Snapshot eligibility entry points — keep BOX EARN's emerald/gold visual system */
+.home-airdrop-banner{width:100%;display:flex;align-items:center;gap:11px;margin:0 0 15px;padding:13px 12px;text-align:left;border:1px solid #d9b66f4a;border-radius:15px;background:linear-gradient(110deg,#1e2a21 0%,#14231d 58%,#171d19 100%);color:#edf3ed;box-shadow:0 8px 22px #0004,inset 0 1px #ffffff0d;}
+.home-airdrop-symbol{width:39px;height:39px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f55;border-radius:12px;background:#d9b66f18;color:#f0d59a;}
+.home-airdrop-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px;}
+.home-airdrop-copy small{color:#e4c986;font-size:7px;font-weight:950;letter-spacing:.75px;}
+.home-airdrop-copy b{color:#f1f4ee;font-size:10px;line-height:1.35;}
+.home-airdrop-copy em{color:#9eafa4;font-size:8px;font-style:normal;line-height:1.4;}
+.home-airdrop-banner>svg{flex:none;color:#d9b66f;}
+.snapshot-requirements-card{margin:0 0 20px;padding:15px;border:1px solid #d9b66f38;border-radius:17px;background:linear-gradient(145deg,#1a2721 0%,#111b18 62%,#11191b 100%);box-shadow:0 10px 24px #0004,inset 0 1px #ffffff0a;scroll-margin-top:16px;}
+.snapshot-requirements-head{display:flex;align-items:flex-start;gap:10px;}
+.snapshot-requirements-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f4d;border-radius:11px;background:#d9b66f13;color:#e7ca8b;}
+.snapshot-requirements-head>div{min-width:0;}
+.snapshot-requirements-head .eyebrow{font-size:7px;}
+.snapshot-requirements-head h2{margin:4px 0 5px;color:#f0f4ef;font-size:18px;letter-spacing:-.35px;}
+.snapshot-requirements-head p{margin:0;color:#a3b1a8;font-size:9px;line-height:1.55;}
+.snapshot-requirements-list{display:grid;gap:0;margin:13px 0 12px;border-top:1px solid #ffffff12;}
+.snapshot-requirements-list>div{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid #ffffff12;}
+.snapshot-requirements-list>div>span{width:25px;height:25px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f45;border-radius:8px;background:#d9b66f10;color:#e4ca91;font-size:8px;font-weight:950;}
+.snapshot-requirements-list p{display:flex;flex-direction:column;gap:4px;margin:0;}
+.snapshot-requirements-list b{color:#eaf0eb;font-size:9px;line-height:1.4;}
+.snapshot-requirements-list small{color:#91a198;font-size:8px;line-height:1.45;}
+.snapshot-requirements-action{width:100%;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:1px solid #d9b66f68;border-radius:11px;background:linear-gradient(105deg,#2a392b,#1a2d23);color:#f0d99f;font-size:9px;font-weight:900;letter-spacing:.2px;}
+.snapshot-requirements-action:active,.home-airdrop-banner:active{transform:translateY(1px);}
+.ton-mark{overflow:hidden;padding:0;background:transparent;}
+.ton-mark svg{display:block;width:100%;height:100%;border-radius:50%;}
+@media(max-width:390px){
+ .home-airdrop-banner{gap:9px;padding:11px 10px;}
+ .home-airdrop-symbol{width:35px;height:35px;}
+ .home-airdrop-copy b{font-size:9px;}
+ .snapshot-requirements-card{padding:12px;}
+ .snapshot-requirements-head h2{font-size:17px;}
+ .snapshot-requirements-list b{font-size:8px;}
+}
