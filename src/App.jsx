@@ -2,21 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, Briefcase, CalendarCheck2, Check,
   CheckCircle2, ChevronRight, CircleHelp, Coins, Copy, Droplet, Gift, History, Home, Infinity,
-  Link2, LockKeyhole, LogOut, Megaphone, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
+  Link2, LockKeyhole, LogOut, Megaphone, Parachute, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
-function AirdropIcon({ size = 20 }) {
-  return <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <path d="M5 13.5C5 7.7 9.9 3 16 3s11 4.7 11 10.5H5Z" fill="currentColor" opacity=".2"/>
-    <path d="M5 13.5C5 7.7 9.9 3 16 3s11 4.7 11 10.5H5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
-    <path d="M9 13.5 13 19M23 13.5 19 19M16 13.5V19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M11.5 20h9v7h-9z" fill="currentColor" opacity=".22" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
-    <path d="M16 20v7M11.5 23.5h9" stroke="currentColor" strokeWidth="1.4"/>
-  </svg>;
+function AirdropIcon({ size = 20, className = "" }) {
+  return <Parachute size={size} strokeWidth={2.4} className={className} aria-hidden="true"/>;
 }
 
 const navItems = [
@@ -56,7 +50,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   const todayBoxes=boxReward(nextDay);
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
-    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={23}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
+    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
     <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
     <div className="quick-stats referral-only">
       <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
@@ -130,7 +124,7 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn boxes.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong>+560 BEX <i>+</i> 3 mystery boxes</strong><p>Complete all four checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>Complete all four checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
@@ -262,7 +256,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   ];
   const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
   return <div className="page-content subpage airdrop-page">
-    <header className="airdrop-page-heading"><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Complete the checklist before snapshot day.</p></header>
+    <header className="airdrop-page-heading"><span className="airdrop-page-mark"><AirdropIcon size={43}/></span><div><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Complete the checklist before snapshot day.</p></div></header>
     <section className="snapshot-feature">
       <div className="snapshot-feature-top"><span className="snapshot-live-indicator"><i/> UPCOMING MILESTONE</span><span className="snapshot-season">2026 / 2027</span></div>
       <div className="snapshot-feature-main">
@@ -286,11 +280,11 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="distribution-heading"><span className="eyebrow">HOW BEX IS ALLOCATED</span><h2>Token distribution</h2><p>Fixed supply: 9.2 billion BEX.</p></div>
       <div className="distribution-total"><span>COMMUNITY-LED DISTRIBUTION</span><b>65% <small>to the community</small></b></div>
       <div className="distribution-bars">
-        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-community"><Users size={15}/></span><b>Community</b><strong>65%</strong></div><div className="distribution-track"><i className="dist-community-fill" style={{width:"65%"}}/></div><small>5.98 billion BEX</small></div>
-        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-liquidity"><Droplet size={15}/></span><b>Liquidity</b><strong>20%</strong></div><div className="distribution-track"><i className="dist-liquidity-fill" style={{width:"20%"}}/></div><small>1.84 billion BEX</small></div>
-        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-marketing"><Megaphone size={15}/></span><b>Marketing</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-marketing-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
-        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-future"><Rocket size={15}/></span><b>Future Projects</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-future-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
-        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-team"><Briefcase size={15}/></span><b>Team</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-team-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-community"><Users size={18} fill="currentColor" strokeWidth={1.7}/></span><b>Community</b><strong>65%</strong></div><div className="distribution-track"><i className="dist-community-fill" style={{width:"65%"}}/></div><small>5.98 billion BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-liquidity"><Droplet size={18} fill="currentColor" strokeWidth={1.7}/></span><b>Liquidity</b><strong>20%</strong></div><div className="distribution-track"><i className="dist-liquidity-fill" style={{width:"20%"}}/></div><small>1.84 billion BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-marketing"><Megaphone size={18} fill="currentColor" strokeWidth={1.7}/></span><b>Marketing</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-marketing-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-future"><Rocket size={18} fill="currentColor" strokeWidth={1.7}/></span><b>Future Projects</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-future-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><span className="dist-icon dist-team"><Briefcase size={18} fill="currentColor" strokeWidth={1.7}/></span><b>Team</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-team-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
       </div>
       <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
     </section>
@@ -308,7 +302,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
         </article>;
       })}</div>
       <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
-      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong>+560 BEX + 3 boxes</strong><p>Complete all 4 checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Complete snapshot requirements <ArrowRight size={17}/></button>
+      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong><Coins size={20} className="bex-reward-coin"/>560 BEX <i>·</i> 3 boxes</strong><p>Complete all 4 checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Review eligibility requirements <ArrowRight size={17}/></button>
     </section>
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
   </div>;
