@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, CalendarCheck2, Check,
-  CheckCircle2, ChevronRight, CircleHelp, Copy, Gift, History, Home,
+  CheckCircle2, ChevronRight, CircleHelp, Copy, Gift, History, Home, Infinity,
   Link2, LockKeyhole, LogOut, PlayCircle, Settings, ShieldCheck, Sparkles,
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
