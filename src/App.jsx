@@ -42,7 +42,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
     <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><Sparkles size={19}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
-    <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceUsdt || 0).toFixed(2)} <span>USDT</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
+    <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
     <div className="quick-stats referral-only">
       <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
     </div>
@@ -127,13 +127,17 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
     <div className="action-task-list">
       <article className="action-task ad-action-task">
         <span className="action-task-icon"><PlayCircle size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Watch an ad. Earn 1 box.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Gift size={14}/> 1 box per ad</span></div>
+        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Earn 30 BEX + 1 box per ad.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Sparkles size={14}/> 30 BEX + <Gift size={14}/> 1 box</span></div>
         <button className="action-task-button withdraw-button task-cta" disabled={watchingAd} onClick={onWatchAd}>{watchingAd?"Loading…":adCooldown>0?"Wait":"Watch Ads"}</button>
       </article>
-      {communityItems.map(({label,detail,Icon,platform,task})=>task&&<article className={"action-task community-action community-"+platform} key={task.id}>
+      {[
+        {label:"Follow us on Facebook",detail:"Follow BOX EARN on Facebook.",Icon:Facebook,platform:"facebook",bex:30},
+        {label:"Follow us on YouTube",detail:"Follow BOX EARN on YouTube.",Icon:Youtube,platform:"youtube",bex:37},
+        {label:"Follow us on Instagram",detail:"Follow BOX EARN on Instagram.",Icon:Instagram,platform:"instagram",bex:25}
+      ].map(({label,detail,Icon,platform,bex})=><article className={"action-task community-action community-"+platform+" task-coming-soon"} key={platform}>
         <span className={"action-task-icon community-icon "+platform+"-icon"}><Icon size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>{label}</b></div><p>{detail}</p><span className="task-box-reward"><Gift size={14}/> {Number(task.reward_boxes)||1} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>
-        {completionButton(task,platform==="telegram"?"Join":"Follow")}
+        <div className="action-task-copy"><div className="action-task-title"><b>{label}</b><span className="coming-soon-pill">COMING SOON</span></div><p>{detail}</p><span className="task-box-reward"><Sparkles size={14}/> {bex} BEX + <Gift size={14}/> 1 box</span></div>
+        <button type="button" className="action-task-button withdraw-button task-cta" disabled>Coming soon</button>
       </article>)}
       {generalTasks.map(task=><article className="action-task" key={task.id}>
         <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Gift size={14}/> {task.reward_boxes} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>{completionButton(task)}
@@ -156,13 +160,13 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </div>
       <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Tap below to reveal your reward.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn boxes to open gifts.</p></>}</div>
       <button className={"primary-button premium-open-button" + (!count?" is-disabled":"")} onClick={onOpen} disabled={busy || count===0}>{opening?"Preparing your gift…":revealing?"Unwrapping your surprise…":count>0?"Unwrap your gift":"No boxes available"}{count>0&&!busy&&<Sparkles size={16}/>}</button>
-      <span className="box-footnote">{count>0?"Each box contains a USDT reward.":"Complete tasks to earn boxes."}</span>
+      <span className="box-footnote">{count>0?"Each box reveals a random BEX or TON reward.":"Complete tasks to earn boxes."}</span>
     </section>
     {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
         <div className="reward-popup-glow"></div><span className="reward-kicker"><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</span>
         <div className="reward-gift-mark"><Gift size={30}/></div><h2>You found a reward!</h2><p>Your mystery gift contained</p>
-        <strong className="reward-amount">+{reward} <small>USDT</small></strong>
+        <strong className="reward-amount">+{reward} <small>BEX</small></strong>
         <span className="reward-added"><CheckCircle2 size={14}/> Added to your balance</span>
         <button className="primary-button" onClick={onClaimReward}>Claim my gift <Sparkles size={15}/></button>
       </div>
@@ -272,6 +276,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
         </article>;
       })}</div>
       <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
+      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong>+560 BEX + 3 boxes</strong><p>Complete all 4 requirements to qualify and claim your rewards.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
     </section>
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
