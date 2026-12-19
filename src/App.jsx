@@ -281,7 +281,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
         return <article className={"eligibility-redesign-item "+(done?"complete":"")} key={item.key}>
-          <div className="eligibility-number">{done?<Check size={17}/>:item.number}</div>
+          <div className="eligibility-number" aria-label={done?"Completed":"Not completed"}>{done?<Check size={17}/>:<span aria-hidden="true"/>}</div>
           <div className="eligibility-item-main"><div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"COMPLETED":"REQUIRED"}</span></div><p>{item.detail}</p>
             {item.count&&<div className="referral-progress-note"><Users size={14}/><b>{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</b></div>}
 
