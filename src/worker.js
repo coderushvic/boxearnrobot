@@ -451,7 +451,7 @@ async function adminApi(request, env, path) {
     const description = String(body.description || "").trim();
     const rewardBex=Number(body.rewardBex??body.reward_boxes??body.rewardBoxes);
     if(!/^[a-z0-9_-]{3,60}$/.test(id)||!title||title.length>120||!description||description.length>600||!Number.isInteger(rewardBex)||rewardBex<1||rewardBex>1000000)return fail("Provide a valid task ID, title, description and BEX reward between 1 and 1,000,000.");
-    await env.DB.prepare("INSERT INTO tasks (id,title,description,reward_bex,reward_boxes,task_type,active) VALUES (?,?,?,?,0,?,1) ON CONFLICT(id) DO UPDATE SET title=excluded.title,description=excluded.description,reward_bex=excluded.reward_bex,reward_boxes=0,task_type=excluded.task_type,active=1").bind(id,title,description,rewardBex,String(body.taskType||"manual").slice(0,30)).run();
+    await env.DB.prepare("INSERT INTO tasks (id,title,description,reward_bex,reward_boxes,task_type,active) VALUES (?,?,?,?,1,?,1) ON CONFLICT(id) DO UPDATE SET title=excluded.title,description=excluded.description,reward_bex=excluded.reward_bex,reward_boxes=1,task_type=excluded.task_type,active=1").bind(id,title,description,rewardBex,String(body.taskType||"manual").slice(0,30)).run();
     return json({ok:true,task:{id,title,description,rewardBex,active:true}},201);
   }
   if (path === "/api/admin/tasks/reject" && request.method === "POST") {
