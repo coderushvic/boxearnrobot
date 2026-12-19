@@ -76,69 +76,55 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
 }
 
 function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
-  const [taskWallet,setTaskWallet]=useState(airdrop?.tonWallet||"");
-  const [savingTaskWallet,setSavingTaskWallet]=useState(false);
-  useEffect(()=>setTaskWallet(airdrop?.tonWallet||""),[airdrop?.tonWallet]);
-  async function saveTaskWallet(e){
-    e.preventDefault();if(savingTaskWallet)return;
-    setSavingTaskWallet(true);
-    try{const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:taskWallet.trim()})});onAirdropUpdate?.(result.airdrop);}
-    catch(error){window.alert(error.message||"Could not save your TON wallet.");}
-    finally{setSavingTaskWallet(false);}
-  }
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const communityItems = [
     { label: "Follow us on Facebook", detail: "Follow the BOX EARN Facebook community for updates.", Icon: Facebook, platform:"facebook" },
     { label: "Join our Telegram", detail: "Join the official BOX EARN Telegram community.", Icon: Send, platform:"telegram" },
     { label: "Follow us on YouTube", detail: "Follow the BOX EARN YouTube channel for updates.", Icon: Youtube, platform:"youtube" },
     { label: "Follow us on Instagram", detail: "Follow BOX EARN on Instagram for updates.", Icon: Instagram, platform:"instagram" }
-  ].map(item => ({
-    ...item,
-    task: visibleTasks.find(task => String(task.id).toLowerCase().includes(item.platform) || String(task.task_type).toLowerCase() === item.platform)
-  }));
-  const communityTaskIds = communityItems.map(item => item.task?.id).filter(Boolean);
-  const generalTasks = visibleTasks.filter(task => !communityTaskIds.includes(task.id));
-  const completionButton = (task, actionLabel) => <button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
+  ].map(item => ({...item,task:visibleTasks.find(task=>String(task.id).toLowerCase().includes(item.platform)||String(task.task_type).toLowerCase()===item.platform)}));
+  const communityTaskIds=communityItems.map(item=>item.task?.id).filter(Boolean);
+  const generalTasks=visibleTasks.filter(task=>!communityTaskIds.includes(task.id));
+  const completionButton=(task,actionLabel)=><button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
+  const refreshAirdrop=async()=>{try{const result=await apiRequest("/api/airdrop");onAirdropUpdate?.(result.airdrop);}catch(error){window.alert(error.message||"Could not refresh eligibility.");}};
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Small actions. More chances to earn.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Get snapshot-ready</h2><p>Complete these four actions before snapshot day. Your progress is shared with the Airdrop page.</p></div>
-      <div className="action-task-list snapshot-action-list">
-        <article className={"action-task snapshot-action "+(airdrop?.channelJoined?"snapshot-done":"")}>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete these four steps before snapshot day. Your progress is shared with the Airdrop page.</p></div>
+      <div className="action-task-list">
+        <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Join the official BOX EARN channel</b></div><p>Channel membership is compulsory for snapshot eligibility.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Membership verified":"Required · Telegram channel"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join the official BOX EARN channel to meet this compulsory requirement.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
           {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:airdrop?.channelUrl?<a className="action-task-button withdraw-button task-cta" href={airdrop.channelUrl} target="_blank" rel="noreferrer">Join</a>:<span className="snapshot-status-pill">Link pending</span>}
         </article>
-        <article className={"action-task snapshot-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
+        <article className={"action-task community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
           <span className="action-task-icon"><UserRound size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your Telegram name</b></div><p>Include “BOX EARN” in your Telegram first or last name, then return to refresh your status.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required · Telegram profile"}</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onAirdropUpdate?.()}>{airdrop?.profileNameValid?"Verified":"Refresh status"}</button>
+          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Include BOX EARN in your Telegram first or last name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Check name"}</button>
         </article>
-        <article className={"action-task snapshot-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
+        <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon"><Wallet size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Enter a TON-compatible wallet address that you control.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required · TON wallet"}</span>
-            <form className="snapshot-task-wallet-form" onSubmit={saveTaskWallet}><input aria-label="TON wallet address" value={taskWallet} onChange={e=>setTaskWallet(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" spellCheck="false"/><button type="submit" disabled={savingTaskWallet||!taskWallet.trim()}>{savingTaskWallet?"Saving…":"Save wallet"}</button></form>
-          </div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Provide a TON-compatible wallet address for your airdrop eligibility.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("airdrop")}>{airdrop?.walletSubmitted?"View wallet":"Submit"}</button>
         </article>
-        <article className={"action-task snapshot-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
+        <article className={"action-task community-action snapshot-referral-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon"><Users size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Invite at least 2 people</b></div><p>Share your personal referral link and bring two people into BOX EARN.</p><span className="task-box-reward">{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>Invite friends</button>
+          <div className="action-task-copy"><div className="action-task-title"><b>Invite at least 2 friends</b></div><p>Share your personal BOX EARN invitation link with at least two people.</p><span className="task-box-reward">{Math.min(airdrop?.referralCount||0,2)} / 2 referrals recorded</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>Invite</button>
         </article>
       </div>
-      <button type="button" className="snapshot-requirements-action" onClick={()=>onNavigate("airdrop")}>View full Airdrop status <ArrowRight size={15}/></button>
     </section>
     <SectionTitle eyebrow="QUICK WAYS TO EARN" title="More ways to earn"/>
     <div className="action-task-list">
       <article className="action-task ad-action-task">
         <span className="action-task-icon"><PlayCircle size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Watch a short ad and earn a mystery box.</p>{adCooldown>0 && <small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Gift size={14}/> 1 box per ad</span></div>
+        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Watch a short ad and earn a mystery box.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Gift size={14}/> 1 box per ad</span></div>
         <button className="action-task-button withdraw-button task-cta" disabled={watchingAd} onClick={onWatchAd}>{watchingAd?"Loading…":adCooldown>0?"Wait":"Watch Ads"}</button>
       </article>
       {communityItems.map(({label,detail,Icon,platform,task})=>task&&<article className={"action-task community-action community-"+platform} key={task.id}>
         <span className={"action-task-icon community-icon "+platform+"-icon"}><Icon size={19}/></span>
         <div className="action-task-copy"><div className="action-task-title"><b>{label}</b></div><p>{detail}</p><span className="task-box-reward"><Gift size={14}/> {Number(task.reward_boxes)||1} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>
-        {completionButton(task, platform==="telegram"?"Join":"Follow")}
+        {completionButton(task,platform==="telegram"?"Join":"Follow")}
       </article>)}
       {generalTasks.map(task=><article className="action-task" key={task.id}>
         <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Gift size={14}/> {task.reward_boxes} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>{completionButton(task)}
