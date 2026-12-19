@@ -137,18 +137,14 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
           <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Your airdrop destination wallet has been submitted.":"Add the TON wallet address where you want to receive your BEX airdrop."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>{airdrop?.walletSubmitted?"Edit":"Submit"}</button>
         </article>
-        <article className={"snapshot-referral-card "+((airdrop?.referralCount||0)>=2?"is-complete":"")}>
-          <div className="snapshot-referral-card-head">
-            <span className="snapshot-referral-icon"><Users size={20}/></span>
-            <span className="snapshot-referral-kicker">REFERRAL CHECKPOINT</span>
-            {(airdrop?.referralCount||0)>=2&&<span className="snapshot-referral-complete"><CheckCircle2 size={13}/> COMPLETE</span>}
+        <article className={"action-task snapshot-referral-task "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
+          <span className="action-task-icon"><Users size={19}/></span>
+          <div className="action-task-copy snapshot-referral-copy">
+            <div className="action-task-title"><b>Invite 2 friends</b>{(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
+            <p>{(airdrop?.referralCount||0)>=2?"Referral requirement completed.":"Invite 2 friends to qualify for the snapshot."}</p>
+            <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends invited</span></div>
           </div>
-          <div className="snapshot-referral-main">
-            <div className="snapshot-referral-copy"><h3>Bring 2 friends on board</h3><p>Invite friends using your personal link. Your checkpoint updates as qualified referrals are recorded.</p></div>
-            <div className="snapshot-referral-count"><strong>{Math.min(airdrop?.referralCount||0,2)}<small>/2</small></strong><span>QUALIFIED</span></div>
-          </div>
-          <div className="snapshot-referral-meter"><div className="snapshot-referral-meter-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><div className="snapshot-referral-milestones"><span className={(airdrop?.referralCount||0)>=1?"reached":""}><i>{(airdrop?.referralCount||0)>=1?<Check size={11}/>: "01"}</i>First friend</span><span className={(airdrop?.referralCount||0)>=2?"reached":""}><i>{(airdrop?.referralCount||0)>=2?<Check size={11}/>: "02"}</i>Second friend</span></div></div>
-          <div className="snapshot-referral-card-foot"><span>{(airdrop?.referralCount||0)>=2?"You’ve completed this snapshot checkpoint.":(2-Math.min(airdrop?.referralCount||0,2))+" more qualified friend"+(2-Math.min(airdrop?.referralCount||0,2)===1?"":"s")+" needed"}</span><button type="button" className="snapshot-referral-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View referrals":"Invite friends"} <ArrowRight size={15}/></button></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View":"Invite"}</button>
         </article>
       </div>
     </section>
