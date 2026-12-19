@@ -72,7 +72,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
       <div className="mystery-card"><div className="mystery-copy"><span className="limited-tag"><Sparkles size={12}/> THE BOX EXPERIENCE</span><h3>Something good<br/>is inside.</h3><p>Open a box to reveal your reward.</p><button className="dark-button" onClick={() => onNavigate("boxes")}>Explore boxes <ArrowUpRight size={15}/></button></div><BoxArtwork boxCount={user?.boxes ?? 0}/></div>
     </section>
     <section className="earn-section"><SectionTitle eyebrow="KEEP YOUR MOMENTUM" title="Ways to earn" action="All tasks" onAction={() => onNavigate("tasks")}/>
-      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn boxes.</small></div><ArrowRight size={17}/></div>
+      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn BEX.</small></div><ArrowRight size={17}/></div>
       <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 30 BEX per verified ad.</small></div><ArrowRight size={17}/></div>
     </section>
 
@@ -116,7 +116,7 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   const completionButton=(task,actionLabel)=><button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
   const refreshAirdrop=async()=>{try{const result=await apiRequest("/api/airdrop");onAirdropUpdate?.(result.airdrop);}catch(error){window.alert(error.message||"Could not refresh eligibility.");}};
   return <div className="page-content subpage tasks-page">
-    <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn boxes.</p></div>
+    <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn BEX.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
       <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>Complete all four checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
@@ -217,7 +217,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <div className="drop-machine-base"><span>BE READY FOR YOUR DROP</span><b>BOX EARN</b></div>
       </div>
       <div className="prize-drop-prizes"><span><Coins size={15}/> BEX rewards</span><span><GramIcon size={16}/> 0.05–3.5 GRAM</span><span><Gift size={15}/> Extra box</span><span><X size={14}/> No prize</span></div>
-      {spinResult && <div className={"prize-drop-result "+(spinResult.rewardType==="none"?"empty":"won")}>
+      {spinResult && spinInfo?.canSpin===false && <div className={"prize-drop-result +(spinResult.rewardType==="none"?"empty":"won")}>
         <span className="eyebrow">{spinResult.rewardType==="none"?"NEXT TIME":"YOUR CAPSULE REVEALED"}</span>
         <strong>{spinResult.rewardType==="none"?"No prize this time":spinResult.rewardType==="gram"?<><GramIcon size={22}/>{spinResult.rewardValue} GRAM</>:spinResult.rewardType==="bex"?"+"+spinResult.rewardValue+" BEX":"1 Mystery Box"}</strong>
         <p>{spinResult.rewardType==="none"?"Your next free drop is waiting tomorrow.":"Your reward has been added to your balance."}</p>
@@ -260,7 +260,7 @@ function InvitePage({ user, stats, referrals, campaign }) {
     <section className="growth-invite-hero">
       <div className="growth-hero-top"><span className="growth-live-dot"/> COMMUNITY GROWTH PROGRAMME <span className="growth-partner-tag">{eligible?"GROWTH PARTNER":"OPEN TO EVERYONE"}</span></div>
       <div className="growth-hero-title"><div><span className="eyebrow">{eligible?"LEVEL UNLOCKED":"YOUR NEXT UNLOCK"}</span><h2>{eligible?"You're a Growth Partner.":"Unlock Growth Partner"}</h2><p>{eligible?"Your next qualified referrals now earn GRAM. Keep growing your network.":"Bring in 3 qualified referrals to unlock ongoing GRAM rewards."}</p></div><div className="growth-hero-emblem"><Users size={26}/></div></div>
-      <div className="growth-unlock-progress"><div className="growth-progress-label"><span>QUALIFIED REFERRALS</span><b>{Math.min(qualified,3)} <small>/ 3</small></b></div><div className="growth-progress-track"><i style={{width:Math.min(100,qualified/3*100)+"%"}}/></div><small>{eligible?"Unlocked — every additional qualified referral earns 0.08 GRAM.":Math.max(0,3-qualified)+" more qualified "+(3-qualified===1?"referral":"referrals")+" to unlock GRAM earnings."}</small></div>
+      <div className="growth-unlock-progress"><p className="growth-qualification-copy">A referral qualifies after 2 approved tasks or 2 verified ad views.</p><div className="growth-progress-label"><span>QUALIFIED REFERRALS</span><b>{Math.min(qualified,3)} <small>/ 3</small></b></div><div className="growth-progress-track"><i style={{width:Math.min(100,qualified/3*100)+"%"}}/></div><small>{eligible?"Unlocked — every additional qualified referral earns 0.08 GRAM.":Math.max(0,3-qualified)+" more qualified "+(3-qualified===1?"referral":"referrals")+" to unlock GRAM earnings."}</small></div>
     </section>
     <section className="growth-share-card">
       <div className="growth-share-heading"><div><span className="eyebrow">YOUR PERSONAL INVITE LINK</span><h3>Bring your next 3 people in.</h3></div><span className="growth-share-mark"><Link2 size={19}/></span></div>
