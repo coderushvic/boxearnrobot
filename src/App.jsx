@@ -190,23 +190,17 @@ function AirdropPage({ user }) {
     return ()=>{live=false;window.clearInterval(timer);};
   },[]);
   const snapshotAt=Date.parse("2026-12-29T00:00:00+01:00");
-  const listingAt=Date.parse("2027-01-14T00:00:00+01:00");
-  const countdown=(target)=>{
-    const total=Math.max(0,target-now);
-    return {days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
-  };
-  const snapshot=countdown(snapshotAt);
-  const listing=countdown(listingAt);
+  const total=Math.max(0,snapshotAt-now);
+  const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
   const requirements=[
-    {key:"channelJoined",title:"Join the official Telegram channel",detail:"Join the BOX EARN announcement channel. Membership is checked against Telegram."},
-    {key:"profileNameValid",title:'Add “BOX EARN” to your Telegram profile name',detail:"Your Telegram first or last name must include BOX EARN."},
-    {key:"walletSubmitted",title:"Submit your TON wallet",detail:"Provide a TON-compatible wallet address for the airdrop."},
-    {key:"referralRequirement",title:"Invite at least 2 people",detail:"At least two people must join BOX EARN through your referral link.",count:true}
+    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel. This is compulsory for the snapshot.",action:"channel"},
+    {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Include the exact project name “BOX EARN” in your Telegram first or last name.'},
+    {key:"walletSubmitted",number:"03",title:"Connect your TON wallet",detail:"Submit a TON-compatible wallet address that you control.",action:"wallet"},
+    {key:"referralRequirement",number:"04",title:"Bring at least 2 friends",detail:"Two people must join BOX EARN using your personal referral link.",count:true}
   ];
   const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
   async function saveWallet(e){
-    e.preventDefault();
-    if(savingWallet)return;
+    e.preventDefault();if(savingWallet)return;
     setSavingWallet(true);setPageError("");setWalletSaved(false);
     try{
       const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
@@ -215,50 +209,56 @@ function AirdropPage({ user }) {
     finally{setSavingWallet(false);}
   }
   return <div className="page-content subpage airdrop-page">
-    <div className="airdrop-intro"><span className="eyebrow">THE BOX EARN TOKEN EVENT</span><h1>BEX Airdrop<span className="green-dot">.</span></h1><p className="muted">Get your account ready before the snapshot. Complete every requirement to qualify.</p></div>
-    <section className="airdrop-event-card snapshot-event">
-      <div className="airdrop-event-top"><span className="airdrop-event-tag"><span className="live-dot"></span> FIRST KEY DATE</span><span className="airdrop-event-index">01 / SNAPSHOT</span></div>
-      <div className="airdrop-event-title"><div><span className="eyebrow">ELIGIBILITY RECORDING</span><h2>Snapshot Day</h2><p>Your eligible BOX EARN activity will be recorded.</p></div><div className="event-calendar"><b>29</b><span>DEC 2026</span></div></div>
-      <div className="airdrop-countdown"><span>SNAPSHOT COUNTDOWN</span><div className="countdown-units">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
-    </section>
-    <section className="airdrop-event-card listing-event">
-      <div className="airdrop-event-top"><span className="airdrop-event-tag listing-tag">BEX GOES LIVE</span><span className="airdrop-event-index">02 / LISTING</span></div>
-      <div className="airdrop-event-title"><div><span className="eyebrow">PLANNED TOKEN LISTING</span><h2>TON Listing</h2><p>BEX is planned to list on The Open Network (TON).</p></div><div className="event-calendar listing-calendar"><b>14</b><span>JAN 2027</span></div></div>
-      <div className="airdrop-countdown listing-countdown"><span>LISTING COUNTDOWN</span><div className="countdown-units">{Object.entries(listing).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
-    </section>
-    <section className="airdrop-supply-card">
-      <div className="supply-card-heading"><div><span className="eyebrow">THE BEX TOKEN</span><h2>Token Supply</h2><p>A fixed and transparent supply for BOX EARN.</p></div><span className="supply-emblem"><Sparkles size={21}/></span></div>
-      <div className="supply-total-panel"><div><small>TOTAL SUPPLY</small><strong>9.2 billion</strong></div><b>BEX</b></div>
-      <div className="supply-features">
-        <div><span className="supply-feature-icon fixed-feature"><Infinity size={21}/></span><b>FIXED SUPPLY</b><small>No additional<br/>minting</small></div>
-        <div><span className="supply-feature-icon ton-feature"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><b>LISTING ON</b><small>The Open<br/>Network</small></div>
-        <div><span className="supply-feature-icon community-feature"><Users size={21}/></span><b>COMMUNITY FIRST</b><small>65% allocated<br/>to community</small></div>
+    <header className="airdrop-page-heading"><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Get your account ready. Your eligibility is recorded at the snapshot.</p></header>
+    <section className="snapshot-feature">
+      <div className="snapshot-feature-top"><span className="snapshot-live-indicator"><i/> UPCOMING MILESTONE</span><span className="snapshot-season">2026 / 2027</span></div>
+      <div className="snapshot-feature-main">
+        <div className="snapshot-feature-copy"><span className="snapshot-overline">THE BEX AIRDROP SNAPSHOT</span><h2>Be ready<br/>when it counts.</h2><p>All qualifying activity will be recorded on snapshot day.</p></div>
+        <div className="snapshot-date-lockup"><strong>29</strong><span>DECEMBER</span><small>2026</small></div>
       </div>
+      <div className="snapshot-countdown-block"><div className="snapshot-countdown-label"><span>TIME UNTIL SNAPSHOT</span><span>AFRICA / LAGOS</span></div><div className="snapshot-countdown-values">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
+      <button className="snapshot-jump-button" type="button" onClick={()=>document.getElementById("bex-eligibility")?.scrollIntoView({behavior:"smooth",block:"start"})}>Review eligibility requirements <ArrowDownToLine size={16}/></button>
     </section>
-    <section className="airdrop-tokenomics">
-      <div className="section-title"><div><span className="eyebrow">BEX TOKEN DISTRIBUTION</span><h2>Tokenomics</h2></div></div>
-      <div className="tokenomics-layout"><div className="tokenomics-donut"><div><b>9.2B</b><small>TOTAL BEX</small></div></div><div className="tokenomics-legend">
-        <div><i className="community-swatch"></i><span><b>Community</b><small>5.98 billion BEX</small></span><strong>65%</strong></div>
-        <div><i className="liquidity-swatch"></i><span><b>Liquidity</b><small>1.84 billion BEX</small></span><strong>20%</strong></div>
-        <div><i className="marketing-swatch"></i><span><b>Marketing</b><small>460 million BEX</small></span><strong>5%</strong></div>
-        <div><i className="future-swatch"></i><span><b>Future Projects</b><small>460 million BEX</small></span><strong>5%</strong></div>
-        <div><i className="team-swatch"></i><span><b>Team</b><small>460 million BEX</small></span><strong>5%</strong></div>
-      </div></div>
-      <div className="airdrop-network-note"><span className="ton-mark" aria-label="TON blockchain logo"><svg viewBox="0 0 56 56" role="img" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><p><b>Built for the TON ecosystem</b><small>BEX is planned for listing on The Open Network.</small></p></div>
+    <section className="listing-milestone">
+      <span className="listing-ton-logo" aria-label="TON logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span>
+      <div className="listing-milestone-copy"><span className="eyebrow">NEXT MILESTONE</span><h2>BEX listing on TON</h2><p>14 January 2027</p></div><span className="listing-milestone-status">AFTER SNAPSHOT</span>
     </section>
-    <section className="eligibility-panel">
-      <div className="eligibility-heading"><div><span className="eyebrow">YOUR AIRDROP CHECKLIST</span><h2>Check your eligibility</h2><p>Complete all 4 requirements before the snapshot.</p></div><div className="eligibility-progress"><b>{completed}/4</b><small>COMPLETE</small></div></div>
-      <div className="eligibility-progress-track"><i style={{width:(completed/4*100)+"%"}}/></div>
-      <div className="eligibility-list">{requirements.map((item,index)=>{
+    <section className="supply-feature">
+      <div className="supply-feature-top"><div><span className="eyebrow">BUILT WITH A FIXED LIMIT</span><h2>BEX supply</h2></div><span className="supply-lock-mark"><LockKeyhole size={19}/></span></div>
+      <div className="supply-number-line"><strong>9.2B</strong><span>BEX<br/><small>TOTAL SUPPLY</small></span></div>
+      <div className="supply-feature-rule"><i/></div>
+      <div className="supply-feature-foot"><span><Infinity size={17}/> No additional minting</span><span>9,200,000,000 BEX</span></div>
+    </section>
+    <section className="distribution-section">
+      <div className="distribution-heading"><span className="eyebrow">HOW BEX IS ALLOCATED</span><h2>Token distribution</h2><p>A transparent allocation of the fixed 9.2 billion BEX supply.</p></div>
+      <div className="distribution-total"><span>COMMUNITY-LED DISTRIBUTION</span><b>65% <small>to the community</small></b></div>
+      <div className="distribution-bars">
+        <div className="distribution-row"><div className="distribution-label"><i className="dist-community"/><b>Community</b><strong>65%</strong></div><div className="distribution-track"><i className="dist-community-fill" style={{width:"65%"}}/></div><small>5.98 billion BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><i className="dist-liquidity"/><b>Liquidity</b><strong>20%</strong></div><div className="distribution-track"><i className="dist-liquidity-fill" style={{width:"20%"}}/></div><small>1.84 billion BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><i className="dist-marketing"/><b>Marketing</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-marketing-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><i className="dist-future"/><b>Future Projects</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-future-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+        <div className="distribution-row"><div className="distribution-label"><i className="dist-team"/><b>Team</b><strong>5%</strong></div><div className="distribution-track"><i className="dist-team-fill" style={{width:"5%"}}/></div><small>460 million BEX</small></div>
+      </div>
+      <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
+    </section>
+    <section className="eligibility-redesign" id="bex-eligibility">
+      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Four requirements. Complete each one before 29 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
+      <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
+      <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
-        return <div className={"eligibility-item "+(done?"is-complete":"")} key={item.key}><span className="eligibility-check">{done?<Check size={15}/>:<b>{index+1}</b>}</span><div><strong>{item.title}</strong><p>{item.detail}</p>{item.count&&<small className="eligibility-count">{airdrop?.referralCount||0} / 2 referrals recorded</small>}</div><span className="eligibility-status">{done?"DONE":"PENDING"}</span></div>;
+        return <article className={"eligibility-redesign-item "+(done?"complete":"")} key={item.key}>
+          <div className="eligibility-number">{done?<Check size={17}/>:item.number}</div>
+          <div className="eligibility-item-main"><div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"COMPLETED":"REQUIRED"}</span></div><p>{item.detail}</p>
+            {item.count&&<div className="referral-progress-note"><Users size={14}/><b>{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</b></div>}
+            {item.action==="channel"&&(airdrop?.channelUrl?<a className="eligibility-inline-action" href={airdrop.channelUrl} target="_blank" rel="noreferrer"><Send size={15}/> Join official channel <ArrowUpRight size={14}/></a>:<div className="eligibility-inline-pending"><Send size={14}/> Official channel link will appear here.</div>)}
+            {item.action==="wallet"&&<form className="eligibility-wallet-form" onSubmit={saveWallet}><div className="eligibility-wallet-field"><Wallet size={16}/><input aria-label="TON wallet address" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Enter your TON wallet address" autoComplete="off" spellCheck="false"/></div><button type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Saving…":airdrop?.walletSubmitted?"Update wallet":"Save wallet"} <ArrowRight size={14}/></button>{walletSaved&&<small className="wallet-save-success"><CheckCircle2 size={13}/> Wallet saved.</small>}</form>}
+          </div>
+        </article>;
       })}</div>
-      <div className="airdrop-channel-action">{airdrop?.channelUrl?<a className="primary-button" href={airdrop.channelUrl} target="_blank" rel="noreferrer"><Send size={16}/> Join official channel <ArrowUpRight size={15}/></a>:<div className="channel-coming"><Send size={16}/><span><b>Official channel link coming soon</b><small>We will activate the join button when the official channel is connected.</small></span></div>}</div>
-      <form className="ton-wallet-form" onSubmit={saveWallet}><label htmlFor="airdrop-ton-wallet">YOUR TON WALLET ADDRESS</label><p>Enter the TON wallet where your BEX airdrop allocation can be associated.</p><div className="ton-wallet-input"><Wallet size={17}/><input id="airdrop-ton-wallet" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" spellCheck="false"/></div><button className="primary-button" type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Saving wallet…":airdrop?.walletSubmitted?"Update TON wallet":"Save TON wallet"} <ArrowRight size={16}/></button>{walletSaved&&<small className="wallet-save-success"><CheckCircle2 size={13}/> TON wallet saved successfully.</small>}</form>
-      <div className={"eligibility-result "+(completed===4?"eligible":"not-eligible")}><span>{completed===4?<CheckCircle2 size={18}/>:<ShieldCheck size={18}/>}</span><div><b>{completed===4?"All requirements completed":"You are not eligible yet"}</b><p>{completed===4?"Your account currently meets all listed airdrop requirements.":"Complete the pending requirements above to meet the airdrop criteria before the snapshot."}</p></div></div>
+      <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"Your account currently meets all four listed requirements.":"Finish the outstanding requirements above. Your status updates as qualifying activity is recorded."}</p></div></div>
       {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
     </section>
-    <p className="airdrop-disclaimer">Eligibility is based on the requirements displayed here and the account information available at the time of the snapshot. Final airdrop allocations and distribution details will be announced separately.</p>
+    <p className="airdrop-disclaimer">Meeting the listed requirements makes your account eligible for snapshot consideration. Final allocation and distribution details will be announced separately.</p>
   </div>;
 }
 
