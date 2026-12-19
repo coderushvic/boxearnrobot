@@ -254,7 +254,7 @@ function InvitePage({ user, stats, referrals, campaign }) {
   const remaining=(campaign?.remainingMicro??18000000000)/1000000;
   const shareText="Join BOX EARN and start earning BEX. Complete activities, unlock GRAM rewards, collect mystery boxes and play the daily Prize Drop!";
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
-  async function copyLink(){try{await navigator.clipboard.writeText(link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
+  async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
   return <div className="page-content subpage invite-page growth-invite-page">
     <div className="page-intro"><span className="eyebrow">GROW THE BOX EARN COMMUNITY</span><h1>Invite & earn<span className="green-dot">.</span></h1><p className="muted">Bring people in. Grow your GRAM rewards.</p></div>
     <section className="growth-invite-hero">
@@ -265,7 +265,7 @@ function InvitePage({ user, stats, referrals, campaign }) {
     <section className="growth-share-card">
       <div className="growth-share-heading"><div><span className="eyebrow">YOUR PERSONAL INVITE LINK</span><h3>Bring your next 3 people in.</h3></div><span className="growth-share-mark"><Link2 size={19}/></span></div>
       <div className="link-value growth-link-value"><Link2 size={16}/><span>{link||"Open BOX EARN inside Telegram to generate your link."}</span></div>
-      <div className="growth-share-actions"><button className="primary-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={16}/> Copied</>:<><Copy size={16}/> Copy invite link</>}</button><button className="growth-telegram-share" disabled={!link} onClick={()=>window.open(shareUrl,"_blank","noopener,noreferrer")}><Send size={16}/> Share on Telegram</button></div>
+      <div className="growth-share-actions"><button className="primary-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={16}/> Copied</>:<><Copy size={16}/> Copy invite message</>}</button><button className="growth-telegram-share" disabled={!link} onClick={()=>window.open(shareUrl,"_blank","noopener,noreferrer")}><Send size={16}/> Share on Telegram</button></div>
       <p className="growth-share-promise">Your friends can earn BEX, unlock GRAM rewards, open mystery boxes and play Prize Drop too.</p>
     </section>
     <div className="growth-stats-grid"><div><small>TOTAL INVITES</small><b>{stats?.total||0}</b></div><div><small>QUALIFIED</small><b>{qualified}</b></div><div><small>GRAM EARNED</small><b><GramIcon size={17}/>{earned}</b></div></div><div className="growth-total-balance"><span><GramIcon size={18}/> YOUR TOTAL GRAM BALANCE</span><strong>{Number(user?.balanceGram||0).toFixed(3)} GRAM</strong></div>
