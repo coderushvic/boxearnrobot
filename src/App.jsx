@@ -40,8 +40,8 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, onWithdraw }) {
   const nextDay = checkinDay;
   return <div className="page-content home-page">
-    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Your next reward is closer than you think.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
-    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><Sparkles size={19}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>Check what you need to do before snapshot day.</em></span><ArrowRight size={18}/></button>
+    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
+    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><Sparkles size={19}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
     <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceUsdt || 0).toFixed(2)} <span>USDT</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
     <div className="quick-stats referral-only">
       <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
@@ -49,16 +49,16 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 7</span></div>
       <div className="checkin-days">{[1,2,3,4,5,6,7].map((day,i)=><div className={"day-reward " + (i===nextDay-1?"today ":"") + (checkedIn && day===nextDay?"claimed":"") + (day<nextDay || (checkedIn && day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{day}</strong><small>{day===1?"BOX":"BOXES"}</small>{(day<nextDay || (checkedIn && day===nextDay)) && <i><Check size={11}/></i>}</div>)}</div>
       <button className={"primary-button checkin-button " + (checkedIn?"button-done":"")} onClick={onCheckIn} disabled={checkedIn || checkingIn}>{checkedIn?<><CheckCircle2 size={17}/> Checked in today</>:checkingIn?"Claiming reward…":<>Claim +{nextDay} {nextDay===1?"box":"boxes"} <ArrowRight size={16}/></>}</button>
-      <p className="fine-print">Build your streak to earn up to 7 boxes.</p>
+      <p className="fine-print">Claim daily boxes.</p>
     </section>
     <section className="mystery-section"><SectionTitle eyebrow="A LITTLE MYSTERY. A REAL REWARD." title="Your mystery boxes" action="View all" onAction={() => onNavigate("boxes")}/>
-      <div className="mystery-card"><div className="mystery-copy"><span className="limited-tag"><Sparkles size={12}/> THE BOX EXPERIENCE</span><h3>Something good<br/>is inside.</h3><p>Open a box and discover your USDT reward.</p><button className="dark-button" onClick={() => onNavigate("boxes")}>Explore boxes <ArrowUpRight size={15}/></button></div><BoxArtwork boxCount={user?.boxes ?? 0}/></div>
+      <div className="mystery-card"><div className="mystery-copy"><span className="limited-tag"><Sparkles size={12}/> THE BOX EXPERIENCE</span><h3>Something good<br/>is inside.</h3><p>Open a box to reveal your reward.</p><button className="dark-button" onClick={() => onNavigate("boxes")}>Explore boxes <ArrowUpRight size={15}/></button></div><BoxArtwork boxCount={user?.boxes ?? 0}/></div>
     </section>
     <section className="earn-section"><SectionTitle eyebrow="KEEP YOUR MOMENTUM" title="Ways to earn" action="All tasks" onAction={() => onNavigate("tasks")}/>
-      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Approved activities earn boxes.</small></div><ArrowRight size={17}/></div>
-      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn a mystery box with every completed ad.</small></div><ArrowRight size={17}/></div>
+      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn boxes.</small></div><ArrowRight size={17}/></div>
+      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 1 box per ad.</small></div><ArrowRight size={17}/></div>
     </section>
-    <div className="referral-strip" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="referral-glyph"><Users size={20}/></span><div><b>Good things are better shared</b><small>Invite a friend and earn a mystery box.</small></div><ArrowRight size={17}/></div>
+    <div className="referral-strip" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="referral-glyph"><Users size={20}/></span><div><b>Invite friends</b><small>Earn 1 box per qualified referral.</small></div><ArrowRight size={17}/></div>
     <section className="home-activity">
       <SectionTitle eyebrow="YOUR REWARD HISTORY" title="Recent activity"/>
       {activity.length ? <div className="activity-list">{activity.slice(0,4).map((item,index)=>{
@@ -78,40 +78,40 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
 function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const communityItems = [
-    { label: "Follow us on Facebook", detail: "Follow the BOX EARN Facebook community for updates.", Icon: Facebook, platform:"facebook" },
-    { label: "Join our Telegram", detail: "Join the official BOX EARN Telegram community.", Icon: Send, platform:"telegram" },
-    { label: "Follow us on YouTube", detail: "Follow the BOX EARN YouTube channel for updates.", Icon: Youtube, platform:"youtube" },
-    { label: "Follow us on Instagram", detail: "Follow BOX EARN on Instagram for updates.", Icon: Instagram, platform:"instagram" }
+    { label: "Follow us on Facebook", detail: "Follow BOX EARN on Facebook.", Icon: Facebook, platform:"facebook" },
+    { label: "Join our Telegram", detail: "Join BOX EARN on Telegram.", Icon: Send, platform:"telegram" },
+    { label: "Follow us on YouTube", detail: "Follow BOX EARN on YouTube.", Icon: Youtube, platform:"youtube" },
+    { label: "Follow us on Instagram", detail: "Follow BOX EARN on Instagram.", Icon: Instagram, platform:"instagram" }
   ].map(item => ({...item,task:visibleTasks.find(task=>String(task.id).toLowerCase().includes(item.platform)||String(task.task_type).toLowerCase()===item.platform)}));
   const communityTaskIds=communityItems.map(item=>item.task?.id).filter(Boolean);
   const generalTasks=visibleTasks.filter(task=>!communityTaskIds.includes(task.id));
   const completionButton=(task,actionLabel)=><button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
   const refreshAirdrop=async()=>{try{const result=await apiRequest("/api/airdrop");onAirdropUpdate?.(result.airdrop);}catch(error){window.alert(error.message||"Could not refresh eligibility.");}};
   return <div className="page-content subpage tasks-page">
-    <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Small actions. More chances to earn.</p></div>
+    <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn boxes.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete these four steps before snapshot day. Your progress is shared with the Airdrop page.</p></div>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div>
       <div className="action-task-list">
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join the official BOX EARN channel to meet this compulsory requirement.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join the official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
           {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{if(airdrop?.channelUrl)window.open(airdrop.channelUrl,"_blank","noopener,noreferrer");else window.alert("The official BOX EARN channel link will be connected here.");}}>Join</button>}
         </article>
         <article className={"action-task community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
           <span className="action-task-icon"><UserRound size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Include BOX EARN in your Telegram first or last name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Add BOX EARN to your Telegram name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Verify"}</button>
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon"><Wallet size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Provide a TON-compatible wallet address for your airdrop eligibility.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Submit your TON wallet address.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span></div>
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("airdrop")}>{airdrop?.walletSubmitted?"View wallet":"Submit"}</button>
         </article>
         <article className={"action-task community-action snapshot-referral-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon"><Users size={19}/></span>
           <div className="action-task-copy snapshot-referral-copy">
             <div className="action-task-title"><b>Invite at least 2 friends</b></div>
-            <p>Bring two friends into BOX EARN using your personal invite link. Your progress is tracked here automatically.</p>
+            <p>Invite 2 friends with your link.</p>
             <div className="snapshot-referral-progress">
               <div className="snapshot-referral-progress-top"><strong>{Math.min(airdrop?.referralCount||0,2)} <span>of 2 friends</span></strong><small>{(airdrop?.referralCount||0)>=2?"Requirement complete":"Keep inviting"}</small></div>
               <div className="snapshot-referral-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div>
@@ -127,7 +127,7 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
     <div className="action-task-list">
       <article className="action-task ad-action-task">
         <span className="action-task-icon"><PlayCircle size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Watch a short ad and earn a mystery box.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Gift size={14}/> 1 box per ad</span></div>
+        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Watch an ad. Earn 1 box.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Gift size={14}/> 1 box per ad</span></div>
         <button className="action-task-button withdraw-button task-cta" disabled={watchingAd} onClick={onWatchAd}>{watchingAd?"Loading…":adCooldown>0?"Wait":"Watch Ads"}</button>
       </article>
       {communityItems.map(({label,detail,Icon,platform,task})=>task&&<article className={"action-task community-action community-"+platform} key={task.id}>
@@ -139,14 +139,14 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Gift size={14}/> {task.reward_boxes} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>{completionButton(task)}
       </article>)}
     </div>
-    <div className="notice-card"><ShieldCheck size={18}/><p>Complete a task, then tap its active button to submit it for review. Approved tasks receive their displayed box reward.</p></div>
+    <div className="notice-card"><ShieldCheck size={18}/><p>Submit completed tasks for review.</p></div>
   </div>;
 }
 function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound }) {
   const count = boxCountOverride ?? (user?.boxes ?? 0);
   const busy = opening || revealing;
   return <div className="page-content subpage boxes-page">
-    <div className="boxes-heading"><span className="eyebrow">A GIFT, JUST FOR YOU</span><h1>The Mystery Box<span className="green-dot">.</span></h1><p className="muted">A little anticipation. A lovely surprise.</p></div>
+    <div className="boxes-heading"><span className="eyebrow">A GIFT, JUST FOR YOU</span><h1>The Mystery Box<span className="green-dot">.</span></h1><p className="muted">Open your mystery boxes.</p></div>
     <section className={"boxes-hero premium-box-hero" + (busy ? " is-opening" : "") + (count ? " has-boxes" : " is-empty")}>
       <div className="gift-halo" aria-hidden="true"></div>
       <div className="box-counter"><span className="counter-label">YOUR GIFTS</span><strong>{count.toString()}</strong><span className="counter-caption">{count===1?"BOX WAITING FOR YOU":"BOXES WAITING FOR YOU"}</span></div>
@@ -154,9 +154,9 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       <div className="premium-box-stage">
         <BoxArtwork revealing={revealing} onRevealComplete={onRevealComplete} inactive={!count && !revealing} boxCount={count}/>
       </div>
-      <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Take a breath. Make a wish. See what's inside.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn more boxes and come back for your next surprise.</p></>}</div>
+      <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Tap below to reveal your reward.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn boxes to open gifts.</p></>}</div>
       <button className={"primary-button premium-open-button" + (!count?" is-disabled":"")} onClick={onOpen} disabled={busy || count===0}>{opening?"Preparing your gift…":revealing?"Unwrapping your surprise…":count>0?"Unwrap your gift":"No boxes available"}{count>0&&!busy&&<Sparkles size={16}/>}</button>
-      <span className="box-footnote">{count>0?"Each box reveals a real USDT reward.":"Your next surprise is only a few tasks away."}</span>
+      <span className="box-footnote">{count>0?"Each box contains a USDT reward.":"Complete tasks to earn boxes."}</span>
     </section>
     {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
@@ -175,21 +175,21 @@ function InvitePage({ user, stats, referrals }) {
   const [copied,setCopied]=useState(false);
   const link=user?.referralLink || "";
   return <div className="page-content subpage invite-page">
-    <div className="page-intro"><span className="eyebrow">GROW TOGETHER</span><h1>Invite & earn<span className="green-dot">.</span></h1><p className="muted">Share BOX EARN. Earn a box when a friend qualifies.</p></div>
+    <div className="page-intro"><span className="eyebrow">GROW TOGETHER</span><h1>Invite & earn<span className="green-dot">.</span></h1><p className="muted">Invite friends. Earn boxes.</p></div>
     <div className="referral-link-card invite-link-first"><div className="invite-link-heading"><span className="eyebrow">YOUR PERSONAL INVITE LINK</span><span className="invite-link-badge"><Link2 size={12}/> READY TO SHARE</span></div><div className="link-value"><Link2 size={16}/><span>{link || "Open inside Telegram to generate your link."}</span></div><button className="primary-button" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(link);setCopied(true);}catch{setCopied(false);}}}>{copied?<><Check size={16}/> Copied</>:<><Copy size={16}/> Copy invite link</>}</button></div>
-    <div className="invite-hero invite-compact"><div className="invite-orbit"><Users size={23}/></div><div className="invite-reward-copy"><span className="eyebrow">REFERRAL INSTRUCTIONS</span><h2>Earn 1 box per qualified referral</h2><p>This is how the referral reward works: share your invite link. When your friend joins through it and completes 2 approved tasks, <strong>you receive 1 mystery box.</strong></p></div><div className="invite-steps"><span><i>1</i> Share your link</span><span><i>2</i> Friend completes 2 approved tasks</span><span><i>3</i> You receive 1 box</span></div></div>
+    <div className="invite-hero invite-compact"><div className="invite-orbit"><Users size={23}/></div><div className="invite-reward-copy"><span className="eyebrow">REFERRAL INSTRUCTIONS</span><h2>Earn 1 box per qualified referral</h2><p>Share your link. A friend must join and complete 2 approved tasks for you to earn 1 box.</p></div><div className="invite-steps"><span><i>1</i> Share your link</span><span><i>2</i> Friend completes 2 approved tasks</span><span><i>3</i> You receive 1 box</span></div></div>
     <div className="task-summary"><div><small>TOTAL INVITES</small><b>{stats?.total ?? 0}</b></div><div><small>QUALIFIED</small><b>{stats?.qualified ?? 0}</b></div><div><small>BOXES EARNED</small><b>{stats?.boxesEarned ?? 0}</b></div></div>
-    <SectionTitle eyebrow="YOUR NETWORK" title="Referral activity"/>{referrals.length?<div className="task-list">{referrals.map(r=><article className="task-card" key={r.telegram_id}><h3>{r.username?"@"+r.username:r.first_name}</h3><p>Joined {new Date(r.created_at).toLocaleDateString()} · {r.status}</p><span className="reward-chip">{r.status==="qualified"?"1 box rewarded":"2 approved tasks to qualify"}</span></article>)}</div>:<div className="empty-state"><Users size={22}/><b>Your network starts here</b><span>Friends who join with your link will appear here.</span></div>}
+    <SectionTitle eyebrow="YOUR NETWORK" title="Referral activity"/>{referrals.length?<div className="task-list">{referrals.map(r=><article className="task-card" key={r.telegram_id}><h3>{r.username?"@"+r.username:r.first_name}</h3><p>Joined {new Date(r.created_at).toLocaleDateString()} · {r.status}</p><span className="reward-chip">{r.status==="qualified"?"1 box rewarded":"2 tasks needed"}</span></article>)}</div>:<div className="empty-state"><Users size={22}/><b>Your network starts here</b><span>Your invited friends appear here.</span></div>}
   </div>;
 }
 
 function ProfilePage({ user, onWithdraw }) {
-  return <div className="page-content subpage profile-page"><div className="page-intro"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile<span className="green-dot">.</span></h1><p className="muted">Manage your wallet and account preferences.</p></div>
+  return <div className="page-content subpage profile-page"><div className="page-intro"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile<span className="green-dot">.</span></h1><p className="muted">Manage your account.</p></div>
     <div className="profile-card"><div className="avatar"><UserRound size={25}/></div><div><b>{user?.firstName||"BOX EARN member"}</b><span>{user?.username?"@"+user.username:"Telegram account"}</span></div><span className="member-pill">MEMBER</span></div>
     <div className="wallet-panel"><div className="wallet-panel-head"><span><Wallet size={16}/> WALLET BALANCE</span><span className="secure-label"><LockKeyhole size={12}/> SECURE</span></div><b>{Number(user?.balanceUsdt||0).toFixed(2)} <small>USDT</small></b><p>Minimum withdrawal: $0.10 USDT · BEP20</p><button className="primary-button" onClick={onWithdraw}><ArrowDownToLine size={16}/> Withdraw funds</button></div>
     <SectionTitle eyebrow="ACCOUNT" title="Account settings"/>
     <div className="settings-list"><button><span><History size={18}/> Transaction history</span><ChevronRight size={17}/></button><button><Wallet size={18}/><span>Withdrawal history</span><ChevronRight size={17}/></button><button><Settings size={18}/><span>Preferences</span><ChevronRight size={17}/></button><button><CircleHelp size={18}/><span>Help & support</span><ChevronRight size={17}/></button><button><LogOut size={18}/><span>Sign out</span><ChevronRight size={17}/></button></div>
-    <div className="notice-card"><ShieldCheck size={18}/><p>Your balance and rewards are protected. Withdrawals are reviewed before processing.</p></div>
+    <div className="notice-card"><ShieldCheck size={18}/><p>Withdrawals are reviewed before payment.</p></div>
   </div>;
 }
 
@@ -209,10 +209,10 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
   const total=Math.max(0,snapshotAt-now);
   const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
   const requirements=[
-    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel. This is compulsory for the snapshot.",action:"channel"},
-    {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Include the exact project name “BOX EARN” in your Telegram first or last name.'},
-    {key:"walletSubmitted",number:"03",title:"Connect your TON wallet",detail:"Submit a TON-compatible wallet address that you control.",action:"wallet"},
-    {key:"referralRequirement",number:"04",title:"Bring at least 2 friends",detail:"Two people must join BOX EARN using your personal referral link.",count:true}
+    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel.",action:"channel"},
+    {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Add “BOX EARN” to your Telegram first or last name.'},
+    {key:"walletSubmitted",number:"03",title:"Connect your TON wallet",detail:"Submit a TON wallet you control.",action:"wallet"},
+    {key:"referralRequirement",number:"04",title:"Bring at least 2 friends",detail:"Invite 2 friends with your link.",count:true}
   ];
   const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
   async function saveWallet(e){
@@ -225,11 +225,11 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
     finally{setSavingWallet(false);}
   }
   return <div className="page-content subpage airdrop-page">
-    <header className="airdrop-page-heading"><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Get your account ready. Your eligibility is recorded at the snapshot.</p></header>
+    <header className="airdrop-page-heading"><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Complete the checklist before snapshot day.</p></header>
     <section className="snapshot-feature">
       <div className="snapshot-feature-top"><span className="snapshot-live-indicator"><i/> UPCOMING MILESTONE</span><span className="snapshot-season">2026 / 2027</span></div>
       <div className="snapshot-feature-main">
-        <div className="snapshot-feature-copy"><span className="snapshot-overline">THE BEX AIRDROP SNAPSHOT</span><h2>Be ready<br/>when it counts.</h2><p>All qualifying activity will be recorded on snapshot day.</p></div>
+        <div className="snapshot-feature-copy"><span className="snapshot-overline">THE BEX AIRDROP SNAPSHOT</span><h2>Be ready<br/>when it counts.</h2><p>Your eligibility is checked on snapshot day.</p></div>
         <div className="snapshot-date-lockup"><strong>29</strong><span>DECEMBER</span><small>2026</small></div>
       </div>
       <div className="snapshot-countdown-block"><div className="snapshot-countdown-label"><span>TIME UNTIL SNAPSHOT</span><span>AFRICA / LAGOS</span></div><div className="snapshot-countdown-values">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
@@ -246,7 +246,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
       <div className="supply-feature-foot"><span><Infinity size={17}/> No additional minting</span><span>9,200,000,000 BEX</span></div>
     </section>
     <section className="distribution-section">
-      <div className="distribution-heading"><span className="eyebrow">HOW BEX IS ALLOCATED</span><h2>Token distribution</h2><p>A transparent allocation of the fixed 9.2 billion BEX supply.</p></div>
+      <div className="distribution-heading"><span className="eyebrow">HOW BEX IS ALLOCATED</span><h2>Token distribution</h2><p>Fixed supply: 9.2 billion BEX.</p></div>
       <div className="distribution-total"><span>COMMUNITY-LED DISTRIBUTION</span><b>65% <small>to the community</small></b></div>
       <div className="distribution-bars">
         <div className="distribution-row"><div className="distribution-label"><i className="dist-community"/><b>Community</b><strong>65%</strong></div><div className="distribution-track"><i className="dist-community-fill" style={{width:"65%"}}/></div><small>5.98 billion BEX</small></div>
@@ -258,7 +258,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
       <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
     </section>
     <section className="eligibility-redesign" id="bex-eligibility">
-      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Four requirements. Complete each one before 29 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
+      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 before 29 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
       <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
@@ -271,10 +271,10 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
           </div>
         </article>;
       })}</div>
-      <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"Your account currently meets all four listed requirements.":"Finish the outstanding requirements above. Your status updates as qualifying activity is recorded."}</p></div></div>
+      <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
       {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
     </section>
-    <p className="airdrop-disclaimer">Meeting the listed requirements makes your account eligible for snapshot consideration. Final allocation and distribution details will be announced separately.</p>
+    <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
   </div>;
 }
 
@@ -473,6 +473,6 @@ export default function App() {
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
-    {withdrawOpen&&<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Your request will be checked before payment is processed.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>}
+    {withdrawOpen&&<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>}
   </div>;
 }
