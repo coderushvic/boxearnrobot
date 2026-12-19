@@ -850,3 +850,23 @@
  .eligibility-redesign-item{padding:10px;gap:8px;}
  .eligibility-item-title h3{font-size:11px;}
 }
+
+/* Shared BEX snapshot checklist: use the same actionable task-row language on both screens. */
+.snapshot-tasks-section{margin:0 0 22px;scroll-margin-top:16px;}
+.snapshot-tasks-heading{margin:0 0 12px;padding:0 2px;}
+.snapshot-tasks-heading h2{margin:5px 0;color:#f0f4ef;font-size:19px;letter-spacing:-.35px;}
+.snapshot-tasks-heading p{margin:0;color:#aab7af;font-size:12px;line-height:1.55;}
+.snapshot-action-list{display:grid;gap:9px;}
+.snapshot-action{align-items:flex-start;min-height:0;padding:13px 12px;}
+.snapshot-action .action-task-icon{margin-top:2px;}
+.snapshot-action .action-task-copy{gap:6px;}
+.snapshot-action .action-task-copy p{font-size:11px;line-height:1.5;color:#aab7af;}
+.snapshot-action .task-box-reward{display:inline-flex;align-items:center;gap:5px;color:#d8bd7d;font-size:10px;font-weight:800;}
+.snapshot-action.snapshot-done{border-color:#3d9e765c;background:linear-gradient(145deg,#14251f,#111a1b);}
+.snapshot-status-pill{flex:none;align-self:center;padding:6px 8px;border:1px solid #d9b66f42;border-radius:8px;color:#e5cb8d;font-size:9px;font-weight:850;white-space:nowrap;}
+.snapshot-action.snapshot-done .snapshot-status-pill{border-color:#3b9d7355;color:#8de0b4;}
+.snapshot-task-wallet-form{width:100%;display:flex;gap:7px;margin-top:5px;}
+.snapshot-task-wallet-form input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #ffffff20;border-radius:9px;background:#0b1218;color:#eef4ef;font-size:11px;}
+.snapshot-task-wallet-form button{flex:none;padding:0 11px;border:1px solid #d9b66f55;border-radius:9px;background:linear-gradient(120deg,#31402e,#1b3026);color:#f0d99f;font-size:10px;font-weight:850;}
+.snapshot-task-wallet-form button:disabled{opacity:.5;}
+@media(max-width:390px){.snapshot-action{gap:8px;padding:11px 9px;}.snapshot-task-wallet-form{flex-wrap:wrap;}.snapshot-task-wallet-form input{flex-basis:100%;}.snapshot-task-wallet-form button{min-height:34px;}}
