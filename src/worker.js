@@ -254,6 +254,74 @@ async function api(request, env) {
     ]);
     return json({ ok: true, activity: rows.results || [], stats: { boxesEarned: totals?.boxes_earned || 0, boxesOpened: totals?.boxes_opened || 0 } });
   }
+
+  if (path === "/api/airdrop" && request.method === "GET") {
+    const [participant, referralTotal] = await Promise.all([
+      env.DB.prepare("SELECT ton_wallet FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
+    ]);
+    let channelJoined = false;
+    if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
+      try {
+        const memberUrl = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(env.AIRDROP_CHANNEL_ID) + "&user_id=" + encodeURIComponent(uid);
+        const memberResponse = await fetch(memberUrl);
+        const memberData = await memberResponse.json();
+        const member = memberData?.result;
+        channelJoined = Boolean(memberData?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member)));
+      } catch { channelJoined = false; }
+    }
+    const profileName = [account.first_name, account.last_name].filter(Boolean).join(" ").toLowerCase();
+    const airdrop = {
+      tonWallet: participant?.ton_wallet || "",
+      walletSubmitted: Boolean(participant?.ton_wallet),
+      channelJoined,
+      channelConfigured: Boolean(env.AIRDROP_CHANNEL_ID && env.AIRDROP_CHANNEL_URL),
+      channelUrl: env.AIRDROP_CHANNEL_URL || null,
+      profileNameValid: profileName.includes("box earn"),
+      profileName,
+      referralCount: referralTotal?.total || 0
+    };
+    airdrop.eligible = airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    return json({ ok: true, airdrop });
+  }
+  if (path === "/api/airdrop/wallet" && request.method === "POST") {
+    const body = await readJson(request);
+    const tonWallet = String(body.tonWallet || "").trim();
+    if (!/^(?:0:[a-fA-F0-9]{64}|[A-Za-z0-9_-]{48})$/.test(tonWallet)) {
+      return fail("Enter a valid TON wallet address (friendly address or raw 0: address).");
+    }
+    await env.DB.prepare(`INSERT INTO airdrop_participants (telegram_id, ton_wallet)
+      VALUES (?, ?)
+      ON CONFLICT(telegram_id) DO UPDATE SET ton_wallet=excluded.ton_wallet, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
+      .bind(uid, tonWallet).run();
+    const [participant, referralTotal] = await Promise.all([
+      env.DB.prepare("SELECT ton_wallet FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
+    ]);
+    let channelJoined = false;
+    if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
+      try {
+        const memberUrl = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(env.AIRDROP_CHANNEL_ID) + "&user_id=" + encodeURIComponent(uid);
+        const memberResponse = await fetch(memberUrl);
+        const memberData = await memberResponse.json();
+        const member = memberData?.result;
+        channelJoined = Boolean(memberData?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member)));
+      } catch { channelJoined = false; }
+    }
+    const profileName = [account.first_name, account.last_name].filter(Boolean).join(" ").toLowerCase();
+    const airdrop = {
+      tonWallet: participant?.ton_wallet || "",
+      walletSubmitted: Boolean(participant?.ton_wallet),
+      channelJoined,
+      channelConfigured: Boolean(env.AIRDROP_CHANNEL_ID && env.AIRDROP_CHANNEL_URL),
+      channelUrl: env.AIRDROP_CHANNEL_URL || null,
+      profileNameValid: profileName.includes("box earn"),
+      profileName,
+      referralCount: referralTotal?.total || 0
+    };
+    airdrop.eligible = airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    return json({ ok: true, airdrop });
+  }
   if (path === "/api/withdrawals" && request.method === "POST") {
     const body = await readJson(request);
     const amount = Number(body.amountUsdt);
