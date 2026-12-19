@@ -75,7 +75,17 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   </div>;
 }
 
-function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate }) {
+function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
+  const [taskWallet,setTaskWallet]=useState(airdrop?.tonWallet||"");
+  const [savingTaskWallet,setSavingTaskWallet]=useState(false);
+  useEffect(()=>setTaskWallet(airdrop?.tonWallet||""),[airdrop?.tonWallet]);
+  async function saveTaskWallet(e){
+    e.preventDefault();if(savingTaskWallet)return;
+    setSavingTaskWallet(true);
+    try{const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:taskWallet.trim()})});onAirdropUpdate?.(result.airdrop);}
+    catch(error){window.alert(error.message||"Could not save your TON wallet.");}
+    finally{setSavingTaskWallet(false);}
+  }
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const communityItems = [
     { label: "Follow us on Facebook", detail: "Follow the BOX EARN Facebook community for updates.", Icon: Facebook, platform:"facebook" },
@@ -91,15 +101,32 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   const completionButton = (task, actionLabel) => <button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Small actions. More chances to earn.</p></div>
-    <section className="snapshot-requirements-card" id="snapshot-requirements">
-      <div className="snapshot-requirements-head"><span className="snapshot-requirements-icon"><ShieldCheck size={19}/></span><div><span className="eyebrow">BEX AIRDROP · 29 DECEMBER 2026</span><h2>Snapshot eligibility</h2><p>Complete all four requirements before the snapshot to qualify for consideration.</p></div></div>
-      <div className="snapshot-requirements-list">
-        <div><span>01</span><p><b>Join the official BOX EARN Telegram channel</b><small>Channel membership is compulsory.</small></p></div>
-        <div><span>02</span><p><b>Add “BOX EARN” to your Telegram profile name</b><small>Your profile name must clearly include BOX EARN.</small></p></div>
-        <div><span>03</span><p><b>Submit a TON wallet address</b><small>Use a TON-compatible wallet you control.</small></p></div>
-        <div><span>04</span><p><b>Refer at least 2 people</b><small>Invite two people to join BOX EARN through your referral link.</small></p></div>
+    <section className="snapshot-tasks-section" id="snapshot-requirements">
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Get snapshot-ready</h2><p>Complete these four actions before snapshot day. Your progress is shared with the Airdrop page.</p></div>
+      <div className="action-task-list snapshot-action-list">
+        <article className={"action-task snapshot-action "+(airdrop?.channelJoined?"snapshot-done":"")}>
+          <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>Join the official BOX EARN channel</b></div><p>Channel membership is compulsory for snapshot eligibility.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Membership verified":"Required · Telegram channel"}</span></div>
+          {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:airdrop?.channelUrl?<a className="action-task-button withdraw-button task-cta" href={airdrop.channelUrl} target="_blank" rel="noreferrer">Join</a>:<span className="snapshot-status-pill">Link pending</span>}
+        </article>
+        <article className={"action-task snapshot-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
+          <span className="action-task-icon"><UserRound size={19}/></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your Telegram name</b></div><p>Include “BOX EARN” in your Telegram first or last name, then return to refresh your status.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required · Telegram profile"}</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onAirdropUpdate?.()}>{airdrop?.profileNameValid?"Verified":"Refresh status"}</button>
+        </article>
+        <article className={"action-task snapshot-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
+          <span className="action-task-icon"><Wallet size={19}/></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Enter a TON-compatible wallet address that you control.</p><span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required · TON wallet"}</span>
+            <form className="snapshot-task-wallet-form" onSubmit={saveTaskWallet}><input aria-label="TON wallet address" value={taskWallet} onChange={e=>setTaskWallet(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" spellCheck="false"/><button type="submit" disabled={savingTaskWallet||!taskWallet.trim()}>{savingTaskWallet?"Saving…":"Save wallet"}</button></form>
+          </div>
+        </article>
+        <article className={"action-task snapshot-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
+          <span className="action-task-icon"><Users size={19}/></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>Invite at least 2 people</b></div><p>Share your personal referral link and bring two people into BOX EARN.</p><span className="task-box-reward">{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>Invite friends</button>
+        </article>
       </div>
-      <button type="button" className="snapshot-requirements-action" onClick={()=>onNavigate("airdrop")}>Open Airdrop checklist <ArrowRight size={15}/></button>
+      <button type="button" className="snapshot-requirements-action" onClick={()=>onNavigate("airdrop")}>View full Airdrop status <ArrowRight size={15}/></button>
     </section>
     <SectionTitle eyebrow="QUICK WAYS TO EARN" title="More ways to earn"/>
     <div className="action-task-list">
@@ -172,22 +199,16 @@ function ProfilePage({ user, onWithdraw }) {
 }
 
 
-function AirdropPage({ user }) {
-  const [airdrop,setAirdrop]=useState(null);
+function AirdropPage({ user, airdrop, onAirdropUpdate }) {
   const [walletInput,setWalletInput]=useState("");
   const [savingWallet,setSavingWallet]=useState(false);
   const [pageError,setPageError]=useState("");
   const [now,setNow]=useState(Date.now());
   const [walletSaved,setWalletSaved]=useState(false);
+  useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
   useEffect(()=>{
-    let live=true;
-    apiRequest("/api/airdrop").then(result=>{
-      if(!live)return;
-      setAirdrop(result.airdrop);
-      setWalletInput(result.airdrop?.tonWallet||"");
-    }).catch(error=>{if(live)setPageError(error.message||"Unable to load airdrop eligibility.");});
     const timer=window.setInterval(()=>setNow(Date.now()),1000);
-    return ()=>{live=false;window.clearInterval(timer);};
+    return ()=>window.clearInterval(timer);
   },[]);
   const snapshotAt=Date.parse("2026-12-29T00:00:00+01:00");
   const total=Math.max(0,snapshotAt-now);
@@ -204,7 +225,7 @@ function AirdropPage({ user }) {
     setSavingWallet(true);setPageError("");setWalletSaved(false);
     try{
       const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
-      setAirdrop(result.airdrop);setWalletInput(result.airdrop?.tonWallet||walletInput.trim());setWalletSaved(true);
+      onAirdropUpdate?.(result.airdrop);setWalletInput(result.airdrop?.tonWallet||walletInput.trim());setWalletSaved(true);
     }catch(error){setPageError(error.message||"Could not save your TON wallet.");}
     finally{setSavingWallet(false);}
   }
@@ -268,6 +289,7 @@ export default function App() {
   const [stats,setStats]=useState(null);
   const [referrals,setReferrals]=useState([]);
   const [tasks,setTasks]=useState([]);
+  const [airdrop,setAirdrop]=useState(null);
   const [hiddenTaskIds,setHiddenTaskIds]=useState([]);
   const [adStats,setAdStats]=useState(null);
   const [adCooldown,setAdCooldown]=useState(0);
@@ -295,8 +317,8 @@ export default function App() {
   const current=useMemo(()=>navItems.find(n=>n.id===active),[active]);
 
   async function refreshData() {
-    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity")]);
-    setUser(results[0].user); setStats(results[1].stats); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null);
+    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop")]);
+    setUser(results[0].user); setStats(results[1].stats); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
   }
   useEffect(()=>{
     let live=true;
@@ -449,10 +471,10 @@ export default function App() {
     <header className="topbar"><Brand/></header>
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} stats={stats} activity={activity} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} onWithdraw={()=>setWithdrawOpen(true)}/>}
-      {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive}/>}
+      {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals}/>}
-      {active==="airdrop"&&<AirdropPage user={user}/>}
+      {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop}/>}
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
