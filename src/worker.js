@@ -165,6 +165,15 @@ async function monetagPostback(request, env) {
   return json({ok:true,accepted:true,referralQualified:referralQualification.qualified});
 }
 
+async function awardSnapshotReward(db, telegramId, eligible) {
+  if(!eligible)return false;
+  const results=await db.batch([
+    db.prepare("UPDATE airdrop_participants SET rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND rewarded_at IS NULL").bind(telegramId),
+    db.prepare("UPDATE users SET balance_bex=balance_bex+560,boxes=boxes+3,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(telegramId),
+    db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,boxes_delta,reference,metadata) SELECT ?,?,'airdrop_snapshot_reward',560,3,?,? WHERE changes()=1").bind(crypto.randomUUID(),telegramId,`airdrop-snapshot:${telegramId}`,JSON.stringify({rewardBex:560,rewardBoxes:3}))
+  ]);
+  return Boolean(results[0]?.meta?.changes);
+}
 async function api(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -328,7 +337,7 @@ async function api(request, env) {
 
   if (path === "/api/airdrop" && request.method === "GET") {
     const [participant, referralTotal] = await Promise.all([
-      env.DB.prepare("SELECT ton_wallet FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT ton_wallet,rewarded_at FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
     ]);
     let channelJoined = false;
@@ -352,8 +361,10 @@ async function api(request, env) {
       profileName,
       referralCount: referralTotal?.total || 0
     };
-    airdrop.eligible = airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
-    return json({ ok: true, airdrop });
+    airdrop.eligible = lagosDate() <= "2026-12-29" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
+    airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
+    return json({ok:true,airdrop});
   }
   if (path === "/api/airdrop/wallet" && request.method === "POST") {
     const body = await readJson(request);
@@ -390,8 +401,10 @@ async function api(request, env) {
       profileName,
       referralCount: referralTotal?.total || 0
     };
-    airdrop.eligible = airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
-    return json({ ok: true, airdrop });
+    airdrop.eligible = lagosDate() <= "2026-12-29" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
+    airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
+    return json({ok:true,airdrop});
   }
   if (path === "/api/withdrawals" && request.method === "POST") {
     const body = await readJson(request);
