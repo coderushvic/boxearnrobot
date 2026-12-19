@@ -19,6 +19,10 @@ function AirdropIcon({ size = 20, className = "" }) {
   </svg>;
 }
 
+const GRAM_ICON_URL = "https://public.bnbstatic.com/static/academy/uploads/99667195b089455eaef53a27ec862eb1.jpg";
+function GramIcon({ size = 18, className = "" }) {
+  return <img className={"gram-token-icon "+className} src={GRAM_ICON_URL} width={size} height={size} alt="GRAM" loading="lazy"/>;
+}
 const navItems = [
   { id: "home", label: "Home", Icon: Home },
   { id: "tasks", label: "Tasks", Icon: Target },
@@ -69,7 +73,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
     </section>
     <section className="earn-section"><SectionTitle eyebrow="KEEP YOUR MOMENTUM" title="Ways to earn" action="All tasks" onAction={() => onNavigate("tasks")}/>
       <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn boxes.</small></div><ArrowRight size={17}/></div>
-      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 1 box per ad.</small></div><ArrowRight size={17}/></div>
+      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 30 BEX per verified ad.</small></div><ArrowRight size={17}/></div>
     </section>
 
   </div>;
@@ -177,7 +181,8 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
     </div>}
   </div>;
 }
-function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound }) {
+function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound, spinInfo, spinResult, spinning, onSpin }) {
+  const [spinGameOpen,setSpinGameOpen]=useState(false);
   const count = boxCountOverride ?? (user?.boxes ?? 0);
   const busy = opening || revealing;
   return <div className="page-content subpage boxes-page">
@@ -191,33 +196,57 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </div>
       <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Tap below to reveal your reward.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn boxes to open gifts.</p></>}</div>
       <button className={"primary-button premium-open-button" + (!count?" is-disabled":"")} onClick={onOpen} disabled={busy || count===0}>{opening?"Preparing your gift…":revealing?"Unwrapping your surprise…":count>0?"Unwrap your gift":"No boxes available"}{count>0&&!busy&&<Sparkles size={16}/>}</button>
-      <span className="box-footnote">{count>0?"Each box reveals a random BEX or TON reward.":"Complete tasks to earn boxes."}</span>
+      <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Complete tasks to earn boxes."}</span>
     </section>
     {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
         <div className="reward-popup-glow"></div><span className="reward-kicker"><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</span>
         <div className="reward-gift-mark"><Gift size={30}/></div><h2>You found a reward!</h2><p>Your mystery gift contained</p>
-        <strong className="reward-amount">+{reward} <small>BEX</small></strong>
+        <strong className="reward-amount">+{reward?.value||"—"} <small>{reward?.type==="gram"?<><GramIcon size={15}/> GRAM</>:"BEX"}</small></strong>
         <span className="reward-added"><CheckCircle2 size={14}/> Added to your balance</span>
         <button className="primary-button" onClick={onClaimReward}>Claim my gift <Sparkles size={15}/></button>
       </div>
     </div>}
-    {claimSuccessOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Gift successfully claimed"><div className="reward-popup"><div className="reward-popup-glow"></div><span className="reward-kicker"><CheckCircle2 size={13}/> GIFT SUCCESSFULLY CLAIMED</span><div className="reward-gift-mark"><Gift size={30}/></div><h2>Congratulations!</h2><p>You successfully claimed your mystery gift</p><strong className="reward-amount">+{reward} <small>USDT</small></strong><span className="reward-added"><CheckCircle2 size={14}/> Your reward is in your balance</span><button className="primary-button" onClick={onDismissReward}>OK</button></div></div>}
+    {claimSuccessOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Gift successfully claimed"><div className="reward-popup"><div className="reward-popup-glow"></div><span className="reward-kicker"><CheckCircle2 size={13}/> GIFT SUCCESSFULLY CLAIMED</span><div className="reward-gift-mark"><Gift size={30}/></div><h2>Congratulations!</h2><p>You successfully claimed your mystery gift</p><strong className="reward-amount">+{reward?.value||"—"} <small>{reward?.type==="gram"?<><GramIcon size={15}/> GRAM</>:"BEX"}</small></strong><span className="reward-added"><CheckCircle2 size={14}/> Reward credited successfully</span><button className="primary-button" onClick={onDismissReward}>OK</button></div></div>}
   </div>;
 }
 
-function InvitePage({ user, stats, referrals }) {
+function InvitePage({ user, stats, referrals, campaign }) {
   const [copied,setCopied]=useState(false);
-  const link=user?.referralLink || "";
-  return <div className="page-content subpage invite-page">
-    <div className="page-intro"><span className="eyebrow">GROW TOGETHER</span><h1>Invite & earn<span className="green-dot">.</span></h1><p className="muted">Invite friends. Earn boxes.</p></div>
-    <div className="referral-link-card invite-link-first"><div className="invite-link-heading"><span className="eyebrow">YOUR PERSONAL INVITE LINK</span><span className="invite-link-badge"><Link2 size={12}/> READY TO SHARE</span></div><div className="link-value"><Link2 size={16}/><span>{link || "Open inside Telegram to generate your link."}</span></div><button className="primary-button" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(link);setCopied(true);}catch{setCopied(false);}}}>{copied?<><Check size={16}/> Copied</>:<><Copy size={16}/> Copy invite link</>}</button></div>
-    <div className="invite-hero invite-compact"><div className="invite-orbit"><Users size={23}/></div><div className="invite-reward-copy"><span className="eyebrow">REFERRAL INSTRUCTIONS</span><h2>Earn 1 box per qualified referral</h2><p>Share your link. A friend must join and complete 2 approved tasks for you to earn 1 box.</p></div><div className="invite-steps"><span><i>1</i> Share your link</span><span><i>2</i> Friend completes 2 approved tasks</span><span><i>3</i> You receive 1 box</span></div></div>
-    <div className="task-summary"><div><small>TOTAL INVITES</small><b>{stats?.total ?? 0}</b></div><div><small>QUALIFIED</small><b>{stats?.qualified ?? 0}</b></div><div><small>BOXES EARNED</small><b>{stats?.boxesEarned ?? 0}</b></div></div>
-    <SectionTitle eyebrow="YOUR NETWORK" title="Referral activity"/>{referrals.length?<div className="task-list">{referrals.map(r=><article className="task-card" key={r.telegram_id}><h3>{r.username?"@"+r.username:r.first_name}</h3><p>Joined {new Date(r.created_at).toLocaleDateString()} · {r.status}</p><span className="reward-chip">{r.status==="qualified"?"1 box rewarded":"2 tasks needed"}</span></article>)}</div>:<div className="empty-state"><Users size={22}/><b>Your network starts here</b><span>Your invited friends appear here.</span></div>}
+  const link=user?.referralLink||"";
+  const qualified=stats?.qualified||0;
+  const eligible=qualified>=3;
+  const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
+  const earned=(earnedMicro/1000000).toFixed(3);
+  const remaining=(campaign?.remainingMicro??18000000000)/1000000;
+  const shareText="Join BOX EARN and start earning BEX. Complete activities, unlock GRAM rewards, collect mystery boxes and play the daily Prize Drop!";
+  const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
+  async function copyLink(){try{await navigator.clipboard.writeText(link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
+  return <div className="page-content subpage invite-page growth-invite-page">
+    <div className="page-intro"><span className="eyebrow">GROW THE BOX EARN COMMUNITY</span><h1>Invite & earn<span className="green-dot">.</span></h1><p className="muted">Bring people in. Grow your GRAM rewards.</p></div>
+    <section className="growth-invite-hero">
+      <div className="growth-hero-top"><span className="growth-live-dot"/> COMMUNITY GROWTH PROGRAMME <span className="growth-partner-tag">{eligible?"GROWTH PARTNER":"OPEN TO EVERYONE"}</span></div>
+      <div className="growth-hero-title"><div><span className="eyebrow">{eligible?"LEVEL UNLOCKED":"YOUR NEXT UNLOCK"}</span><h2>{eligible?"You're a Growth Partner.":"Unlock Growth Partner"}</h2><p>{eligible?"Your next qualified referrals now earn GRAM. Keep growing your network.":"Bring in 3 qualified referrals to unlock ongoing GRAM rewards."}</p></div><div className="growth-hero-emblem"><Users size={26}/></div></div>
+      <div className="growth-unlock-progress"><div className="growth-progress-label"><span>QUALIFIED REFERRALS</span><b>{Math.min(qualified,3)} <small>/ 3</small></b></div><div className="growth-progress-track"><i style={{width:Math.min(100,qualified/3*100)+"%"}}/></div><small>{eligible?"Unlocked — every additional qualified referral earns 0.08 GRAM.":Math.max(0,3-qualified)+" more qualified "+(3-qualified===1?"referral":"referrals")+" to unlock GRAM earnings."}</small></div>
+    </section>
+    <section className="growth-share-card">
+      <div className="growth-share-heading"><div><span className="eyebrow">YOUR PERSONAL INVITE LINK</span><h3>Bring your next 3 people in.</h3></div><span className="growth-share-mark"><Link2 size={19}/></span></div>
+      <div className="link-value growth-link-value"><Link2 size={16}/><span>{link||"Open BOX EARN inside Telegram to generate your link."}</span></div>
+      <div className="growth-share-actions"><button className="primary-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={16}/> Copied</>:<><Copy size={16}/> Copy invite link</>}</button><button className="growth-telegram-share" disabled={!link} onClick={()=>window.open(shareUrl,"_blank","noopener,noreferrer")}><Send size={16}/> Share on Telegram</button></div>
+      <p className="growth-share-promise">Your friends can earn BEX, unlock GRAM rewards, open mystery boxes and play Prize Drop too.</p>
+    </section>
+    <div className="growth-stats-grid"><div><small>TOTAL INVITES</small><b>{stats?.total||0}</b></div><div><small>QUALIFIED</small><b>{qualified}</b></div><div><small>GRAM EARNED</small><b><GramIcon size={17}/>{earned}</b></div></div>
+    <section className="growth-rate-card"><div className="growth-rate-copy"><span className="eyebrow">YOUR REFERRAL RATE</span><strong><GramIcon size={24}/> 0.08 GRAM</strong><p>{eligible?"Earn this for every additional qualified referral.":"Unlock this rate after your first 3 qualified referrals."}</p></div><div className="growth-rate-status">{eligible?<><CheckCircle2 size={17}/> ACTIVE</>:<><LockKeyhole size={17}/> LOCKED</>}</div></section>
+    <section className="growth-budget-card"><div className="growth-budget-head"><div><span className="eyebrow">FUNDED COMMUNITY CAMPAIGN</span><h3>GRAM marketing pool</h3></div><GramIcon size={35}/></div><strong>{remaining.toLocaleString("en-US",{maximumFractionDigits:2})} <small>GRAM</small></strong><p>Available for qualified community growth rewards.</p><div className="growth-budget-track"><i style={{width:Math.min(100,((campaign?.spentMicro||0)/(campaign?.budgetMicro||18000000000))*100)+"%"}}/></div><div className="growth-budget-foot"><span>18,000 GRAM allocated</span><span>{((campaign?.spentMicro||0)/1000000).toLocaleString("en-US",{maximumFractionDigits:2})} GRAM distributed</span></div></section>
+    <section className="growth-milestones"><div className="growth-section-heading"><div><span className="eyebrow">KEEP BUILDING</span><h3>Referral milestones</h3></div><span className="growth-section-note">ONE-TIME BONUSES</span></div>
+      {(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=>{const reached=qualified>=m.count,progress=Math.min(100,qualified/m.count*100);return <article className={"growth-milestone-row "+(m.claimed?"claimed":reached?"reached":"")} key={m.count}><div className="growth-milestone-icon">{m.claimed?<Check size={16}/>:<Target size={16}/>}</div><div className="growth-milestone-main"><div><b>{m.count.toLocaleString()} referrals</b><span>{m.claimed?"REWARDED":reached?"UNLOCKED":"MILESTONE"}</span></div><div className="growth-milestone-track"><i style={{width:progress+"%"}}/></div></div><strong><GramIcon size={15}/>{m.reward}</strong></article>;})}
+      <p className="growth-milestone-note">Milestone bonuses are paid in addition to your 0.08 GRAM referral earnings.</p>
+    </section>
+    <section className="growth-network-section"><div className="growth-section-heading"><div><span className="eyebrow">YOUR COMMUNITY</span><h3>Referral activity</h3></div><span className="growth-network-count">{referrals.length} shown</span></div>
+      {referrals.length?<div className="task-list">{referrals.map(r=><article className="task-card growth-referral-row" key={r.telegram_id}><div><h3>{r.username?"@"+r.username:r.first_name}</h3><p>Joined {new Date(r.created_at).toLocaleDateString()}</p></div><span className={"growth-referral-status "+(r.status==="qualified"?"qualified":"pending")}>{r.status==="qualified"?"Qualified":"Getting started"}</span></article>)}</div>:<div className="empty-state"><Users size={22}/><b>Your network starts here</b><span>Share your link and your invited friends will appear here.</span></div>}
+    </section>
   </div>;
 }
-
 function ProfilePage({ user, onWithdraw }) {
   return <div className="page-content subpage profile-page"><div className="page-intro"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile<span className="green-dot">.</span></h1><p className="muted">Manage your account.</p></div>
     <div className="profile-card"><div className="avatar"><UserRound size={25}/></div><div><b>{user?.firstName||"BOX EARN member"}</b><span>{user?.username?"@"+user.username:"Telegram account"}</span></div><span className="member-pill">MEMBER</span></div>
@@ -302,6 +331,10 @@ export default function App() {
   const [active,setActive]=useState("home");
   const [user,setUser]=useState(null);
   const [stats,setStats]=useState(null);
+  const [referralCampaign,setReferralCampaign]=useState(null);
+  const [spinInfo,setSpinInfo]=useState(null);
+  const [spinResult,setSpinResult]=useState(null);
+  const [spinning,setSpinning]=useState(false);
   const [referrals,setReferrals]=useState([]);
   const [tasks,setTasks]=useState([]);
   const [airdrop,setAirdrop]=useState(null);
@@ -332,8 +365,8 @@ export default function App() {
   const current=useMemo(()=>navItems.find(n=>n.id===active),[active]);
 
   async function refreshData() {
-    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop")]);
-    setUser(results[0].user); setStats(results[1].stats); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
+    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop"),apiRequest("/api/spin")]);
+    setUser(results[0].user); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
   }
   useEffect(()=>{
     let live=true;
@@ -425,13 +458,19 @@ export default function App() {
     try {
       // The API commits the box deduction, reward and ledger entry before any reveal begins.
       const result=await apiRequest("/api/boxes/open",{method:"POST",body:"{}"});
-      if (!result?.ok || !result?.rewardUsdt) throw new Error("The server did not confirm this box opening.");
+      if (!result?.ok || !result?.rewardValue) throw new Error("The server did not confirm this box opening.");
       await refreshData().catch(()=>{});
-      setPendingReward(result.rewardUsdt);
+      setPendingReward({type:result.rewardType,value:result.rewardValue});
       setRevealing(true);
     } catch(e) {
       setNotice(e.message||"The box could not be opened. Please try again.");
     } finally { setOpening(false); }
+  }
+  async function spinPrizeDrop() {
+    if(spinning||spinInfo?.canSpin===false)return;
+    setSpinning(true);setSpinResult(null);setNotice("");
+    try{const result=await apiRequest("/api/spin",{method:"POST",body:"{}"});window.setTimeout(async()=>{setSpinResult(result.spin);setSpinning(false);await refreshData().catch(()=>{});},1900);}
+    catch(e){setSpinning(false);setNotice(e.message||"The Prize Drop could not start. Please try again.");}
   }
   async function watchAd() {
     if (watchingAd) return;
@@ -487,8 +526,8 @@ export default function App() {
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn}/>}
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
-      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)}/>}
-      {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals}/>}
+      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop}/>}
+      {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
