@@ -13,6 +13,7 @@ function randomHex(bytes = 12) {
   crypto.getRandomValues(data);
   return [...data].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
+function randomInt(max) { const value=new Uint32Array(1); crypto.getRandomValues(value); return value[0] % max; }
 function safeEqual(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let diff = 0;
@@ -80,6 +81,8 @@ function presentUser(user) {
     referralLink: `https://t.me/boxearnrobot?start=ref_${user.referral_code}`,
     balanceUsdt: (user.balance_micro / MICRO).toFixed(6), balanceMicro: user.balance_micro,
     balanceBex: user.balance_bex || 0,
+    balanceGram: ((user.balance_gram_micro || 0) / MICRO).toFixed(6),
+    balanceGramMicro: user.balance_gram_micro || 0,
     boxes: user.boxes, checkinCycle: user.checkin_cycle, checkinDay: user.checkin_progress_day || 0, checkinProgressDay: user.checkin_progress_day || 0, lastCheckinDate: user.last_checkin_date
   };
 }
@@ -110,13 +113,13 @@ async function monetagPostback(request, env) {
       )`).bind(ymid, telegramId, ymid, telegramId),
     env.DB.prepare(`UPDATE users SET
       verified_ad_views = verified_ad_views + 1,
-      boxes = boxes + 1,
+      balance_bex = balance_bex + 30,
       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
       WHERE telegram_id = ? AND changes() = 1`).bind(telegramId),
-    env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, boxes_delta, reference, metadata)
-      SELECT ?, telegram_id, 'monetag_ads_reward', 1, 'monetag:' || ?, ?
+    env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, amount_bex, reference, metadata)
+      SELECT ?, telegram_id, 'monetag_ads_reward', 30, 'monetag:' || ?, ?
       FROM users WHERE telegram_id = ? AND changes() = 1`)
-      .bind(crypto.randomUUID(), ymid, JSON.stringify({ provider: "rewarded_ad", rewardRule: "one_verified_ad_one_box" }), telegramId)
+      .bind(crypto.randomUUID(), ymid, JSON.stringify({ provider: "rewarded_ad", rewardRule: "30_bex_per_verified_ad" }), telegramId)
   ]);
   if (!results[0]?.meta?.changes) {
     const session = await env.DB.prepare("SELECT ymid FROM ad_sessions WHERE ymid = ? AND telegram_id = ?").bind(ymid, telegramId).first();
@@ -189,14 +192,14 @@ async function api(request, env) {
     const remaining = lastSession?.created_at
       ? Math.max(0, Math.ceil((Date.parse(lastSession.created_at) + 120000 - Date.now()) / 1000))
       : 0;
-    return json({ ok: true, stats: { verifiedViews: views, boxesEarned: views, cooldownRemainingSeconds: remaining } });
+    return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, cooldownRemainingSeconds: remaining } });
   }
   if (path === "/api/me" && request.method === "GET") {
     const fresh = await getUser(env.DB, uid);
     return json({ ok: true, user: presentUser(fresh) });
   }
   if (path === "/api/tasks" && request.method === "GET") {
-    const result = await env.DB.prepare(`SELECT id, title, description, reward_boxes, task_type
+    const result = await env.DB.prepare(`SELECT id, title, description, reward_bex, task_type
       FROM tasks
       WHERE active = 1
       ORDER BY created_at`).all();
@@ -234,20 +237,50 @@ async function api(request, env) {
     return json({ ok: true, checkinDay: nextDay, bexAwarded: bexReward, boxesAwarded: boxReward, user: presentUser(await getUser(env.DB, uid)) });
   }
   if (path === "/api/boxes/open" && request.method === "POST") {
-    const reward = 50_000 + crypto.getRandomValues(new Uint32Array(1))[0] % 40_001;
-    const results = await env.DB.batch([
-      env.DB.prepare("UPDATE users SET boxes = boxes - 1, balance_micro = balance_micro + ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id = ? AND boxes > 0")
-        .bind(reward, uid),
-      env.DB.prepare("INSERT INTO ledger (id, telegram_id, event_type, amount_micro, boxes_delta, reference, metadata) SELECT ?, ?, 'box_opened', ?, -1, ?, ? WHERE changes() = 1")
-        .bind(crypto.randomUUID(), uid, reward, crypto.randomUUID(), JSON.stringify({ rewardMicro: reward }))
+    const roll=randomInt(10000);let rewardType,rewardBex=0,rewardGramMicro=0;
+    if(roll<5500){rewardType="bex";rewardBex=randomInt(2)===0?25:50;}
+    else if(roll<8000){rewardType="gram";rewardGramMicro=300000;}
+    else if(roll<9200){rewardType="gram";rewardGramMicro=300000+randomInt(36)*10000;}
+    else{rewardType="gram";rewardGramMicro=600000+randomInt(41)*10000;}
+    const results=await env.DB.batch([
+      env.DB.prepare("UPDATE users SET boxes=boxes-1,balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND boxes>0").bind(rewardBex,rewardGramMicro,uid),
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'box_opened',?,?, -1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,crypto.randomUUID(),JSON.stringify({rewardType,rewardBex,rewardGramMicro}))
     ]);
-    if (!results[0]?.meta?.changes) return fail("You do not have any mystery boxes available.", 409, "no_boxes");
-    return json({ ok: true, rewardUsdt: (reward / MICRO).toFixed(5), rewardMicro: reward, user: presentUser(await getUser(env.DB, uid)) });
+    if(!results[0]?.meta?.changes)return fail("You do not have any mystery boxes available.",409,"no_boxes");
+    const rewardValue=rewardType==="bex"?String(rewardBex):(rewardGramMicro/MICRO).toFixed(2);
+    return json({ok:true,rewardType,rewardBex,rewardGramMicro,rewardValue,user:presentUser(await getUser(env.DB,uid))});
+  }
+  if(path==="/api/spin"&&request.method==="GET"){
+    const spinDate=lagosDate(),lastSpin=await env.DB.prepare("SELECT reward_type,reward_bex,reward_gram_micro,boxes_delta,created_at FROM daily_spins WHERE telegram_id=? AND spin_date=?").bind(uid,spinDate).first();
+    return json({ok:true,canSpin:!lastSpin,spinDate,lastSpin:lastSpin||null});
+  }
+  if(path==="/api/spin"&&request.method==="POST"){
+    const spinDate=lagosDate(),roll=randomInt(10000);let rewardType="none",rewardBex=0,rewardGramMicro=0,boxesDelta=0;
+    if(roll<4000)rewardType="none";
+    else if(roll<6500){rewardType="box";boxesDelta=1;}
+    else if(roll<9000){rewardType="bex";rewardBex=randomInt(2)?25:50;}
+    else if(roll<9800){rewardType="gram";rewardGramMicro=50000+randomInt(150001);}
+    else if(roll<9980){rewardType="gram";rewardGramMicro=200000+randomInt(450001);}
+    else{rewardType="gram";rewardGramMicro=660000+randomInt(2840001);}
+    const spinId=crypto.randomUUID();
+    const results=await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) VALUES (?,?,?,?,?,?,?)").bind(spinId,uid,spinDate,rewardType,rewardBex,rewardGramMicro,boxesDelta),
+      env.DB.prepare("UPDATE users SET balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,boxes=boxes+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(rewardBex,rewardGramMicro,boxesDelta,uid),
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinDate}`,JSON.stringify({spinId,rewardType}))
+    ]);
+    if(!results[0]?.meta?.changes)return fail("You have already used today's Prize Drop.",409,"daily_spin_used");
+    const rewardValue=rewardType==="bex"?String(rewardBex):rewardType==="gram"?(rewardGramMicro/MICRO).toFixed(3):rewardType==="box"?"1":"0";
+    return json({ok:true,spin:{rewardType,rewardBex,rewardGramMicro,boxesDelta,rewardValue},user:presentUser(await getUser(env.DB,uid))});
   }
   if (path === "/api/referrals" && request.method === "GET") {
-    const rows = await env.DB.prepare("SELECT u.telegram_id, u.username, u.first_name, r.status, r.created_at FROM referrals r JOIN users u ON u.telegram_id = r.invitee_id WHERE r.inviter_id = ? ORDER BY r.created_at DESC LIMIT 100").bind(uid).all();
-    const stats = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='qualified' THEN 1 ELSE 0 END) AS qualified FROM referrals WHERE inviter_id = ?").bind(uid).first();
-    return json({ ok: true, referrals: rows.results || [], stats: { total: stats?.total || 0, qualified: stats?.qualified || 0, boxesEarned: stats?.qualified || 0 } });
+    const [rows,stats,budget,milestoneRows]=await Promise.all([
+      env.DB.prepare("SELECT u.telegram_id,u.username,u.first_name,r.status,r.created_at,r.gram_reward_micro FROM referrals r JOIN users u ON u.telegram_id=r.invitee_id WHERE r.inviter_id=? ORDER BY r.created_at DESC LIMIT 100").bind(uid).all(),
+      env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='qualified' THEN 1 ELSE 0 END) AS qualified,COALESCE(SUM(gram_reward_micro),0) AS gram_earned FROM referrals WHERE inviter_id=?").bind(uid).first(),
+      env.DB.prepare("SELECT budget_micro,spent_micro FROM gram_campaign_budget WHERE campaign_key='referral_marketing'").first(),
+      env.DB.prepare("SELECT milestone,reward_gram_micro FROM referral_milestone_rewards WHERE inviter_id=? ORDER BY milestone").bind(uid).all()
+    ]);
+    const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
+    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,gramEarnedMicro:stats?.gram_earned||0,eligible:qualified>=3,qualifiedUntilUnlock:Math.max(0,3-qualified)},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
@@ -359,7 +392,7 @@ async function adminApi(request, env, path) {
     return json({ ok: true, dashboard: { users: users?.total || 0, pendingTasks: pendingTasks?.total || 0, pendingWithdrawals: pendingWithdrawals?.total || 0, balanceMicro: balances?.total_micro || 0, boxesOutstanding: balances?.total_boxes || 0 } });
   }
   if (path === "/api/admin/tasks" && request.method === "GET") {
-    const rows = await env.DB.prepare("SELECT id,title,description,reward_boxes,task_type,active,created_at FROM tasks ORDER BY created_at DESC").all();
+    const rows = await env.DB.prepare("SELECT id,title,description,reward_bex,task_type,active,created_at FROM tasks ORDER BY created_at DESC").all();
     return json({ ok: true, tasks: rows.results || [] });
   }
   if (path === "/api/admin/tasks" && request.method === "POST") {
@@ -367,13 +400,10 @@ async function adminApi(request, env, path) {
     const id = String(body.id || "").trim().toLowerCase();
     const title = String(body.title || "").trim();
     const description = String(body.description || "").trim();
-    const rewardBoxes = Number(body.rewardBoxes);
-    if (!/^[a-z0-9_-]{3,60}$/.test(id) || !title || title.length > 120 || !description || description.length > 600 || !Number.isInteger(rewardBoxes) || rewardBoxes < 1 || rewardBoxes > 100) {
-      return fail("Provide a valid task ID, title, description and reward between 1 and 100 boxes.");
-    }
-    await env.DB.prepare("INSERT INTO tasks (id,title,description,reward_boxes,task_type,active) VALUES (?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET title=excluded.title,description=excluded.description,reward_boxes=excluded.reward_boxes,task_type=excluded.task_type,active=1")
-      .bind(id,title,description,rewardBoxes,String(body.taskType || "manual").slice(0,30)).run();
-    return json({ ok: true, task: { id,title,description,rewardBoxes,active:true } }, 201);
+    const rewardBex=Number(body.rewardBex??body.reward_boxes??body.rewardBoxes);
+    if(!/^[a-z0-9_-]{3,60}$/.test(id)||!title||title.length>120||!description||description.length>600||!Number.isInteger(rewardBex)||rewardBex<1||rewardBex>1000000)return fail("Provide a valid task ID, title, description and BEX reward between 1 and 1,000,000.");
+    await env.DB.prepare("INSERT INTO tasks (id,title,description,reward_bex,reward_boxes,task_type,active) VALUES (?,?,?,?,0,?,1) ON CONFLICT(id) DO UPDATE SET title=excluded.title,description=excluded.description,reward_bex=excluded.reward_bex,reward_boxes=0,task_type=excluded.task_type,active=1").bind(id,title,description,rewardBex,String(body.taskType||"manual").slice(0,30)).run();
+    return json({ok:true,task:{id,title,description,rewardBex,active:true}},201);
   }
   if (path === "/api/admin/tasks/reject" && request.method === "POST") {
     const body = await readJson(request);
@@ -383,7 +413,7 @@ async function adminApi(request, env, path) {
     return json({ ok: true, rejected: true });
   }
   if (path === "/api/admin/submissions" && request.method === "GET") {
-    const rows = await env.DB.prepare("SELECT s.id, s.telegram_id, s.task_id, s.proof, s.created_at, t.title, t.reward_boxes FROM task_submissions s JOIN tasks t ON t.id=s.task_id WHERE s.status='pending' ORDER BY s.created_at LIMIT 100").all();
+    const rows = await env.DB.prepare("SELECT s.id, s.telegram_id, s.task_id, s.proof, s.created_at, t.title, t.reward_bex FROM task_submissions s JOIN tasks t ON t.id=s.task_id WHERE s.status='pending' ORDER BY s.created_at LIMIT 100").all();
     return json({ ok: true, submissions: rows.results || [] });
   }
   if (path === "/api/admin/withdrawals" && request.method === "GET") {
@@ -392,25 +422,48 @@ async function adminApi(request, env, path) {
   }
   if (path === "/api/admin/tasks/approve" && request.method === "POST") {
     const body = await readJson(request);
-    const submission = await env.DB.prepare("SELECT s.id,s.telegram_id,s.task_id,t.reward_boxes FROM task_submissions s JOIN tasks t ON t.id=s.task_id WHERE s.id=? AND s.status='pending'").bind(body.submissionId || "").first();
-    if (!submission) return fail("Pending submission not found.", 404, "submission_not_found");
-    const results = await env.DB.batch([
-      env.DB.prepare("UPDATE task_submissions SET status='approved', reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(submission.id),
-      env.DB.prepare("UPDATE users SET boxes=boxes+? WHERE telegram_id=? AND changes()=1").bind(submission.reward_boxes, submission.telegram_id),
-      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,boxes_delta,reference,metadata) SELECT ?,?,'task_approved',?,?,? WHERE changes()=1")
-        .bind(crypto.randomUUID(), submission.telegram_id, submission.reward_boxes, `task:${submission.id}`, JSON.stringify({ taskId: submission.task_id }))
+    const submission=await env.DB.prepare("SELECT s.id,s.telegram_id,s.task_id,t.reward_bex FROM task_submissions s JOIN tasks t ON t.id=s.task_id WHERE s.id=? AND s.status='pending'").bind(body.submissionId||"").first();
+    if(!submission)return fail("Pending submission not found.",404,"submission_not_found");
+    const results=await env.DB.batch([
+      env.DB.prepare("UPDATE task_submissions SET status='approved',reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(submission.id),
+      env.DB.prepare("UPDATE users SET balance_bex=balance_bex+? WHERE telegram_id=? AND changes()=1").bind(submission.reward_bex,submission.telegram_id),
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) SELECT ?,?,'task_approved',?,?,? WHERE changes()=1").bind(crypto.randomUUID(),submission.telegram_id,submission.reward_bex,`task:${submission.id}`,JSON.stringify({taskId:submission.task_id}))
     ]);
-    if (!results[0]?.meta?.changes) return fail("This submission was already reviewed.", 409, "already_reviewed");
-    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM task_submissions WHERE telegram_id=? AND status='approved'").bind(submission.telegram_id).first();
-    if ((count?.total || 0) >= 2) {
-      await env.DB.batch([
-        env.DB.prepare("UPDATE referrals SET status='qualified', rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE invitee_id=? AND status='pending'").bind(submission.telegram_id),
-        env.DB.prepare("UPDATE users SET boxes=boxes+1 WHERE telegram_id=(SELECT inviter_id FROM referrals WHERE invitee_id=?) AND changes()=1").bind(submission.telegram_id),
-        env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,boxes_delta,reference,metadata) SELECT ?, inviter_id, 'referral_reward', 1, ?, ? FROM referrals WHERE invitee_id=? AND status='qualified' AND rewarded_at IS NOT NULL AND changes()=1")
-          .bind(crypto.randomUUID(), `referral:${submission.telegram_id}`, JSON.stringify({ inviteeId: submission.telegram_id }), submission.telegram_id)
-      ]);
+    if(!results[0]?.meta?.changes)return fail("This submission was already reviewed.",409,"already_reviewed");
+    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM task_submissions WHERE telegram_id=? AND status='approved'").bind(submission.telegram_id).first();
+    let referralGramAwarded=0;
+    if((count?.total||0)>=2){
+      const qualified=await env.DB.prepare("UPDATE referrals SET status='qualified',rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE invitee_id=? AND status='pending'").bind(submission.telegram_id).run();
+      if(qualified.meta?.changes){
+        const referral=await env.DB.prepare("SELECT inviter_id FROM referrals WHERE invitee_id=?").bind(submission.telegram_id).first();
+        if(referral?.inviter_id){
+          const qualifiedTotal=await env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(referral.inviter_id).first();
+          const total=qualifiedTotal?.total||0;
+          if(total===3)await env.DB.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(referral.inviter_id).run();
+          if(total>3){
+            const base=await env.DB.batch([
+              env.DB.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+80000,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+80000<=budget_micro"),
+              env.DB.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE invitee_id=? AND gram_rewarded_at IS NULL AND changes()=1").bind(submission.telegram_id),
+              env.DB.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+80000 WHERE telegram_id=? AND changes()=1").bind(referral.inviter_id),
+              env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',80000,?,? WHERE changes()=1").bind(crypto.randomUUID(),referral.inviter_id,`referral-gram:${submission.telegram_id}`,JSON.stringify({inviteeId:submission.telegram_id,rateGram:0.08}))
+            ]);
+            if(base[3]?.meta?.changes)referralGramAwarded+=80000;
+          }
+          const milestoneRewards={200:20000000,500:50000000,1000:100000000,5000:500000000,10000:1000000000};
+          if(milestoneRewards[total]){
+            const amount=milestoneRewards[total];
+            const bonus=await env.DB.batch([
+              env.DB.prepare("INSERT OR IGNORE INTO referral_milestone_rewards (inviter_id,milestone,reward_gram_micro) SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM gram_campaign_budget WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro)").bind(referral.inviter_id,total,amount,amount),
+              env.DB.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND changes()=1").bind(amount),
+              env.DB.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()=1").bind(amount,referral.inviter_id),
+              env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_milestone',?,?,? WHERE changes()=1").bind(crypto.randomUUID(),referral.inviter_id,`referral-milestone:${total}`,amount,JSON.stringify({milestone:total}))
+            ]);
+            if(bonus[3]?.meta?.changes)referralGramAwarded+=amount;
+          }
+        }
+      }
     }
-    return json({ ok: true, approved: true, boxesAwarded: submission.reward_boxes });
+    return json({ok:true,approved:true,bexAwarded:submission.reward_bex,referralGramAwardedMicro:referralGramAwarded});
   }
   if (path === "/api/admin/withdrawals/decision" && request.method === "POST") {
     const body = await readJson(request);
