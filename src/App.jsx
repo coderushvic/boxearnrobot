@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, Briefcase, CalendarCheck2, Check,
-  CheckCircle2, ChevronRight, CircleHelp, Coins, Copy, Droplet, Gift, History, Home, Infinity,
+  CheckCircle2, ChevronRight, CircleHelp, CloudDownload, Coins, Copy, Droplet, Gift, History, Home, Infinity,
   Link2, LockKeyhole, LogOut, Megaphone, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
@@ -10,33 +10,7 @@ import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
 function AirdropIcon({ size = 20, className = "" }) {
-  return <svg
-    width={size}
-    height={size}
-    viewBox="0 0 32 32"
-    className={className}
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <defs>
-      <linearGradient id="bex-airdrop-canopy" x1="5" y1="3" x2="27" y2="17" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#63F5C0"/>
-        <stop offset="1" stopColor="#16B982"/>
-      </linearGradient>
-      <linearGradient id="bex-airdrop-coin" x1="12" y1="18" x2="23" y2="29" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#FFE6A1"/>
-        <stop offset="1" stopColor="#D9A84F"/>
-      </linearGradient>
-    </defs>
-    <path d="M3.8 13.1C4.9 6.9 9.9 3 16 3s11.1 3.9 12.2 10.1c-3.1-.2-5.2.8-7.2 2.4-1.5-1.2-3-1.8-5-1.8s-3.5.6-5 1.8c-2-1.6-4.1-2.6-7.2-2.4Z" fill="url(#bex-airdrop-canopy)" stroke="#A4FFDA" strokeWidth="1.25" strokeLinejoin="round"/>
-    <path d="M16 3.5v10.2M5.1 12.9l6 3.1M26.9 12.9l-6 3.1" stroke="#D7FFF0" strokeWidth="1" strokeLinecap="round" opacity=".8"/>
-    <path d="m10.8 16 3.5 4.1M21.2 16l-3.5 4.1" stroke="#65E9C0" strokeWidth="1.35" strokeLinecap="round"/>
-    <circle cx="16" cy="23" r="6.1" fill="url(#bex-airdrop-coin)" stroke="#FFF0C8" strokeWidth="1.2"/>
-    <circle cx="16" cy="23" r="4.35" stroke="#9A6B26" strokeOpacity=".6" strokeWidth=".8"/>
-    <path d="m16 19.8 1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2Z" fill="#8B6227"/>
-  </svg>;
+  return <CloudDownload size={size} strokeWidth={1.8} className={className} aria-hidden="true"/>;
 }
 
 const navItems = [
