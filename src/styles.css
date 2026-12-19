@@ -977,3 +977,25 @@
 .snapshot-referral-task.snapshot-done .snapshot-referral-progress-track i{background:linear-gradient(90deg,#23b879,#75e6ae);}
 @media(max-width:380px){.snapshot-referral-progress{gap:6px;}.snapshot-referral-progress>span{font-size:7px;}}
 @media(max-width:380px){.snapshot-wallet-modal{padding:22px 16px 17px;border-radius:19px;}.snapshot-referral-card{padding:12px;}.snapshot-referral-copy h3{font-size:13px;}.snapshot-referral-copy p{font-size:9px;}.snapshot-referral-card-foot{align-items:flex-start;flex-direction:column;}.snapshot-referral-cta{width:100%;}}
+
+
+/* Icon polish: use the Lucide parachute artwork, not a custom drawing */
+.home-airdrop-symbol{width:auto;height:auto;min-width:31px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#e7c879;}
+.home-airdrop-symbol .airdrop-tilt-icon{transform:rotate(17deg);filter:drop-shadow(0 3px 7px #d9b66f35);}
+.airdrop-page-heading{display:flex;align-items:center;gap:13px;}
+.airdrop-page-heading .airdrop-page-mark{flex:none;display:grid;place-items:center;width:53px;height:53px;border:0;background:transparent;color:#e4c477;filter:drop-shadow(0 5px 12px #d9b66f30);}
+.airdrop-page-heading .airdrop-page-mark svg{transform:rotate(15deg);}
+.airdrop-page-heading>div{min-width:0;}
+.dist-icon{width:auto!important;height:auto!important;min-width:27px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+.dist-icon svg{display:block;filter:drop-shadow(0 2px 5px color-mix(in srgb,currentColor 28%,transparent));animation:distIconFloat 3.4s ease-in-out infinite;transform-origin:center;}
+.distribution-row:nth-child(2) .dist-icon svg{animation-delay:-.7s;}
+.distribution-row:nth-child(3) .dist-icon svg{animation-delay:-1.4s;}
+.distribution-row:nth-child(4) .dist-icon svg{animation-delay:-2.1s;}
+.distribution-row:nth-child(5) .dist-icon svg{animation-delay:-2.8s;}
+@keyframes distIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.06)}}
+.tasks-snapshot-reward strong,.snapshot-completion-reward strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.bex-reward-coin{flex:none;color:#f0ce72;fill:#f0ce72;stroke:#17221a;stroke-width:1.4;filter:drop-shadow(0 2px 4px #e4c47735);}
+.tasks-snapshot-reward strong i,.snapshot-completion-reward strong i{font-style:normal;color:#8f9e91;}
+.snapshot-complete-cta{background:linear-gradient(110deg,#c9a85f,#e5c779)!important;border:1px solid #f0d58d!important;color:#fff!important;box-shadow:0 8px 23px #d9b66f35!important;}
+.snapshot-complete-cta svg{color:#fff!important;}
+@media(prefers-reduced-motion:reduce){.dist-icon svg{animation:none!important;}}
