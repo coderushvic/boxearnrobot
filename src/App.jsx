@@ -226,7 +226,15 @@ function AirdropPage({ user }) {
       <div className="airdrop-event-title"><div><span className="eyebrow">PLANNED TOKEN LISTING</span><h2>TON Listing</h2><p>BEX is planned to list on The Open Network (TON).</p></div><div className="event-calendar listing-calendar"><b>14</b><span>JAN 2027</span></div></div>
       <div className="airdrop-countdown listing-countdown"><span>LISTING COUNTDOWN</span><div className="countdown-units">{Object.entries(listing).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
     </section>
-    <section className="airdrop-supply-card"><div className="supply-emblem"><Sparkles size={22}/></div><div className="supply-copy"><span className="eyebrow">FIXED TOKEN SUPPLY</span><strong>9,200,000,000 <small>BEX</small></strong><p>9.2 billion BEX total supply. No additional minting.</p></div><span className="fixed-pill"><LockKeyhole size={12}/> FIXED</span></section>
+    <section className="airdrop-supply-card">
+      <div className="supply-card-heading"><div><span className="eyebrow">THE BEX TOKEN</span><h2>Token Supply</h2><p>A fixed and transparent supply for BOX EARN.</p></div><span className="supply-emblem"><Sparkles size={21}/></span></div>
+      <div className="supply-total-panel"><div><small>TOTAL SUPPLY</small><strong>9.2 billion</strong></div><b>BEX</b></div>
+      <div className="supply-features">
+        <div><span className="supply-feature-icon fixed-feature"><Infinity size={21}/></span><b>FIXED SUPPLY</b><small>No additional<br/>minting</small></div>
+        <div><span className="supply-feature-icon ton-feature"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><b>LISTING ON</b><small>The Open<br/>Network</small></div>
+        <div><span className="supply-feature-icon community-feature"><Users size={21}/></span><b>COMMUNITY FIRST</b><small>65% allocated<br/>to community</small></div>
+      </div>
+    </section>
     <section className="airdrop-tokenomics">
       <div className="section-title"><div><span className="eyebrow">BEX TOKEN DISTRIBUTION</span><h2>Tokenomics</h2></div></div>
       <div className="tokenomics-layout"><div className="tokenomics-donut"><div><b>9.2B</b><small>TOTAL BEX</small></div></div><div className="tokenomics-legend">
