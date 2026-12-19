@@ -217,7 +217,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <div className="drop-machine-base"><span>BE READY FOR YOUR DROP</span><b>BOX EARN</b></div>
       </div>
       <div className="prize-drop-prizes"><span><Coins size={15}/> BEX rewards</span><span><GramIcon size={16}/> 0.05–3.5 GRAM</span><span><Gift size={15}/> Extra box</span><span><X size={14}/> No prize</span></div>
-      {spinResult && spinInfo?.canSpin===false && <div className={"prize-drop-result +(spinResult.rewardType==="none"?"empty":"won")}>
+      {spinResult && spinInfo?.canSpin===false && <div className={"prize-drop-result "+(spinResult.rewardType==="none"?"empty":"won")}>
         <span className="eyebrow">{spinResult.rewardType==="none"?"NEXT TIME":"YOUR CAPSULE REVEALED"}</span>
         <strong>{spinResult.rewardType==="none"?"No prize this time":spinResult.rewardType==="gram"?<><GramIcon size={22}/>{spinResult.rewardValue} GRAM</>:spinResult.rewardType==="bex"?"+"+spinResult.rewardValue+" BEX":"1 Mystery Box"}</strong>
         <p>{spinResult.rewardType==="none"?"Your next free drop is waiting tomorrow.":"Your reward has been added to your balance."}</p>
