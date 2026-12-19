@@ -14,7 +14,7 @@ const navItems = [
   { id: "tasks", label: "Tasks", Icon: Target },
   { id: "boxes", label: "Boxes", Icon: Gift },
   { id: "invite", label: "Invite", Icon: Users },
-  { id: "profile", label: "Profile", Icon: UserRound }
+  { id: "airdrop", label: "Airdrop", Icon: Sparkles }
 ];
 
 function Brand() {
@@ -157,6 +157,89 @@ function ProfilePage({ user, onWithdraw }) {
     <SectionTitle eyebrow="ACCOUNT" title="Account settings"/>
     <div className="settings-list"><button><span><History size={18}/> Transaction history</span><ChevronRight size={17}/></button><button><Wallet size={18}/><span>Withdrawal history</span><ChevronRight size={17}/></button><button><Settings size={18}/><span>Preferences</span><ChevronRight size={17}/></button><button><CircleHelp size={18}/><span>Help & support</span><ChevronRight size={17}/></button><button><LogOut size={18}/><span>Sign out</span><ChevronRight size={17}/></button></div>
     <div className="notice-card"><ShieldCheck size={18}/><p>Your balance and rewards are protected. Withdrawals are reviewed before processing.</p></div>
+  </div>;
+}
+
+
+function AirdropPage({ user }) {
+  const [airdrop,setAirdrop]=useState(null);
+  const [walletInput,setWalletInput]=useState("");
+  const [savingWallet,setSavingWallet]=useState(false);
+  const [pageError,setPageError]=useState("");
+  const [now,setNow]=useState(Date.now());
+  const [walletSaved,setWalletSaved]=useState(false);
+  useEffect(()=>{
+    let live=true;
+    apiRequest("/api/airdrop").then(result=>{
+      if(!live)return;
+      setAirdrop(result.airdrop);
+      setWalletInput(result.airdrop?.tonWallet||"");
+    }).catch(error=>{if(live)setPageError(error.message||"Unable to load airdrop eligibility.");});
+    const timer=window.setInterval(()=>setNow(Date.now()),1000);
+    return ()=>{live=false;window.clearInterval(timer);};
+  },[]);
+  const snapshotAt=Date.parse("2026-12-29T00:00:00+01:00");
+  const listingAt=Date.parse("2027-01-14T00:00:00+01:00");
+  const countdown=(target)=>{
+    const total=Math.max(0,target-now);
+    return {days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
+  };
+  const snapshot=countdown(snapshotAt);
+  const listing=countdown(listingAt);
+  const requirements=[
+    {key:"channelJoined",title:"Join the official Telegram channel",detail:"Join the BOX EARN announcement channel. Membership is checked against Telegram."},
+    {key:"profileNameValid",title:'Add “BOX EARN” to your Telegram profile name',detail:"Your Telegram first or last name must include BOX EARN."},
+    {key:"walletSubmitted",title:"Submit your TON wallet",detail:"Provide a TON-compatible wallet address for the airdrop."},
+    {key:"referralRequirement",title:"Invite at least 2 people",detail:"At least two people must join BOX EARN through your referral link.",count:true}
+  ];
+  const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
+  async function saveWallet(e){
+    e.preventDefault();
+    if(savingWallet)return;
+    setSavingWallet(true);setPageError("");setWalletSaved(false);
+    try{
+      const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
+      setAirdrop(result.airdrop);setWalletInput(result.airdrop?.tonWallet||walletInput.trim());setWalletSaved(true);
+    }catch(error){setPageError(error.message||"Could not save your TON wallet.");}
+    finally{setSavingWallet(false);}
+  }
+  return <div className="page-content subpage airdrop-page">
+    <div className="airdrop-intro"><span className="eyebrow">THE BOX EARN TOKEN EVENT</span><h1>BEX Airdrop<span className="green-dot">.</span></h1><p className="muted">Get your account ready before the snapshot. Complete every requirement to qualify.</p></div>
+    <section className="airdrop-event-card snapshot-event">
+      <div className="airdrop-event-top"><span className="airdrop-event-tag"><span className="live-dot"></span> FIRST KEY DATE</span><span className="airdrop-event-index">01 / SNAPSHOT</span></div>
+      <div className="airdrop-event-title"><div><span className="eyebrow">ELIGIBILITY RECORDING</span><h2>Snapshot Day</h2><p>Your eligible BOX EARN activity will be recorded.</p></div><div className="event-calendar"><b>29</b><span>DEC 2026</span></div></div>
+      <div className="airdrop-countdown"><span>SNAPSHOT COUNTDOWN</span><div className="countdown-units">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
+    </section>
+    <section className="airdrop-event-card listing-event">
+      <div className="airdrop-event-top"><span className="airdrop-event-tag listing-tag">BEX GOES LIVE</span><span className="airdrop-event-index">02 / LISTING</span></div>
+      <div className="airdrop-event-title"><div><span className="eyebrow">PLANNED TOKEN LISTING</span><h2>TON Listing</h2><p>BEX is planned to list on The Open Network (TON).</p></div><div className="event-calendar listing-calendar"><b>14</b><span>JAN 2027</span></div></div>
+      <div className="airdrop-countdown listing-countdown"><span>LISTING COUNTDOWN</span><div className="countdown-units">{Object.entries(listing).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
+    </section>
+    <section className="airdrop-supply-card"><div className="supply-emblem"><Sparkles size={22}/></div><div className="supply-copy"><span className="eyebrow">FIXED TOKEN SUPPLY</span><strong>9,200,000,000 <small>BEX</small></strong><p>9.2 billion BEX total supply. No additional minting.</p></div><span className="fixed-pill"><LockKeyhole size={12}/> FIXED</span></section>
+    <section className="airdrop-tokenomics">
+      <div className="section-title"><div><span className="eyebrow">BEX TOKEN DISTRIBUTION</span><h2>Tokenomics</h2></div></div>
+      <div className="tokenomics-layout"><div className="tokenomics-donut"><div><b>9.2B</b><small>TOTAL BEX</small></div></div><div className="tokenomics-legend">
+        <div><i className="community-swatch"></i><span><b>Community</b><small>5.98 billion BEX</small></span><strong>65%</strong></div>
+        <div><i className="liquidity-swatch"></i><span><b>Liquidity</b><small>1.84 billion BEX</small></span><strong>20%</strong></div>
+        <div><i className="marketing-swatch"></i><span><b>Marketing</b><small>460 million BEX</small></span><strong>5%</strong></div>
+        <div><i className="future-swatch"></i><span><b>Future Projects</b><small>460 million BEX</small></span><strong>5%</strong></div>
+        <div><i className="team-swatch"></i><span><b>Team</b><small>460 million BEX</small></span><strong>5%</strong></div>
+      </div></div>
+      <div className="airdrop-network-note"><span className="ton-mark">TON</span><p><b>Built for the TON ecosystem</b><small>BEX is planned for listing on The Open Network.</small></p></div>
+    </section>
+    <section className="eligibility-panel">
+      <div className="eligibility-heading"><div><span className="eyebrow">YOUR AIRDROP CHECKLIST</span><h2>Check your eligibility</h2><p>Complete all 4 requirements before the snapshot.</p></div><div className="eligibility-progress"><b>{completed}/4</b><small>COMPLETE</small></div></div>
+      <div className="eligibility-progress-track"><i style={{width:(completed/4*100)+"%"}}/></div>
+      <div className="eligibility-list">{requirements.map((item,index)=>{
+        const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
+        return <div className={"eligibility-item "+(done?"is-complete":"")} key={item.key}><span className="eligibility-check">{done?<Check size={15}/>:<b>{index+1}</b>}</span><div><strong>{item.title}</strong><p>{item.detail}</p>{item.count&&<small className="eligibility-count">{airdrop?.referralCount||0} / 2 referrals recorded</small>}</div><span className="eligibility-status">{done?"DONE":"PENDING"}</span></div>;
+      })}</div>
+      <div className="airdrop-channel-action">{airdrop?.channelUrl?<a className="primary-button" href={airdrop.channelUrl} target="_blank" rel="noreferrer"><Send size={16}/> Join official channel <ArrowUpRight size={15}/></a>:<div className="channel-coming"><Send size={16}/><span><b>Official channel link coming soon</b><small>We will activate the join button when the official channel is connected.</small></span></div>}</div>
+      <form className="ton-wallet-form" onSubmit={saveWallet}><label htmlFor="airdrop-ton-wallet">YOUR TON WALLET ADDRESS</label><p>Enter the TON wallet where your BEX airdrop allocation can be associated.</p><div className="ton-wallet-input"><Wallet size={17}/><input id="airdrop-ton-wallet" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" spellCheck="false"/></div><button className="primary-button" type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Saving wallet…":airdrop?.walletSubmitted?"Update TON wallet":"Save TON wallet"} <ArrowRight size={16}/></button>{walletSaved&&<small className="wallet-save-success"><CheckCircle2 size={13}/> TON wallet saved successfully.</small>}</form>
+      <div className={"eligibility-result "+(completed===4?"eligible":"not-eligible")}><span>{completed===4?<CheckCircle2 size={18}/>:<ShieldCheck size={18}/>}</span><div><b>{completed===4?"All requirements completed":"You are not eligible yet"}</b><p>{completed===4?"Your account currently meets all listed airdrop requirements.":"Complete the pending requirements above to meet the airdrop criteria before the snapshot."}</p></div></div>
+      {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
+    </section>
+    <p className="airdrop-disclaimer">Eligibility is based on the requirements displayed here and the account information available at the time of the snapshot. Final airdrop allocations and distribution details will be announced separately.</p>
   </div>;
 }
 
@@ -350,7 +433,7 @@ export default function App() {
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals}/>}
-      {active==="profile"&&<ProfilePage user={user} onWithdraw={()=>setWithdrawOpen(true)}/>}
+      {active==="airdrop"&&<AirdropPage user={user}/>}
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
