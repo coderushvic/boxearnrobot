@@ -870,3 +870,26 @@
 .snapshot-task-wallet-form button{flex:none;padding:0 11px;border:1px solid #d9b66f55;border-radius:9px;background:linear-gradient(120deg,#31402e,#1b3026);color:#f0d99f;font-size:10px;font-weight:850;}
 .snapshot-task-wallet-form button:disabled{opacity:.5;}
 @media(max-width:390px){.snapshot-action{gap:8px;padding:11px 9px;}.snapshot-task-wallet-form{flex-wrap:wrap;}.snapshot-task-wallet-form input{flex-basis:100%;}.snapshot-task-wallet-form button{min-height:34px;}}
+
+
+/* BEX snapshot referral interaction */
+.tasks-page .snapshot-referral-action{align-items:center;}
+.tasks-page .snapshot-referral-copy{gap:7px;}
+.snapshot-referral-progress{width:100%;margin-top:3px;padding:10px 11px;border:1px solid #a58ce82b;border-radius:11px;background:linear-gradient(115deg,#171b2b,#131923);}
+.snapshot-referral-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.snapshot-referral-progress-top strong{color:#e7dcff;font:800 15px Manrope,sans-serif;}
+.snapshot-referral-progress-top strong span{color:#aeb4c3;font:600 10px Manrope,sans-serif;}
+.snapshot-referral-progress-top small{color:#c5b4f4;font-size:9px;font-weight:700;letter-spacing:.25px;}
+.snapshot-referral-track{height:7px;overflow:hidden;border-radius:20px;background:#ffffff12;box-shadow:inset 0 1px 2px #0005;}
+.snapshot-referral-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9876e9,#48d5b0);box-shadow:0 0 10px #9876e966;transition:width .35s ease;}
+.snapshot-referral-steps{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;}
+.snapshot-referral-steps span{display:flex;align-items:center;gap:6px;color:#929eaa;font-size:9px;font-weight:600;}
+.snapshot-referral-steps span i{width:19px;height:19px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:#aab4bf;font-size:9px;font-style:normal;}
+.snapshot-referral-steps span.reached{color:#a7edc9;}
+.snapshot-referral-steps span.reached i{border-color:#39d69a66;background:#31d28a20;color:#80e8b5;}
+.tasks-page .snapshot-referral-action.snapshot-done .snapshot-referral-progress{border-color:#31d28a45;}
+@media(max-width:390px){
+  .snapshot-referral-progress{padding:8px;}
+  .snapshot-referral-progress-top strong{font-size:14px;}
+  .snapshot-referral-steps span{font-size:8px;}
+}
