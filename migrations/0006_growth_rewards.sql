@@ -1,11 +1,9 @@
 -- GRAM growth programme, BEX-only tasks, mystery-box prizes and daily Prize Drop.
-ALTER TABLE users ADD COLUMN referral_gram_started_at TEXT;
 ALTER TABLE users ADD COLUMN balance_gram_micro INTEGER NOT NULL DEFAULT 0 CHECK (balance_gram_micro >= 0);
 ALTER TABLE ledger ADD COLUMN amount_gram_micro INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE tasks ADD COLUMN reward_bex INTEGER NOT NULL DEFAULT 0 CHECK (reward_bex >= 0);
 ALTER TABLE referrals ADD COLUMN gram_rewarded_at TEXT;
 ALTER TABLE referrals ADD COLUMN gram_reward_micro INTEGER NOT NULL DEFAULT 0 CHECK (gram_reward_micro >= 0);
-ALTER TABLE airdrop_participants ADD COLUMN rewarded_at TEXT;
 
 CREATE TABLE IF NOT EXISTS gram_campaign_budget (
   campaign_key TEXT PRIMARY KEY,
