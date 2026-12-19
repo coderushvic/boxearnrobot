@@ -301,9 +301,9 @@ async function api(request, env) {
   }
   if(path==="/api/spin"&&request.method==="POST"){
     const spinDate=lagosDate(),roll=randomInt(10000);let rewardType="none",rewardBex=0,rewardGramMicro=0,boxesDelta=0;
-    if(roll<4000)rewardType="none";
-    else if(roll<6500){rewardType="box";boxesDelta=1;}
-    else if(roll<9000){rewardType="bex";rewardBex=randomInt(2)?25:50;}
+    if(roll<4500)rewardType="none";
+    else if(roll<5500){rewardType="box";boxesDelta=1;}
+    else if(roll<8500){rewardType="bex";rewardBex=randomInt(2)?25:50;}
     else if(roll<9800){rewardType="gram";rewardGramMicro=50000+randomInt(150001);}
     else if(roll<9980){rewardType="gram";rewardGramMicro=200000+randomInt(450001);}
     else{rewardType="gram";rewardGramMicro=660000+randomInt(2840001);}
