@@ -71,7 +71,7 @@ async function authenticate(request, env) {
   }
 }
 async function getUser(db, telegramId) {
-  return db.prepare("SELECT telegram_id, username, first_name, last_name, photo_url, referral_code, balance_micro, balance_bex, boxes, checkin_cycle, checkin_day, checkin_progress_day, last_checkin_date, created_at FROM users WHERE telegram_id = ?").bind(String(telegramId)).first();
+  return db.prepare("SELECT telegram_id, username, first_name, last_name, photo_url, referral_code, balance_micro, balance_bex, balance_gram_micro, referral_gram_started_at, boxes, checkin_cycle, checkin_day, checkin_progress_day, last_checkin_date, created_at FROM users WHERE telegram_id = ?").bind(String(telegramId)).first();
 }
 function presentUser(user) {
   if (!user) return null;
@@ -94,6 +94,41 @@ async function authUser(request, env) {
 }
 async function readJson(request) {
   try { return await request.json(); } catch { throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 }); }
+}
+async function qualifyReferral(db, inviteeId) {
+  const activity=await db.prepare("SELECT COALESCE((SELECT COUNT(*) FROM task_submissions WHERE telegram_id=? AND status='approved'),0)+COALESCE(verified_ad_views,0) AS total FROM users WHERE telegram_id=?").bind(inviteeId,inviteeId).first();
+  if((activity?.total||0)<2)return {qualified:false,gramAwardedMicro:0};
+  const qualified=await db.prepare("UPDATE referrals SET status='qualified',rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE invitee_id=? AND status='pending'").bind(inviteeId).run();
+  if(!qualified.meta?.changes)return {qualified:false,gramAwardedMicro:0};
+  const referral=await db.prepare("SELECT inviter_id FROM referrals WHERE invitee_id=?").bind(inviteeId).first();
+  if(!referral?.inviter_id)return {qualified:true,gramAwardedMicro:0};
+  const inviterId=referral.inviter_id;
+  const totalRow=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(inviterId).first();
+  const total=totalRow?.total||0;
+  if(total>=3)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
+  let awarded=0;
+  if(total>3){
+    const base=await db.batch([
+      db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+80000,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+80000<=budget_micro"),
+      db.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE invitee_id=? AND gram_rewarded_at IS NULL AND changes()=1").bind(inviteeId),
+      db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+80000 WHERE telegram_id=? AND changes()=1").bind(inviterId),
+      db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',80000,?,? WHERE changes()=1").bind(crypto.randomUUID(),inviterId,`referral-gram:${inviteeId}`,JSON.stringify({inviteeId,rateGram:0.08}))
+    ]);
+    if(base[3]?.meta?.changes)awarded+=80000;
+  }
+  const milestoneRewards={200:20000000,500:50000000,1000:100000000,5000:500000000,10000:1000000000};
+  for(const [milestoneText,amount] of Object.entries(milestoneRewards)){
+    const milestone=Number(milestoneText);
+    if(total<milestone)continue;
+    const bonus=await db.batch([
+      db.prepare("INSERT OR IGNORE INTO referral_milestone_rewards (inviter_id,milestone,reward_gram_micro) SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM gram_campaign_budget WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro)").bind(inviterId,milestone,amount,amount),
+      db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND changes()=1").bind(amount),
+      db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()=1").bind(amount,inviterId),
+      db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_milestone',?,?,? WHERE changes()=1").bind(crypto.randomUUID(),inviterId,`referral-milestone:${milestone}`,amount,JSON.stringify({milestone}))
+    ]);
+    if(bonus[3]?.meta?.changes)awarded+=amount;
+  }
+  return {qualified:true,gramAwardedMicro:awarded,qualifiedReferrals:total};
 }
 async function monetagPostback(request, env) {
   if (!env.MONETAG_POSTBACK_SECRET) return fail("Monetag postback secret is not configured.", 503, "monetag_not_configured");
@@ -126,7 +161,8 @@ async function monetagPostback(request, env) {
     if (!session) return fail("Unknown or expired ad session.", 403, "unknown_ad_session");
     return json({ ok: true, duplicate: true });
   }
-  return json({ ok: true, accepted: true });
+  const referralQualification=await qualifyReferral(env.DB,telegramId);
+  return json({ok:true,accepted:true,referralQualified:referralQualification.qualified});
 }
 
 async function api(request, env) {
@@ -430,40 +466,8 @@ async function adminApi(request, env, path) {
       env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) SELECT ?,?,'task_approved',?,?,? WHERE changes()=1").bind(crypto.randomUUID(),submission.telegram_id,submission.reward_bex,`task:${submission.id}`,JSON.stringify({taskId:submission.task_id}))
     ]);
     if(!results[0]?.meta?.changes)return fail("This submission was already reviewed.",409,"already_reviewed");
-    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM task_submissions WHERE telegram_id=? AND status='approved'").bind(submission.telegram_id).first();
-    let referralGramAwarded=0;
-    if((count?.total||0)>=2){
-      const qualified=await env.DB.prepare("UPDATE referrals SET status='qualified',rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE invitee_id=? AND status='pending'").bind(submission.telegram_id).run();
-      if(qualified.meta?.changes){
-        const referral=await env.DB.prepare("SELECT inviter_id FROM referrals WHERE invitee_id=?").bind(submission.telegram_id).first();
-        if(referral?.inviter_id){
-          const qualifiedTotal=await env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(referral.inviter_id).first();
-          const total=qualifiedTotal?.total||0;
-          if(total===3)await env.DB.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(referral.inviter_id).run();
-          if(total>3){
-            const base=await env.DB.batch([
-              env.DB.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+80000,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+80000<=budget_micro"),
-              env.DB.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE invitee_id=? AND gram_rewarded_at IS NULL AND changes()=1").bind(submission.telegram_id),
-              env.DB.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+80000 WHERE telegram_id=? AND changes()=1").bind(referral.inviter_id),
-              env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',80000,?,? WHERE changes()=1").bind(crypto.randomUUID(),referral.inviter_id,`referral-gram:${submission.telegram_id}`,JSON.stringify({inviteeId:submission.telegram_id,rateGram:0.08}))
-            ]);
-            if(base[3]?.meta?.changes)referralGramAwarded+=80000;
-          }
-          const milestoneRewards={200:20000000,500:50000000,1000:100000000,5000:500000000,10000:1000000000};
-          if(milestoneRewards[total]){
-            const amount=milestoneRewards[total];
-            const bonus=await env.DB.batch([
-              env.DB.prepare("INSERT OR IGNORE INTO referral_milestone_rewards (inviter_id,milestone,reward_gram_micro) SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM gram_campaign_budget WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro)").bind(referral.inviter_id,total,amount,amount),
-              env.DB.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND changes()=1").bind(amount),
-              env.DB.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()=1").bind(amount,referral.inviter_id),
-              env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_milestone',?,?,? WHERE changes()=1").bind(crypto.randomUUID(),referral.inviter_id,`referral-milestone:${total}`,amount,JSON.stringify({milestone:total}))
-            ]);
-            if(bonus[3]?.meta?.changes)referralGramAwarded+=amount;
-          }
-        }
-      }
-    }
-    return json({ok:true,approved:true,bexAwarded:submission.reward_bex,referralGramAwardedMicro:referralGramAwarded});
+    const referralQualification=await qualifyReferral(env.DB,submission.telegram_id);
+    return json({ok:true,approved:true,bexAwarded:submission.reward_bex,referralQualified:referralQualification.qualified,referralGramAwardedMicro:referralQualification.gramAwardedMicro||0});
   }
   if (path === "/api/admin/withdrawals/decision" && request.method === "POST") {
     const body = await readJson(request);
