@@ -150,7 +150,7 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
     <div className="action-task-list">
       <article className="action-task ad-action-task">
         <span className="action-task-icon"><PlayCircle size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Earn 30 BEX + 1 box per ad.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Coins size={14}/> 30 BEX + <Gift size={14}/> 1 box</span></div>
+        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Earn 30 BEX per verified ad.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Coins size={14}/> 30 BEX</span></div>
         <button className="action-task-button withdraw-button task-cta" disabled={watchingAd} onClick={onWatchAd}>{watchingAd?"Loading…":adCooldown>0?"Wait":"Watch Ads"}</button>
       </article>
       {[
@@ -159,11 +159,11 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         {label:"Follow us on Instagram",detail:"Follow BOX EARN on Instagram.",Icon:Instagram,platform:"instagram",bex:25}
       ].map(({label,detail,Icon,platform,bex})=><article className={"action-task community-action community-"+platform+" task-coming-soon"} key={platform}>
         <span className={"action-task-icon community-icon "+platform+"-icon"}><Icon size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>{label}</b><span className="coming-soon-pill">COMING SOON</span></div><p>{detail}</p><span className="task-box-reward"><Coins size={14}/> {bex} BEX + <Gift size={14}/> 1 box</span></div>
+        <div className="action-task-copy"><div className="action-task-title"><b>{label}</b><span className="coming-soon-pill">COMING SOON</span></div><p>{detail}</p><span className="task-box-reward"><Coins size={14}/> {bex} BEX</span></div>
         <button type="button" className="action-task-button withdraw-button task-cta" disabled>Coming soon</button>
       </article>)}
       {generalTasks.map(task=><article className="action-task" key={task.id}>
-        <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Gift size={14}/> {task.reward_boxes} {Number(task.reward_boxes)===1?"box":"boxes"}</span></div>{completionButton(task)}
+        <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Coins size={14}/> {task.reward_bex||0} BEX</span></div>{completionButton(task)}
       </article>)}
     </div>
     <div className="notice-card"><ShieldCheck size={18}/><p>Submit completed tasks for review.</p></div>
@@ -196,8 +196,41 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </div>
       <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Tap below to reveal your reward.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn boxes to open gifts.</p></>}</div>
       <button className={"primary-button premium-open-button" + (!count?" is-disabled":"")} onClick={onOpen} disabled={busy || count===0}>{opening?"Preparing your gift…":revealing?"Unwrapping your surprise…":count>0?"Unwrap your gift":"No boxes available"}{count>0&&!busy&&<Sparkles size={16}/>}</button>
-      <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Complete tasks to earn boxes."}</span>
+      <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Prize Drop."}</span>
     </section>
+    {!spinGameOpen ? <section className="prize-drop-promo">
+      <div className="prize-drop-promo-glow"/>
+      <div className="prize-drop-promo-mark"><Sparkles size={24}/></div>
+      <div className="prize-drop-promo-copy"><span className="eyebrow">ONE FREE PLAY EVERY DAY</span><h2>Daily Prize Drop</h2><p>Drop a capsule for a chance to win BEX, GRAM or another mystery box.</p><div className="prize-drop-highlights"><span><Coins size={13}/> BEX</span><span><GramIcon size={14}/> Up to 3.5 GRAM</span><span><Gift size={13}/> Mystery boxes</span></div></div>
+      <button className="prize-drop-enter" type="button" onClick={()=>setSpinGameOpen(true)}>Enter Prize Drop <ArrowRight size={16}/></button>
+    </section> : <section className="prize-drop-game">
+      <button className="prize-drop-back" type="button" onClick={()=>setSpinGameOpen(false)}><ArrowDownToLine size={15}/> Back to boxes</button>
+      <div className="prize-drop-heading"><span className="eyebrow">BOX EARN · DAILY GAME</span><h2>Prize Drop<span className="green-dot">.</span></h2><p>One capsule. One surprise. Every day.</p></div>
+      <div className={"drop-machine "+(spinning?"is-spinning":"")}>
+        <div className="drop-machine-top"><span>CAPSULE CHAMBER</span><i/><span>DAILY DROP</span></div>
+        <div className="drop-machine-glass">
+          <div className="drop-machine-lights"><i/><i/><i/><i/><i/></div>
+          <div className="drop-chute"><span className="drop-capsule capsule-one"><Coins size={17}/></span><span className="drop-capsule capsule-two"><GramIcon size={18}/></span><span className="drop-capsule capsule-three"><Gift size={17}/></span><span className="drop-capsule capsule-four"><Sparkles size={17}/></span></div>
+          <div className="drop-capsule-main"><div className="drop-capsule-shine"/><Gift size={30}/><span>?</span></div>
+          <div className="drop-machine-platform"/>
+        </div>
+        <div className="drop-machine-base"><span>BE READY FOR YOUR DROP</span><b>BOX EARN</b></div>
+      </div>
+      <div className="prize-drop-prizes"><span><Coins size={15}/> BEX rewards</span><span><GramIcon size={16}/> 0.05–3.5 GRAM</span><span><Gift size={15}/> Extra box</span><span><X size={14}/> No prize</span></div>
+      {spinResult && <div className={"prize-drop-result "+(spinResult.rewardType==="none"?"empty":"won")}>
+        <span className="eyebrow">{spinResult.rewardType==="none"?"NEXT TIME":"YOUR CAPSULE REVEALED"}</span>
+        <strong>{spinResult.rewardType==="none"?"No prize this time":spinResult.rewardType==="gram"?<><GramIcon size={22}/>{spinResult.rewardValue} GRAM</>:spinResult.rewardType==="bex"?"+"+spinResult.rewardValue+" BEX":"1 Mystery Box"}</strong>
+        <p>{spinResult.rewardType==="none"?"Your next free drop is waiting tomorrow.":"Your reward has been added to your balance."}</p>
+      </div>}
+      {!spinResult && spinInfo?.lastSpin && <div className={"prize-drop-result "+(spinInfo.lastSpin.reward_type==="none"?"empty":"won")}>
+        <span className="eyebrow">TODAY'S DROP</span>
+        <strong>{spinInfo.lastSpin.reward_type==="none"?"No prize this time":spinInfo.lastSpin.reward_type==="gram"?<><GramIcon size={22}/>{(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3)} GRAM</>:spinInfo.lastSpin.reward_type==="bex"?"+"+spinInfo.lastSpin.reward_bex+" BEX":"1 Mystery Box"}</strong>
+        <p>Your daily drop has already been used. Come back tomorrow.</p>
+      </div>}
+      <button className="prize-drop-spin-button" type="button" onClick={onSpin} disabled={spinning||!spinInfo?.canSpin}>{spinning?<><span className="drop-spinner"/> Dropping capsule…</>:spinInfo?.canSpin?"Drop my daily capsule": "Come back tomorrow"}{!spinning&&spinInfo?.canSpin&&<ArrowRight size={17}/>}</button>
+      <p className="prize-drop-footnote">One free drop per day. Rewards are selected and credited by the BOX EARN server.</p>
+    </section>}
+
     {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
         <div className="reward-popup-glow"></div><span className="reward-kicker"><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</span>
