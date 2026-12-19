@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, Briefcase, CalendarCheck2, Check,
   CheckCircle2, ChevronRight, CircleHelp, Coins, Copy, Droplet, Gift, History, Home, Infinity,
-  Link2, LockKeyhole, LogOut, Megaphone, Parachute, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
+  Link2, LockKeyhole, LogOut, Megaphone, PackageOpen, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
@@ -10,7 +10,7 @@ import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
 function AirdropIcon({ size = 20, className = "" }) {
-  return <Parachute size={size} strokeWidth={2.4} className={className} aria-hidden="true"/>;
+  return <PackageOpen size={size} strokeWidth={2.4} className={className} aria-hidden="true"/>;
 }
 
 const navItems = [
