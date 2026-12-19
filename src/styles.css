@@ -893,3 +893,13 @@
   .snapshot-referral-progress-top strong{font-size:14px;}
   .snapshot-referral-steps span{font-size:8px;}
 }
+
+/* BEX earning task states */
+.tasks-page .coming-soon-pill{display:inline-flex;align-items:center;margin-left:7px;padding:4px 6px;border:1px solid #d9b66f45;border-radius:6px;background:#d9b66f12;color:#e5ca8d;font-size:7px;font-weight:950;letter-spacing:.45px;vertical-align:middle;}
+.tasks-page .task-coming-soon{opacity:.78;}
+.tasks-page .task-coming-soon .task-cta:disabled{opacity:.8;cursor:not-allowed;color:#d8c18d;border-color:#d9b66f45;background:#d9b66f12;}
+.snapshot-completion-reward{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px;border:1px solid #d9b66f4a;border-radius:13px;background:linear-gradient(115deg,#202b20,#151e1b);}
+.snapshot-completion-reward>div{min-width:0;}
+.snapshot-completion-reward strong{display:block;margin-top:5px;color:#e7d39b;font-size:21px;letter-spacing:-.45px;}
+.snapshot-completion-reward p{margin:4px 0 0;color:#aebbb2;font-size:10px;line-height:1.45;}
+.snapshot-reward-gift{width:39px;height:39px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f40;border-radius:12px;background:#d9b66f12;color:#e6cb8d;}
