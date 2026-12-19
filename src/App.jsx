@@ -138,13 +138,13 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>{airdrop?.walletSubmitted?"Edit":"Submit"}</button>
         </article>
         <article className={"action-task snapshot-referral-task "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
-          <span className="action-task-icon"><Users size={19}/></span>
+          <span className="action-task-icon snapshot-gift-icon"><Gift size={19}/></span>
           <div className="action-task-copy snapshot-referral-copy">
-            <div className="action-task-title"><b>Invite 2 friends</b>{(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
-            <p>{(airdrop?.referralCount||0)>=2?"Referral requirement completed.":"Invite 2 friends to qualify for the snapshot."}</p>
-            <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends invited</span></div>
+            <div className="action-task-title"><b>Share a gift</b>{(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
+            <p>{(airdrop?.referralCount||0)>=2?"Your friends are part of BOX EARN.":"Invite 2 friends to join BOX EARN."}</p>
+            <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</span></div>
           </div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View":"Invite"}</button>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View":"Share"}</button>
         </article>
       </div>
     </section>
