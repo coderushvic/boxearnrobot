@@ -965,6 +965,8 @@
 .snapshot-wallet-error{margin:0 0 12px;color:#ffad9b;font-size:10px;line-height:1.5;}
 .snapshot-referral-task{align-items:center;min-height:82px;}
 .snapshot-referral-task .action-task-icon{border-color:#31d28a30;background:#31d28a14;color:#78e2ae;}
+.snapshot-referral-task .snapshot-gift-icon{position:relative;color:#78e2ae;}
+.snapshot-referral-task .snapshot-gift-icon:after{content:"";position:absolute;top:5px;left:50%;width:5px;height:5px;border:1px solid currentColor;border-radius:5px 5px 1px 5px;transform:translateX(-50%) rotate(35deg);opacity:.55;pointer-events:none;}
 .snapshot-referral-task .action-task-copy{display:flex;flex-direction:column;justify-content:center;gap:5px;}
 .snapshot-referral-task .action-task-title{align-items:center;gap:6px;}
 .snapshot-referral-task .action-task-copy p{margin:0;line-height:1.4;}
