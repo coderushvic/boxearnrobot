@@ -95,12 +95,12 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
           <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join the official BOX EARN channel to meet this compulsory requirement.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
-          {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:airdrop?.channelUrl?<a className="action-task-button withdraw-button task-cta" href={airdrop.channelUrl} target="_blank" rel="noreferrer">Join</a>:<span className="snapshot-status-pill">Link pending</span>}
+          {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{if(airdrop?.channelUrl)window.open(airdrop.channelUrl,"_blank","noopener,noreferrer");else window.alert("The official BOX EARN channel link will be connected here.");}}>Join</button>}
         </article>
         <article className={"action-task community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
           <span className="action-task-icon"><UserRound size={19}/></span>
           <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Include BOX EARN in your Telegram first or last name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Check name"}</button>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Verify"}</button>
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon"><Wallet size={19}/></span>
@@ -109,7 +109,16 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         </article>
         <article className={"action-task community-action snapshot-referral-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon"><Users size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Invite at least 2 friends</b></div><p>Share your personal BOX EARN invitation link with at least two people.</p><span className="task-box-reward">{Math.min(airdrop?.referralCount||0,2)} / 2 referrals recorded</span></div>
+          <div className="action-task-copy snapshot-referral-copy">
+            <div className="action-task-title"><b>Invite at least 2 friends</b></div>
+            <p>Bring two friends into BOX EARN using your personal invite link. Your progress is tracked here automatically.</p>
+            <div className="snapshot-referral-progress">
+              <div className="snapshot-referral-progress-top"><strong>{Math.min(airdrop?.referralCount||0,2)} <span>of 2 friends</span></strong><small>{(airdrop?.referralCount||0)>=2?"Requirement complete":"Keep inviting"}</small></div>
+              <div className="snapshot-referral-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div>
+              <div className="snapshot-referral-steps"><span className={(airdrop?.referralCount||0)>=1?"reached":""}><i>1</i> First friend</span><span className={(airdrop?.referralCount||0)>=2?"reached":""}><i>2</i> Second friend</span></div>
+            </div>
+            <span className="task-box-reward">{(airdrop?.referralCount||0)>=2?"✓ Two referrals recorded":(2-Math.min(airdrop?.referralCount||0,2))+" more friend"+(2-Math.min(airdrop?.referralCount||0,2)===1?"":"s")+" to go"}</span>
+          </div>
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>Invite</button>
         </article>
       </div>
