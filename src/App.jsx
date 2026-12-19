@@ -39,6 +39,11 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 
 function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, onWithdraw }) {
   const nextDay = checkinDay;
+  const weekStart=Math.floor((nextDay-1)/7)*7+1;
+  const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
+  const bexReward=day=>25+(day-1)*5;
+  const boxReward=day=>day%5===0?day/5:0;
+  const todayBoxes=boxReward(nextDay);
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
     <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><Sparkles size={19}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
@@ -46,10 +51,11 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
     <div className="quick-stats referral-only">
       <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
     </div>
-    <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 7</span></div>
-      <div className="checkin-days">{[1,2,3,4,5,6,7].map((day,i)=><div className={"day-reward " + (i===nextDay-1?"today ":"") + (checkedIn && day===nextDay?"claimed":"") + (day<nextDay || (checkedIn && day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{day}</strong><small>{day===1?"BOX":"BOXES"}</small>{(day<nextDay || (checkedIn && day===nextDay)) && <i><Check size={11}/></i>}</div>)}</div>
-      <button className={"primary-button checkin-button " + (checkedIn?"button-done":"")} onClick={onCheckIn} disabled={checkedIn || checkingIn}>{checkedIn?<><CheckCircle2 size={17}/> Checked in today</>:checkingIn?"Claiming reward…":<>Claim +{nextDay} {nextDay===1?"box":"boxes"} <ArrowRight size={16}/></>}</button>
-      <p className="fine-print">Claim daily boxes.</p>
+    <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
+      <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"DAY 5, 10, 15…"}</b></span></div>
+      <div className="checkin-days">{visibleDays.map(day=><div className={"day-reward "+(day===nextDay?"today ":"")+(checkedIn&&day===nextDay?"claimed":"")+(day<nextDay||(checkedIn&&day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{bexReward(day)}</strong><small>BEX</small>{boxReward(day)>0&&<em>+{boxReward(day)} BOX{boxReward(day)===1?"":"ES"}</em>}{(day<nextDay||(checkedIn&&day===nextDay))&&<i><Check size={11}/></i>}</div>)}</div>
+      <button className={"primary-button checkin-button "+(checkedIn?"button-done":"")} onClick={onCheckIn} disabled={checkedIn||checkingIn}>{checkedIn?<><CheckCircle2 size={17}/> Checked in today</>:checkingIn?"Claiming reward…":<>Claim +{bexReward(nextDay)} BEX{todayBoxes>0?" + "+todayBoxes+" "+(todayBoxes===1?"box":"boxes"):""} <ArrowRight size={16}/></>}</button>
+      <p className="fine-print">Keep your streak for 40 days. Box bonuses unlock every 5 days.</p>
     </section>
     <section className="mystery-section"><SectionTitle eyebrow="A LITTLE MYSTERY. A REAL REWARD." title="Your mystery boxes" action="View all" onAction={() => onNavigate("boxes")}/>
       <div className="mystery-card"><div className="mystery-copy"><span className="limited-tag"><Sparkles size={12}/> THE BOX EXPERIENCE</span><h3>Something good<br/>is inside.</h3><p>Open a box to reveal your reward.</p><button className="dark-button" onClick={() => onNavigate("boxes")}>Explore boxes <ArrowUpRight size={15}/></button></div><BoxArtwork boxCount={user?.boxes ?? 0}/></div>
@@ -90,7 +96,7 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn boxes.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong>+560 BEX <i>+</i> 3 mystery boxes</strong><p>Complete all four checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
@@ -198,7 +204,7 @@ function ProfilePage({ user, onWithdraw }) {
 }
 
 
-function AirdropPage({ user, airdrop, onAirdropUpdate }) {
+function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   const [walletInput,setWalletInput]=useState("");
   const [savingWallet,setSavingWallet]=useState(false);
   const [pageError,setPageError]=useState("");
@@ -276,7 +282,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate }) {
         </article>;
       })}</div>
       <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
-      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong>+560 BEX + 3 boxes</strong><p>Complete all 4 requirements to qualify and claim your rewards.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
+      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong>+560 BEX + 3 boxes</strong><p>Complete all 4 checkpoints to qualify for this reward.</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Complete snapshot requirements <ArrowRight size={17}/></button>
       {pageError&&<div className="airdrop-error" role="alert">{pageError}</div>}
     </section>
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
@@ -345,8 +351,8 @@ export default function App() {
   const yesterdayDate=new Date(today+"T12:00:00Z"); yesterdayDate.setUTCDate(yesterdayDate.getUTCDate()-1);
   const yesterday=yesterdayDate.toISOString().slice(0,10);
   const checkedIn=user?.lastCheckinDate===today;
-  const previousCheckinDay=user?.lastCheckinDate===yesterday?(user?.checkinDay||0):0;
-  const checkinDay=checkedIn?(user?.checkinDay||1):(previousCheckinDay>=7?1:previousCheckinDay+1);
+  const previousCheckinDay=user?.lastCheckinDate===yesterday?(user?.checkinProgressDay||user?.checkinDay||0):0;
+  const checkinDay=checkedIn?(user?.checkinProgressDay||user?.checkinDay||1):(previousCheckinDay>=40?1:previousCheckinDay+1);
   async function perform(action,success) {
     setNotice("");
     try { const result=await action(); await refreshData(); if(success)setNotice(success); return result; }
@@ -356,7 +362,7 @@ export default function App() {
     if(checkedIn||checkingIn)return;
     setCheckingIn(true);
     const result=await perform(()=>apiRequest("/api/checkin",{method:"POST",body:"{}"}));
-    if(result)setNotice("You received "+result.boxesAwarded+" "+(result.boxesAwarded===1?"box":"boxes")+"!");
+    if(result)setNotice("You received "+result.bexAwarded+" BEX"+(result.boxesAwarded>0?" and "+result.boxesAwarded+" mystery "+(result.boxesAwarded===1?"box":"boxes"):"")+"!");
     setCheckingIn(false);
   }
   function playRewardChime() {
@@ -474,7 +480,7 @@ export default function App() {
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals}/>}
-      {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop}/>}
+      {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
