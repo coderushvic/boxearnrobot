@@ -83,10 +83,17 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
 
 function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
+  const [walletModalOpen,setWalletModalOpen]=useState(false);
   const [walletInput,setWalletInput]=useState(airdrop?.tonWallet||"");
   const [savingWallet,setSavingWallet]=useState(false);
   const [walletMessage,setWalletMessage]=useState("");
   useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
+  useEffect(()=>{
+    if(!walletModalOpen)return;
+    const onKeyDown=e=>{if(e.key==="Escape"&&!savingWallet)setWalletModalOpen(false);};
+    window.addEventListener("keydown",onKeyDown);
+    return()=>window.removeEventListener("keydown",onKeyDown);
+  },[walletModalOpen,savingWallet]);
   async function submitSnapshotWallet(event){
     event.preventDefault();
     if(savingWallet||!walletInput.trim())return;
@@ -95,7 +102,8 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
       const result=await apiRequest("/api/airdrop/wallet",{method:"POST",body:JSON.stringify({tonWallet:walletInput.trim()})});
       onAirdropUpdate?.(result.airdrop);
       setWalletInput(result.airdrop?.tonWallet||walletInput.trim());
-      setWalletMessage("Your TON wallet has been submitted.");
+      setWalletMessage("Your TON wallet has been submitted successfully.");
+      setWalletModalOpen(false);
     }catch(error){setWalletMessage(error.message||"Could not submit your TON wallet.");}
     finally{setSavingWallet(false);}
   }
@@ -125,29 +133,22 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Verify"}</button>
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
-          <span className="action-task-icon"><Wallet size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Submit your TON wallet</b></div><p>Enter the TON wallet address where you want to receive your airdrop.</p>
-            <form className="eligibility-wallet-form task-wallet-form" onSubmit={submitSnapshotWallet}>
-              <div className="eligibility-wallet-field"><Wallet size={16}/><input aria-label="TON wallet address" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Enter your TON wallet address" autoComplete="off" spellCheck="false"/></div>
-              <button type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Submitting…":airdrop?.walletSubmitted?"Update submitted wallet":"Submit TON wallet"} <ArrowRight size={14}/></button>
-              {walletMessage&&<small className={airdrop?.walletSubmitted?"wallet-save-success":"task-wallet-message"}>{walletMessage}</small>}
-            </form>
-            <span className="task-box-reward">{airdrop?.walletSubmitted?"✓ Wallet submitted":"Required for BEX snapshot"}</span>
-          </div>
+          <span className="action-task-icon ton-task-mark"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Your airdrop destination wallet has been submitted.":"Add the TON wallet address where you want to receive your BEX airdrop."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>{airdrop?.walletSubmitted?"Edit":"Submit"}</button>
         </article>
-        <article className={"action-task community-action snapshot-referral-action "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
-          <span className="action-task-icon"><Users size={19}/></span>
-          <div className="action-task-copy snapshot-referral-copy">
-            <div className="action-task-title"><b>Invite at least 2 friends</b></div>
-            <p>Invite 2 friends with your link.</p>
-            <div className="snapshot-referral-progress">
-              <div className="snapshot-referral-progress-top"><strong>{Math.min(airdrop?.referralCount||0,2)} <span>of 2 friends</span></strong><small>{(airdrop?.referralCount||0)>=2?"Requirement complete":"Keep inviting"}</small></div>
-              <div className="snapshot-referral-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div>
-              <div className="snapshot-referral-steps"><span className={(airdrop?.referralCount||0)>=1?"reached":""}><i>1</i> First friend</span><span className={(airdrop?.referralCount||0)>=2?"reached":""}><i>2</i> Second friend</span></div>
-            </div>
-            <span className="task-box-reward">{(airdrop?.referralCount||0)>=2?"✓ Two referrals recorded":(2-Math.min(airdrop?.referralCount||0,2))+" more friend"+(2-Math.min(airdrop?.referralCount||0,2)===1?"":"s")+" to go"}</span>
+        <article className={"snapshot-referral-card "+((airdrop?.referralCount||0)>=2?"is-complete":"")}>
+          <div className="snapshot-referral-card-head">
+            <span className="snapshot-referral-icon"><Users size={20}/></span>
+            <span className="snapshot-referral-kicker">REFERRAL CHECKPOINT</span>
+            {(airdrop?.referralCount||0)>=2&&<span className="snapshot-referral-complete"><CheckCircle2 size={13}/> COMPLETE</span>}
           </div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>Invite</button>
+          <div className="snapshot-referral-main">
+            <div className="snapshot-referral-copy"><h3>Bring 2 friends on board</h3><p>Invite friends using your personal link. Your checkpoint updates as qualified referrals are recorded.</p></div>
+            <div className="snapshot-referral-count"><strong>{Math.min(airdrop?.referralCount||0,2)}<small>/2</small></strong><span>QUALIFIED</span></div>
+          </div>
+          <div className="snapshot-referral-meter"><div className="snapshot-referral-meter-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><div className="snapshot-referral-milestones"><span className={(airdrop?.referralCount||0)>=1?"reached":""}><i>{(airdrop?.referralCount||0)>=1?<Check size={11}/>: "01"}</i>First friend</span><span className={(airdrop?.referralCount||0)>=2?"reached":""}><i>{(airdrop?.referralCount||0)>=2?<Check size={11}/>: "02"}</i>Second friend</span></div></div>
+          <div className="snapshot-referral-card-foot"><span>{(airdrop?.referralCount||0)>=2?"You’ve completed this snapshot checkpoint.":(2-Math.min(airdrop?.referralCount||0,2))+" more qualified friend"+(2-Math.min(airdrop?.referralCount||0,2)===1?"":"s")+" needed"}</span><button type="button" className="snapshot-referral-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View referrals":"Invite friends"} <ArrowRight size={15}/></button></div>
         </article>
       </div>
     </section>
@@ -172,6 +173,18 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
       </article>)}
     </div>
     <div className="notice-card"><ShieldCheck size={18}/><p>Submit completed tasks for review.</p></div>
+    {walletModalOpen&&<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>{if(!savingWallet)setWalletModalOpen(false);}}>
+      <form className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-wallet-title" onSubmit={submitSnapshotWallet} onClick={e=>e.stopPropagation()}>
+        <button type="button" className="snapshot-wallet-close" aria-label="Close wallet submission" onClick={()=>setWalletModalOpen(false)} disabled={savingWallet}><X size={18}/></button>
+        <div className="snapshot-wallet-brand"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg><span>TON NETWORK</span></div>
+        <span className="eyebrow">BEX SNAPSHOT · WALLET DETAILS</span><h2 id="snapshot-wallet-title">{airdrop?.walletSubmitted?"Update your TON wallet":"Submit your TON wallet"}</h2><p className="snapshot-wallet-intro">Enter the TON address you control. This is where your eligible BEX airdrop will be assigned.</p>
+        <label className="snapshot-wallet-label" htmlFor="snapshot-ton-address">TON wallet address</label>
+        <div className="snapshot-wallet-input-wrap"><Wallet size={17}/><input id="snapshot-ton-address" type="text" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" autoCapitalize="none" spellCheck="false" required/></div>
+        <div className="snapshot-wallet-security"><ShieldCheck size={15}/><span>Double-check your address before submitting. Only submit a wallet you control.</span></div>
+        {walletMessage&&<p className="snapshot-wallet-error" role="alert">{walletMessage}</p>}
+        <button className="snapshot-wallet-submit" type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Submitting…":"Submit wallet"} <ArrowRight size={16}/></button>
+      </form>
+    </div>}
   </div>;
 }
 function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound }) {
