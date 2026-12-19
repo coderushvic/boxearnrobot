@@ -903,3 +903,36 @@
 .snapshot-completion-reward strong{display:block;margin-top:5px;color:#e7d39b;font-size:21px;letter-spacing:-.45px;}
 .snapshot-completion-reward p{margin:4px 0 0;color:#aebbb2;font-size:10px;line-height:1.45;}
 .snapshot-reward-gift{width:39px;height:39px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f40;border-radius:12px;background:#d9b66f12;color:#e6cb8d;}
+
+/* Snapshot checkpoint and 40-day reward styling */
+.eligibility-redesign{position:relative;overflow:hidden;padding:16px 14px;border:1px solid #d9b66f55;border-radius:19px;background:radial-gradient(ellipse at 95% 0%,#9876e925,transparent 42%),linear-gradient(145deg,#18251f,#111820 68%);box-shadow:0 14px 36px #0003;}
+.eligibility-redesign:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#31d28a,#e4c477,#9c82e8);}
+.eligibility-redesign-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.eligibility-redesign-head h2{margin:5px 0;color:#f3f5ef;font-size:20px;letter-spacing:-.55px;}
+.eligibility-redesign-head p{margin:0;color:#aab7af;font-size:11px;}
+.eligibility-score{width:55px;height:55px;flex:none;display:grid;place-content:center;text-align:center;border:1px solid #d9b66f75;border-radius:15px;background:linear-gradient(145deg,#3a3322,#1c2a24);}
+.eligibility-score b{color:#f0d99f;font:800 21px Manrope;line-height:1;}.eligibility-score b small{font-size:11px;color:#aab7af;}
+.eligibility-score span{margin-top:3px;color:#aebbb2;font-size:7px;letter-spacing:1px;font-weight:800;}
+.eligibility-meter{height:7px;margin:14px 0 15px;border-radius:9px;background:#ffffff12;overflow:hidden;}
+.eligibility-meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#31d28a,#d9b66f);box-shadow:0 0 12px #31d28a70;transition:width .3s;}
+.eligibility-redesign-list{display:grid;gap:9px;position:relative;}
+.eligibility-redesign-item{display:flex;gap:11px;padding:12px;border:1px solid #ffffff16;border-radius:13px;background:linear-gradient(120deg,#1b2630,#141c23);}
+.eligibility-redesign-item.complete{border-color:#36c88a70;background:linear-gradient(120deg,#142c24,#151e22);}
+.eligibility-number{width:32px;height:32px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f55;border-radius:10px;background:#d9b66f12;color:#efd69a;font-size:11px;font-weight:900;}
+.eligibility-redesign-item.complete .eligibility-number{border-color:#39d69a75;background:#31d28a20;color:#8de5b7;}
+.eligibility-item-main{min-width:0;flex:1;}.eligibility-item-title{display:flex;align-items:center;justify-content:space-between;gap:7px;}
+.eligibility-item-title h3{margin:0;color:#edf3ee;font-size:11px;font-weight:800;line-height:1.4;}
+.eligibility-item-title span{flex:none;color:#d9bd7c;font-size:7px;font-weight:900;letter-spacing:.5px;}
+.eligibility-redesign-item.complete .eligibility-item-title span{color:#82e3b2;}
+.eligibility-item-main>p{margin:4px 0 0;color:#aab7af;font-size:10px;line-height:1.5;}
+.snapshot-complete-cta{width:100%;min-height:46px;margin-top:12px;padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #e2c47b70;border-radius:12px;background:linear-gradient(105deg,#d9b66f,#f0d99f);color:#182019;font-size:11px;font-weight:900;box-shadow:0 8px 22px #d9b66f20;}
+.tasks-snapshot-reward{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:12px;border:1px solid #d9b66f55;border-radius:13px;background:linear-gradient(115deg,#202b20,#151e1b);}
+.tasks-snapshot-reward strong{display:block;margin-top:4px;color:#e7d39b;font-size:17px;letter-spacing:-.35px;}.tasks-snapshot-reward strong i{font-style:normal;color:#a7e7c3;}
+.tasks-snapshot-reward p{margin:4px 0 0;color:#aebbb2;font-size:10px;line-height:1.45;}
+.checkin-reward-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;}
+.checkin-reward-summary span{padding:9px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff05;color:#9ca9a1;font-size:7px;letter-spacing:.5px;font-weight:800;}
+.checkin-reward-summary b{display:block;margin-top:4px;color:#e7d39b;font-size:10px;letter-spacing:0;}
+.day-reward{min-height:78px;padding:7px 1px 6px;gap:2px;}.day-reward strong{font-size:14px;}
+.day-reward em{margin-top:2px;color:#e7d39b;font-size:6px;font-style:normal;font-weight:900;white-space:nowrap;}
+.day-reward.today{box-shadow:0 0 0 1px #31d28a30,0 0 14px #31d28a12;}
+@media(max-width:390px){.eligibility-redesign{padding:13px 10px;}.eligibility-redesign-item{padding:10px;gap:8px;}.eligibility-item-title{align-items:flex-start;}.eligibility-item-title h3{font-size:10px;}.day-reward strong{font-size:12px;}.day-reward span,.day-reward small{font-size:5px;}}
