@@ -41,6 +41,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   const nextDay = checkinDay;
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Your next reward is closer than you think.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
+    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><Sparkles size={19}/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>Check what you need to do before snapshot day.</em></span><ArrowRight size={18}/></button>
     <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceUsdt || 0).toFixed(2)} <span>USDT</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
     <div className="quick-stats referral-only">
       <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
@@ -74,7 +75,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   </div>;
 }
 
-function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown }) {
+function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const communityItems = [
     { label: "Follow us on Facebook", detail: "Follow the BOX EARN Facebook community for updates.", Icon: Facebook, platform:"facebook" },
@@ -90,6 +91,16 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   const completionButton = (task, actionLabel) => <button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Small actions. More chances to earn.</p></div>
+    <section className="snapshot-requirements-card" id="snapshot-requirements">
+      <div className="snapshot-requirements-head"><span className="snapshot-requirements-icon"><ShieldCheck size={19}/></span><div><span className="eyebrow">BEX AIRDROP · 29 DECEMBER 2026</span><h2>Snapshot eligibility</h2><p>Complete all four requirements before the snapshot to qualify for consideration.</p></div></div>
+      <div className="snapshot-requirements-list">
+        <div><span>01</span><p><b>Join the official BOX EARN Telegram channel</b><small>Channel membership is compulsory.</small></p></div>
+        <div><span>02</span><p><b>Add “BOX EARN” to your Telegram profile name</b><small>Your profile name must clearly include BOX EARN.</small></p></div>
+        <div><span>03</span><p><b>Submit a TON wallet address</b><small>Use a TON-compatible wallet you control.</small></p></div>
+        <div><span>04</span><p><b>Refer at least 2 people</b><small>Invite two people to join BOX EARN through your referral link.</small></p></div>
+      </div>
+      <button type="button" className="snapshot-requirements-action" onClick={()=>onNavigate("airdrop")}>Open Airdrop checklist <ArrowRight size={15}/></button>
+    </section>
     <SectionTitle eyebrow="QUICK WAYS TO EARN" title="More ways to earn"/>
     <div className="action-task-list">
       <article className="action-task ad-action-task">
@@ -225,7 +236,7 @@ function AirdropPage({ user }) {
         <div><i className="future-swatch"></i><span><b>Future Projects</b><small>460 million BEX</small></span><strong>5%</strong></div>
         <div><i className="team-swatch"></i><span><b>Team</b><small>460 million BEX</small></span><strong>5%</strong></div>
       </div></div>
-      <div className="airdrop-network-note"><span className="ton-mark">TON</span><p><b>Built for the TON ecosystem</b><small>BEX is planned for listing on The Open Network.</small></p></div>
+      <div className="airdrop-network-note"><span className="ton-mark" aria-label="TON blockchain logo"><svg viewBox="0 0 56 56" role="img" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><p><b>Built for the TON ecosystem</b><small>BEX is planned for listing on The Open Network.</small></p></div>
     </section>
     <section className="eligibility-panel">
       <div className="eligibility-heading"><div><span className="eyebrow">YOUR AIRDROP CHECKLIST</span><h2>Check your eligibility</h2><p>Complete all 4 requirements before the snapshot.</p></div><div className="eligibility-progress"><b>{completed}/4</b><small>COMPLETE</small></div></div>
