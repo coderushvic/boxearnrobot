@@ -47,7 +47,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action && <button className="text-action" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</div>;
 }
 
-function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, onWithdraw }) {
+function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn }) {
   const nextDay = checkinDay;
   const weekStart=Math.floor((nextDay-1)/7)*7+1;
   const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
@@ -57,10 +57,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
     <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
-    <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span><button className="withdraw-button" onClick={onWithdraw}><ArrowDownToLine size={15}/> Withdraw</button></div><div className="balance-orb" /></section>
-    <div className="quick-stats referral-only">
-      <div className="quick-stat" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="stat-icon cyan"><Users size={17}/></span><div><small>YOUR REFERRALS</small><strong>{stats?.total ?? 0} <em>friends</em></strong></div><ChevronRight size={16}/></div>
-    </div>
+    <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span></div><div className="balance-orb" /></section>
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
       <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"DAY 5, 10, 15…"}</b></span></div>
       <div className="checkin-days">{visibleDays.map(day=><div className={"day-reward "+(day===nextDay?"today ":"")+(checkedIn&&day===nextDay?"claimed":"")+(day<nextDay||(checkedIn&&day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{bexReward(day)}</strong><small>BEX</small>{boxReward(day)>0&&<em>+{boxReward(day)} BOX{boxReward(day)===1?"":"ES"}</em>}{(day<nextDay||(checkedIn&&day===nextDay))&&<i><Check size={11}/></i>}</div>)}</div>
@@ -74,20 +71,7 @@ function HomePage({ user, stats, activity = [], checkedIn, checkinDay, onNavigat
       <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn boxes.</small></div><ArrowRight size={17}/></div>
       <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 1 box per ad.</small></div><ArrowRight size={17}/></div>
     </section>
-    <div className="referral-strip" onClick={() => onNavigate("invite")} role="button" tabIndex={0}><span className="referral-glyph"><Users size={20}/></span><div><b>Invite friends</b><small>Earn 1 box per qualified referral.</small></div><ArrowRight size={17}/></div>
-    <section className="home-activity">
-      <SectionTitle eyebrow="YOUR REWARD HISTORY" title="Recent activity"/>
-      {activity.length ? <div className="activity-list">{activity.slice(0,4).map((item,index)=>{
-        const labels={welcome_bonus:"Welcome bonus",daily_checkin:"Daily check-in",box_opened:"Mystery box opened",task_approved:"Task reward",referral_reward:"Referral reward",withdrawal_requested:"Withdrawal requested",withdrawal_refund:"Withdrawal refund",monetag_reward:"Ad reward"};
-        const boxDelta=Number(item.boxes_delta||0);
-        const amount=Number(item.amount_micro||0)/1000000;
-        return <div className="activity-item" key={item.reference||item.created_at||index}>
-          <span className={"activity-item-icon "+(item.event_type==="box_opened"?"gold":"")}><History size={15}/></span>
-          <span className="activity-item-copy"><b>{labels[item.event_type]||"Account activity"}</b><small>{new Date(item.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small></span>
-          <span className="activity-item-value">{amount>0?"+"+amount.toFixed(2)+" USDT":boxDelta!==0?(boxDelta>0?"+":"")+boxDelta+" "+(Math.abs(boxDelta)===1?"box":"boxes"):"—"}</span>
-        </div>;
-      })}</div> : <div className="activity-empty"><History size={16}/><span>Your rewards and account activity will appear here.</span></div>}
-    </section>
+
   </div>;
 }
 
@@ -501,7 +485,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar"><Brand/></header>
     <main key={active} className="main-view">
-      {active==="home"&&<HomePage user={user} stats={stats} activity={activity} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} onWithdraw={()=>setWithdrawOpen(true)}/>}
+      {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn}/>}
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals}/>}
