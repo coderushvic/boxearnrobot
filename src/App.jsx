@@ -217,6 +217,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const [localSpinResult,setLocalSpinResult]=useState(null);
   const [spinRevealOpen,setSpinRevealOpen]=useState(false);
   const reelRefs=useRef([null,null,null]);
+  const spinDialogRef=useRef(null);
   const animationRefs=useRef([]);
   const stopRequestedRef=useRef(false);
   const stoppedReelsRef=useRef(0);
@@ -253,6 +254,15 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   useEffect(()=>()=>{
     timerRefs.current.forEach(timer=>window.clearTimeout(timer));
   },[]);
+  useEffect(()=>{
+    if(!spinGameOpen)return;
+    const frame=requestAnimationFrame(()=>{
+      if(spinDialogRef.current)spinDialogRef.current.scrollTop=0;
+      const backdrop=spinDialogRef.current?.parentElement;
+      if(backdrop)backdrop.scrollTop=0;
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[spinGameOpen]);
   useEffect(()=>{
     if(!spinGameOpen)return;
     const closeOnEscape=event=>{if(event.key==="Escape"&&!slotSpinning)setSpinGameOpen(false);};
@@ -358,7 +368,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     </section>
 
     {spinGameOpen&&<div className="daily-spin-backdrop" role="presentation" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}}>
-      <section className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
+      <section ref={spinDialogRef} className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><div className={"daily-spin-dialog-availability "+(spinsRemaining?"is-ready":"is-used")}><Gift size={15}/><b>{spinsRemaining}</b><span>{spinsRemaining===1?"SPIN LEFT TODAY":"SPINS LEFT TODAY"}</span></div></div>
         <div className="daily-spin-machine-frame">
