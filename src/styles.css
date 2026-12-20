@@ -2005,3 +2005,33 @@
   .slot-prize-symbol img,.slot-prize-symbol svg{width:17px;height:17px}
   .daily-spin-reel-cell.row-1 .slot-prize-symbol strong{font-size:12px}
 }
+
+/* Daily Spin: symbol-only idle reels and a focused win reveal. */
+.daily-spin-reel-tile{display:flex;align-items:center;justify-content:center;min-height:48px}
+.slot-prize-symbol{display:inline-flex;align-items:center;justify-content:center;min-width:0}
+.slot-prize-symbol img{width:29px;height:29px;object-fit:contain;filter:drop-shadow(0 2px 5px #0009)}
+.slot-prize-symbol svg{width:29px;height:29px;filter:drop-shadow(0 2px 5px #0009)}
+.slot-prize-gram img{filter:drop-shadow(0 0 7px #48a9ff88)}
+.slot-prize-bex svg{color:#f3d78d}
+.slot-prize-box svg{color:#8ce8b7}
+.slot-prize-none{font-size:10px;font-weight:950;letter-spacing:.5px;color:#9aaba0}
+.daily-spin-result strong b{font-size:18px;color:#fff0bf}
+.daily-spin-result strong{gap:10px}
+.spin-win-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:22px;background:#020806d9;backdrop-filter:blur(9px);animation:spinWinFade .22s ease-out}
+.spin-win-popup{position:relative;isolation:isolate;overflow:hidden;width:min(100%,340px);padding:27px 22px 20px;border:1px solid #d8bd79;border-radius:24px;background:radial-gradient(ellipse at 50% -12%,#39795a 0%,#173b2c 37%,#0c1915 78%);box-shadow:0 22px 70px #000b,inset 0 1px #fff3;text-align:center;animation:spinWinPop .32s cubic-bezier(.2,.85,.25,1.12)}
+.spin-win-popup.is-empty{background:radial-gradient(ellipse at 50% -12%,#34483d 0%,#17231d 42%,#0c1511 82%);border-color:#8c9a8f}
+.spin-win-close{position:absolute;top:12px;right:12px;z-index:3;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:50%;background:#07130e88;color:#dce9df}
+.spin-win-orbit{position:absolute;z-index:-1;top:-92px;left:50%;width:240px;height:240px;transform:translateX(-50%);border:1px solid #f0d58b55;border-radius:50%;box-shadow:0 0 0 16px #e9ce8010,0 0 0 34px #e9ce8008,0 0 70px #52e5a52b}
+.spin-win-eyebrow{display:block;margin:4px 0 14px;color:#bce9cc;font-size:10px;font-weight:950;letter-spacing:2px}
+.spin-win-icon{width:82px;height:82px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid #f1d58c9c;border-radius:24px;background:linear-gradient(145deg,#e8ca8226,#1a3025);box-shadow:0 8px 28px #0005,inset 0 1px #fff2}
+.spin-win-icon .slot-prize-symbol img,.spin-win-icon .slot-prize-symbol svg{width:48px;height:48px}
+.spin-win-popup h2{margin:0;color:#fff1c8;font-size:25px;font-weight:950;letter-spacing:-.7px}
+.spin-win-match{margin:7px 0 14px;color:#a7e7bf;font-size:10px;font-weight:950;letter-spacing:1.2px}
+.spin-win-amount{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px auto;padding:13px 16px;border:1px solid #e5c87b78;border-radius:15px;background:linear-gradient(100deg,#e6c8791a,#ffffff08);box-shadow:inset 0 1px #fff2}
+.spin-win-amount strong{color:#fff0bf;font-size:34px;font-weight:950;letter-spacing:-1.2px;font-variant-numeric:tabular-nums}
+.spin-win-amount span{display:flex;align-items:center;gap:5px;color:#d4e5d7;font-size:12px;font-weight:900}
+.spin-win-credit{margin:13px 0 17px;color:#c2d4c8;font-size:12px;line-height:1.5}
+.spin-win-continue{width:100%;min-height:43px;border:1px solid #9be9bd;border-radius:12px;background:linear-gradient(105deg,#13744c,#1b9d69);box-shadow:0 7px 18px #0a9b5b36;color:#f2fff7;font-size:13px;font-weight:950;letter-spacing:.4px}
+@keyframes spinWinFade{from{opacity:0}to{opacity:1}}
+@keyframes spinWinPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.spin-win-backdrop,.spin-win-popup{animation:none}}
