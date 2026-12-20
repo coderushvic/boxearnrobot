@@ -1253,3 +1253,68 @@
 .gifting-modal-allocation strong{font:850 24px Manrope;letter-spacing:-.5px}
 .gifting-modal-allocation span{max-width:95px;color:#c3b68e;font-size:6px;font-weight:900;line-height:1.4;letter-spacing:.55px}
 @media(max-width:390px){.gifting-circle-allocation strong{font-size:18px}.gifting-circle-allocation small{font-size:5px}}
+
+
+/* Compact vertical rhythm: preserve the visual style while reducing scroll height. */
+.gifting-invite-page{padding-bottom:20px}
+.gifting-intro{margin:0 0 10px;padding:13px 14px 12px;border-radius:15px}
+.gifting-intro h1{margin:7px 0 5px;font-size:24px;line-height:1.06}
+.gifting-intro p{font-size:9px;line-height:1.45}
+.gifting-share-panel{margin-bottom:9px;padding:11px;border-radius:15px;box-shadow:0 8px 18px #0002}
+.gifting-share-art{height:66px}
+.gifting-present{width:49px;height:49px;border-radius:15px}
+.gifting-present svg{width:25px;height:25px}
+.gift-orbit{width:88px;height:45px}
+.gift-orbit-two{width:108px;height:58px}
+.gift-confetti-a{top:7px}.gift-confetti-b{bottom:4px}
+.gifting-share-panel>h2{font-size:15px;margin:0 0 3px}
+.gifting-share-panel>p{margin:0 auto 8px;font-size:8px;line-height:1.4}
+.gifting-link-box{padding:8px}
+.gifting-share-buttons{gap:6px;margin-top:7px}
+.gifting-share-buttons .primary-button,.gifting-telegram-button{min-height:36px;padding:7px 6px}
+.gifting-promise{margin-top:8px;font-size:7px}
+.gifting-reward-panel{margin-bottom:10px;padding:12px;border-radius:15px;box-shadow:0 8px 18px #0002}
+.gifting-reward-heading h2{margin-top:3px;font-size:15px}
+.gifting-gram-token{width:35px;height:35px;border-radius:11px}
+.gifting-reward-amount{margin:9px 0 3px;gap:7px}
+.gifting-reward-amount strong{font-size:30px}
+.gifting-reward-panel>p{margin:5px 0 8px;font-size:8px;line-height:1.45}
+.gifting-progress-wrap{padding:9px;border-radius:10px}
+.gifting-progress-label{margin-bottom:6px}
+.gifting-progress-wrap>small{margin-top:5px}
+.gifting-qualify-note{margin:7px 0;font-size:7px;line-height:1.4}
+.gifting-mini-stats{gap:5px;margin-top:8px}
+.gifting-mini-stats>div{padding:7px 4px}
+.gifting-mini-stats b{margin-top:3px;font-size:14px}
+.gifting-balance-line{margin-top:7px;padding-top:7px}
+.gifting-circle-banner{gap:9px;margin-bottom:11px;padding:11px 10px;border-radius:14px;box-shadow:0 8px 18px #0002}
+.gifting-circle-icon{width:42px;height:42px;margin-top:7px;border-radius:12px}
+.gifting-circle-copy{margin-top:7px}
+.gifting-circle-copy b{margin:2px 0;font-size:16px}
+.gifting-circle-copy em{font-size:7px;line-height:1.35}
+.gifting-circle-copy strong{margin-top:5px;font-size:7px}
+.gifting-circle-allocation{margin:3px 0}
+.gifting-circle-allocation strong{font-size:17px}
+.gifting-milestones{margin-top:0}
+.gifting-section-head{margin-bottom:7px}
+.gifting-section-head h2{font-size:15px}
+.gifting-milestone{gap:7px;margin-bottom:5px;padding:7px 8px;border-radius:9px}
+.gifting-milestone-gift{width:25px;height:25px;border-radius:7px}
+.gifting-milestone>div>b{margin-bottom:3px;font-size:8px}
+.gifting-milestone>div>small{margin-top:3px;font-size:6px}
+.gifting-milestones>p{margin:6px 1px 10px;font-size:7px}
+.gifting-empty{gap:5px;padding:16px 12px}
+.gifting-circle-modal{padding:17px 14px 13px;border-radius:16px}
+.gifting-modal-mark{width:42px;height:42px;margin:2px 0 9px;border-radius:12px}
+.gifting-circle-modal h2{margin:5px 0;font-size:20px}
+.gifting-circle-modal>p{margin-bottom:9px;line-height:1.45}
+.gifting-modal-detail{gap:8px;margin:6px 0;padding:8px;border-radius:9px}
+.gifting-modal-allocation{margin:8px 0;padding:9px;border-radius:10px}
+.gifting-modal-allocation strong{font-size:21px}
+@media(max-width:390px){
+ .gifting-share-buttons{grid-template-columns:1fr 1fr}
+ .gifting-circle-banner{gap:7px;padding:10px 8px}
+ .gifting-circle-icon{width:38px;height:38px}
+ .gifting-circle-copy b{font-size:15px}
+ .gifting-intro h1{font-size:23px}
+}
