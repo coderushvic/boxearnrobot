@@ -224,7 +224,6 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const visibleSpinSymbol=!visibleSpinResult?null:{type:visibleSpinResult.rewardType};
   const visibleSpinAmount=!visibleSpinResult?0:visibleSpinResult.rewardType==="gram"?formatSlotGram(visibleSpinResult.rewardGramMicro!=null?Number(visibleSpinResult.rewardGramMicro)/1000000:visibleSpinResult.rewardValue):visibleSpinResult.rewardType==="bex"?Number(visibleSpinResult.rewardBex||visibleSpinResult.rewardValue):visibleSpinResult.rewardType==="box"?Number(visibleSpinResult.boxesDelta||1):0;
   const campaignEndsAt=spinInfo?.campaign?.endsAt;
-  const remainingTestSpins=Number(spinInfo?.testSpinsRemaining||0);
   const campaignRemaining=campaignEndsAt?Math.max(0,Date.parse(campaignEndsAt)-campaignNow):0;
   const campaignEnded=Boolean(campaignEndsAt)&&campaignRemaining<=0;
   const campaignCountdown=campaignEndsAt?(()=>{
@@ -333,7 +332,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Daily Spin."}</span>
     </section>
     <section className="daily-spin-card" aria-label="Daily Spin">
-      <div className="daily-spin-card-top"><div className="daily-spin-card-status"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-remaining"><b>{remainingTestSpins}</b> TEST SPINS LEFT</span></div><span className="daily-spin-countdown">{campaignEnded?"CAMPAIGN ENDED":`ENDS IN ${campaignCountdown}`}</span></div>
+      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-countdown">{campaignEnded?"CAMPAIGN ENDED":`ENDS IN ${campaignCountdown}`}</span></div>
       <div className="daily-spin-card-main">
         <div className="daily-spin-card-copy">
           <div className="daily-spin-card-title">Spin &amp; win your share of</div>
@@ -347,7 +346,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     {spinGameOpen&&<div className="daily-spin-backdrop" role="presentation" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}}>
       <section className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
-        <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><p>Your remaining test plays update after every successful spin.</p><div className="daily-spin-balance"><span>TEST SPINS LEFT</span><strong>{remainingTestSpins}</strong></div></div>
+        <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2></div>
         <div className="daily-spin-machine-frame">
           <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
           <div className="daily-spin-reel-surround"><div className="daily-spin-reel-grid daily-spin-machine-grid">
