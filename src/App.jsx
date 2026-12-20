@@ -254,7 +254,7 @@ function InvitePage({ user, stats, referrals, campaign }) {
   const earned=(earnedMicro/1000000).toFixed(3);
   const shareText="I saved a gift for you! Join me on BOX EARN, share gifts with your FRENDS and earn rewards together.";
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
-  async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\\n\\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
+  async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
   return <div className="page-content subpage invite-page gifting-invite-page">
     <header className="gifting-intro">
       <span className="gifting-eyebrow"><Gift size={13}/> THE JOY OF SHARING</span>
