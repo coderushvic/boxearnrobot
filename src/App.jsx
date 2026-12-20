@@ -6,8 +6,6 @@ import {
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram, Volume2, VolumeX
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
-import { SlotMachine } from "@firdaus.lubis/react-slotmachine";
-import "@firdaus.lubis/react-slotmachine/styles.css";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
@@ -36,6 +34,13 @@ function SlotPrizeSymbol({ symbol, result = false }) {
   if (symbol.type === "none") return <span className={"slot-prize-none"+(result?" is-result":"")}>NO WIN</span>;
   const icon = symbol.type === "gram" ? <GramIcon size={result?34:29}/> : symbol.type === "bex" ? <Coins size={result?34:29} strokeWidth={2.2}/> : <Gift size={result?34:29} strokeWidth={2.2}/>;
   return <span className={"slot-prize-symbol slot-prize-"+symbol.type+(result?" is-result":"")}>{icon}</span>;
+}
+function DailySpinReel({ symbols, reelRef, column }) {
+  return <div className="daily-spin-reel-column" aria-label={'Reel ' + (column + 1)}>
+    <div className="daily-spin-reel-track" ref={reelRef}>
+      {symbols.map((symbol,index)=><div className={'daily-spin-reel-track-cell ' + (index===symbols.length-2?'is-winning-row':'')} key={index}><SlotPrizeSymbol symbol={symbol}/></div>)}
+    </div>
+  </div>;
 }
 const navItems = [
   { id: "home", label: "Home", Icon: Home },
@@ -200,24 +205,16 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const [slotSpinning,setSlotSpinning]=useState(false);
   const [localSpinResult,setLocalSpinResult]=useState(null);
   const [spinRevealOpen,setSpinRevealOpen]=useState(false);
-  const slotRefs=useRef(Array.from({length:9},()=>({current:null})));
+  const reelRefs=useRef([null,null,null]);
+  const animationRefs=useRef([]);
   const stopRequestedRef=useRef(false);
-  const targetIndexesRef=useRef(Array(9).fill(15));
   const stoppedReelsRef=useRef(0);
   const timerRefs=useRef([]);
   const slotAudioRef=useRef(null);
+  const spinRunIdRef=useRef(0);
   const [campaignNow,setCampaignNow]=useState(()=>Date.now());
-  const [slotSymbols,setSlotSymbols]=useState(()=>createDailySpinSymbols());
+  const [reelStrips,setReelStrips]=useState(()=>Array.from({length:3},(_,col)=>Array.from({length:27},(_,i)=>createDailySpinSymbols()[(i+col)%4])));
   const [spinStartPending,setSpinStartPending]=useState(false);
-  const slotItems=useMemo(()=>slotSymbols.map((symbol,index)=><SlotPrizeSymbol key={symbol.type+"-"+index} symbol={symbol}/>),[slotSymbols]);
-  const slotOptions=useMemo(()=>Array.from({length:9},(_,slotIndex)=>({
-    active:0,
-    delay:165,
-    direction:"up",
-    easing:true,
-    easeDuration:760,
-    randomize:()=>stopRequestedRef.current?targetIndexesRef.current[slotIndex]:Math.floor(Math.random()*slotItems.length)
-  })),[slotItems.length]);
   const previousSpin=spinInfo?.lastSpin?{
     rewardType:spinInfo.lastSpin.reward_type,
     rewardValue:spinInfo.lastSpin.reward_type==="gram"?(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3):spinInfo.lastSpin.reward_type==="bex"?String(spinInfo.lastSpin.reward_bex):spinInfo.lastSpin.reward_type==="box"?String(spinInfo.lastSpin.boxes_delta||1):"0",
@@ -250,34 +247,37 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     window.addEventListener("keydown",closeOnEscape);
     return()=>window.removeEventListener("keydown",closeOnEscape);
   },[spinGameOpen,slotSpinning]);
+  function clearSpinTimers(){timerRefs.current.forEach(timer=>window.clearTimeout(timer));timerRefs.current=[];}
+  function settleSpin(runId){
+    if(runId!==spinRunIdRef.current||stopRequestedRef.current)return;
+    stopRequestedRef.current=true;
+    animationRefs.current.forEach((animation,index)=>{try{animation?.cancel();}catch{} const node=reelRefs.current[index];if(node)node.style.transform='translate3d(0,'+(-24*63)+'px,0)';});
+    animationRefs.current=[];clearSpinTimers();
+    if(slotAudioRef.current&&slotAudioRef.current.state!=='closed'){try{slotAudioRef.current.suspend();}catch{}}
+    setSlotSpinning(false);if(localSpinResult)setSpinRevealOpen(true);onSpinComplete?.();
+  }
   useEffect(()=>{
     if(!spinStartPending)return;
-    setSpinStartPending(false);
-    timerRefs.current.forEach(timer=>window.clearTimeout(timer));
-    timerRefs.current=[];
-    slotRefs.current.forEach(ref=>ref.current?.shuffle(Infinity));
-    let tick=0;
-    const tickLoop=()=>{
-      if(!stopRequestedRef.current){
-        playSlotTick(tick%4===0?1.25:.8);
-        tick++;
-        timerRefs.current.push(window.setTimeout(tickLoop,165));
-      }
-    };
+    setSpinStartPending(false);clearSpinTimers();
+    const runId=++spinRunIdRef.current;stopRequestedRef.current=false;stoppedReelsRef.current=0;
+    const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finishOne=()=>{if(runId!==spinRunIdRef.current||stopRequestedRef.current)return;stoppedReelsRef.current+=1;if(stoppedReelsRef.current===3)settleSpin(runId);};
+    const animations=[];
+    reelRefs.current.forEach((node,col)=>{
+      if(!node){finishOne();return;}
+      const targetY=-24*63;
+      if(reduceMotion||typeof node.animate!=='function'){node.style.transform='translate3d(0,'+targetY+'px,0)';finishOne();return;}
+      const animation=node.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,'+targetY+'px,0)'}],{duration:2400+col*420,delay:col*420,easing:'cubic-bezier(.12,.72,.16,1)',fill:'forwards'});
+      animations[col]=animation;animation.finished.then(finishOne).catch(()=>{});
+    });
+    animationRefs.current=animations;
+    let tick=0;const tickLoop=()=>{if(runId!==spinRunIdRef.current||stopRequestedRef.current)return;playSlotTick(tick%4===0?1.25:.8);tick++;timerRefs.current.push(window.setTimeout(tickLoop,165));};
     timerRefs.current.push(window.setTimeout(tickLoop,80));
-    timerRefs.current.push(window.setTimeout(()=>{
-      stopRequestedRef.current=true;
-      [0,3,6].forEach(index=>slotRefs.current[index].current?.stop(3));
-      playReelLock();
-      timerRefs.current.push(window.setTimeout(()=>{
-        [1,4,7].forEach(index=>slotRefs.current[index].current?.stop(3));
-        playReelLock();
-      },520));
-      timerRefs.current.push(window.setTimeout(()=>{
-        [2,5,8].forEach(index=>slotRefs.current[index].current?.stop(3));
-        playReelLock();
-      },1040));
-    },2100));
+    timerRefs.current.push(window.setTimeout(()=>{if(runId===spinRunIdRef.current&&!stopRequestedRef.current)playReelLock();},2700));
+    timerRefs.current.push(window.setTimeout(()=>{if(runId===spinRunIdRef.current&&!stopRequestedRef.current)playReelLock();},3120));
+    timerRefs.current.push(window.setTimeout(()=>settleSpin(runId),4600));
+    const onVisibility=()=>{if(document.visibilityState==='hidden')settleSpin(runId);};document.addEventListener('visibilitychange',onVisibility);
+    return()=>{document.removeEventListener('visibilitychange',onVisibility);if(runId===spinRunIdRef.current&&!stopRequestedRef.current){animationRefs.current.forEach(a=>{try{a?.cancel();}catch{}});clearSpinTimers();}};
   },[spinStartPending]);
 
   function getSlotAudio(){
@@ -301,35 +301,13 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     setSpinRevealOpen(false);
     const result=await onSpin();
     if(!result)return;
-    const nextSymbols=createDailySpinSymbols();
+    const symbols=createDailySpinSymbols();
     const symbolIndex={gram:0,bex:1,box:2,none:3}[result.rewardType]??3;
     const matchCount=Number(result.matchCount||0);
     const otherIndex=(symbolIndex+1+(Math.floor(Math.random()*2)))%3;
-    targetIndexesRef.current=Array.from({length:9},(_,slotIndex)=>{
-      const row=Math.floor(slotIndex/3),col=slotIndex%3;
-      if(row!==1)return Math.floor(Math.random()*nextSymbols.length);
-      if(matchCount===3)return symbolIndex;
-      if(matchCount===2)return col<2?symbolIndex:otherIndex;
-      return (symbolIndex+col+1)%nextSymbols.length;
-    });
-    setSlotSymbols(nextSymbols);
-    setLocalSpinResult(result);
-    stopRequestedRef.current=false;
-    stoppedReelsRef.current=0;
-    setSlotSpinning(true);
-    setSpinStartPending(true);
-  }
-  function finishSlotReel(){
-    if(!stopRequestedRef.current)return;
-    stoppedReelsRef.current+=1;
-    if(stoppedReelsRef.current>=9){
-      stopRequestedRef.current=false;
-      timerRefs.current.forEach(timer=>window.clearTimeout(timer));
-      timerRefs.current=[];
-      setSlotSpinning(false);
-      if(localSpinResult)setSpinRevealOpen(true);
-      onSpinComplete?.();
-    }
+    const matrix=Array.from({length:3},(_,row)=>Array.from({length:3},(_,col)=>{if(row!==1)return symbols[Math.floor(Math.random()*symbols.length)];if(matchCount===3)return symbols[symbolIndex];if(matchCount===2)return symbols[col<2?symbolIndex:otherIndex];return symbols[(symbolIndex+col+1)%symbols.length];}));
+    const strips=Array.from({length:3},(_,col)=>{const filler=Array.from({length:24},(_,i)=>symbols[(Math.floor(Math.random()*symbols.length)+i+col)%symbols.length]);return filler.concat([matrix[0][col],matrix[1][col],matrix[2][col]]);});
+    setReelStrips(strips);setLocalSpinResult(result);stopRequestedRef.current=false;stoppedReelsRef.current=0;setSlotSpinning(true);setSpinStartPending(true);
   }
   const count = boxCountOverride ?? (user?.boxes ?? 0);
   const busy = opening || revealing;
@@ -365,28 +343,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <div className="daily-spin-machine-frame">
           <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
           <div className="daily-spin-reel-surround"><div className="daily-spin-reel-grid daily-spin-machine-grid">
-            {Array.from({length:3},(_,row)=>Array.from({length:3},(_,col)=>{
-              const slotIndex=row*3+col;
-              return <div className={"daily-spin-reel-frame daily-spin-cell-frame "+(row===1?"is-winning-row":"")} key={slotIndex}>
-                <SlotMachine
-                  ref={slotRefs.current[slotIndex]}
-                  items={slotItems}
-                  initialItem={slotItems[slotIndex%slotItems.length]}
-                  options={slotOptions[slotIndex]}
-                  slotHeight="58px"
-                  slotWidth="100%"
-                  borderRadius="8px"
-                  slotBackground="#0b1712"
-                  slotBoxShadow="inset 0 0 0 1px #d9bd7b35"
-                  enableGradientMask={false}
-                  enableBlur={false}
-                  hideButtons={true}
-                  className={"daily-spin-reel daily-spin-reel-cell row-"+row+" col-"+col}
-                  tileClassName="daily-spin-reel-tile"
-                  onStop={finishSlotReel}
-                />
-              </div>;
-            }))}
+            {Array.from({length:3},(_,col)=><div className="daily-spin-cell-frame daily-spin-reel-column-frame" key={col}><DailySpinReel column={col} symbols={reelStrips[col]} reelRef={node=>{reelRefs.current[col]=node;}}/></div>)}
           </div></div>
           <div className="daily-spin-payline" aria-hidden="true"/>
           <div className="daily-spin-machine-caption"><span>3 REELS · 1 CHANCE</span><span>GOOD LUCK</span></div>
