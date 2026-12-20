@@ -302,15 +302,16 @@ async function api(request, env) {
   }
   if(path==="/api/spin"&&request.method==="GET"){
     const spinDate=lagosDate();
-    const [lastSpin,campaign,windowRow]=await Promise.all([
+    const [lastSpin,campaign,windowRow,testCredits]=await Promise.all([
       env.DB.prepare("SELECT reward_type,reward_bex,reward_gram_micro,boxes_delta,created_at FROM daily_spins WHERE telegram_id=? AND spin_date=?").bind(uid,spinDate).first(),
       env.DB.prepare("SELECT budget_gram_micro,spent_gram_micro FROM daily_spin_campaign WHERE campaign_key='daily_spin'").first(),
-      env.DB.prepare("SELECT starts_at,ends_at FROM daily_spin_campaign_window WHERE campaign_key='daily_spin'").first()
+      env.DB.prepare("SELECT starts_at,ends_at FROM daily_spin_campaign_window WHERE campaign_key='daily_spin'").first(),
+      env.DB.prepare("SELECT spins_remaining FROM daily_spin_test_credits WHERE telegram_id=?").bind(uid).first()
     ]);
     const budgetGramMicro=campaign?.budget_gram_micro??3500000000,spentGramMicro=campaign?.spent_gram_micro??0;
     const now=Date.now(),startsAt=windowRow?.starts_at||null,endsAt=windowRow?.ends_at||null;
     const active=Boolean(startsAt&&endsAt&&Date.parse(startsAt)<=now&&Date.parse(endsAt)>now);
-    return json({ok:true,canSpin:!lastSpin&&active,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
+    const testSpinsRemaining=Number(testCredits?.spins_remaining||0);\n    return json({ok:true,canSpin:(!lastSpin||testSpinsRemaining>0)&&active,testSpinsRemaining,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
   }
   if(path==="/api/spin"&&request.method==="POST"){
     const spinDate=lagosDate();
@@ -337,11 +338,15 @@ async function api(request, env) {
       rewardGramMicro=660000+randomInt(2840001);
     }
     const spinId=crypto.randomUUID();
+    const testCredit=await env.DB.prepare("SELECT spins_remaining FROM daily_spin_test_credits WHERE telegram_id=?").bind(uid).first();
+    const isTestSpin=Number(testCredit?.spins_remaining||0)>0;
+    const spinRecordDate=isTestSpin?`${spinDate}:test:${spinId}`:spinDate;
     const results=await env.DB.batch([
-      env.DB.prepare("UPDATE daily_spin_campaign SET spent_gram_micro=spent_gram_micro+? WHERE campaign_key='daily_spin' AND spent_gram_micro+?<=budget_gram_micro AND EXISTS (SELECT 1 FROM daily_spin_campaign_window WHERE campaign_key='daily_spin' AND starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND NOT EXISTS (SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?)").bind(rewardGramMicro,rewardGramMicro,uid,spinDate),
-      env.DB.prepare("INSERT INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) SELECT ?,?,?,?,?,?,? WHERE changes()=1").bind(spinId,uid,spinDate,rewardType,rewardBex,rewardGramMicro,boxesDelta),
+      env.DB.prepare("UPDATE daily_spin_test_credits SET spins_remaining=spins_remaining-1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND spins_remaining>0 AND ?=1").bind(uid,isTestSpin?1:0),
+      env.DB.prepare("UPDATE daily_spin_campaign SET spent_gram_micro=spent_gram_micro+? WHERE campaign_key='daily_spin' AND spent_gram_micro+?<=budget_gram_micro AND EXISTS (SELECT 1 FROM daily_spin_campaign_window WHERE campaign_key='daily_spin' AND starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND (?=1 OR NOT EXISTS (SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?)) AND (?=0 OR changes()=1)").bind(rewardGramMicro,rewardGramMicro,isTestSpin?1:0,uid,spinDate,isTestSpin?1:0),
+      env.DB.prepare("INSERT INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) SELECT ?,?,?,?,?,?,? WHERE changes()=1").bind(spinId,uid,spinRecordDate,rewardType,rewardBex,rewardGramMicro,boxesDelta),
       env.DB.prepare("UPDATE users SET balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,boxes=boxes+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(rewardBex,rewardGramMicro,boxesDelta,uid),
-      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinDate}`,JSON.stringify({spinId,rewardType,matchCount}))
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinRecordDate}`,JSON.stringify({spinId,rewardType,matchCount,testSpin:isTestSpin}))
     ]);
     if(!results[1]?.meta?.changes){
       const alreadyUsed=await env.DB.prepare("SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?").bind(uid,spinDate).first();
@@ -349,7 +354,7 @@ async function api(request, env) {
       return fail("Daily Spin rewards are being updated. Please try again.",503,"daily_spin_unavailable");
     }
     const rewardValue=rewardType==="bex"?String(rewardBex):rewardType==="gram"?(rewardGramMicro/MICRO).toFixed(3):rewardType==="box"?"1":"0";
-    return json({ok:true,spin:{rewardType,rewardBex,rewardGramMicro,boxesDelta,rewardValue,matchCount},user:presentUser(await getUser(env.DB,uid))});
+    return json({ok:true,spin:{rewardType,rewardBex,rewardGramMicro,boxesDelta,rewardValue,matchCount,testSpin:isTestSpin},user:presentUser(await getUser(env.DB,uid))});
   }
   if (path === "/api/referrals" && request.method === "GET") {
     const [rows,stats,budget,milestoneRows]=await Promise.all([
