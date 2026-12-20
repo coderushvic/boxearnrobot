@@ -330,7 +330,7 @@ async function api(request, env) {
       env.DB.prepare("SELECT milestone,reward_gram_micro FROM referral_milestone_rewards WHERE inviter_id=? ORDER BY milestone").bind(uid).all()
     ]);
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
-    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,gramEarnedMicro:stats?.gram_earned||0,eligible:qualified>=10,qualifiedUntilUnlock:Math.max(0,10-qualified)},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}});
+    const eligible=qualified>=10;\n    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),...(eligible?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
