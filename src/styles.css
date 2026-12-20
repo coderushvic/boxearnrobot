@@ -2107,3 +2107,40 @@
   .daily-spin-card-availability{font-size:8px}
   .daily-spin-dialog-availability{margin-top:7px}
 }
+
+
+/* Mobile Daily Spin dialog: keep the top of the cabinet visible and scroll the full panel. */
+.daily-spin-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:calc(14px + env(safe-area-inset-top, 0px)) 12px calc(18px + env(safe-area-inset-bottom, 0px))!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.daily-spin-dialog{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:min(100%, 620px)!important;
+  max-height:none!important;
+  height:auto!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+  position:relative;
+}
+.daily-spin-dialog-head{padding-top:8px}
+.daily-spin-dialog-availability{font-size:11px}
+.daily-spin-dialog-availability b{font-size:20px}
+@media(max-height:760px){
+  .daily-spin-backdrop{padding-top:10px!important;padding-bottom:12px!important}
+  .daily-spin-dialog{padding-top:12px;padding-bottom:12px}
+}
+@media(max-width:390px){
+  .daily-spin-backdrop{padding-left:8px!important;padding-right:8px!important}
+  .daily-spin-dialog{width:100%!important}
+  .daily-spin-dialog-head{padding-top:6px}
+}
