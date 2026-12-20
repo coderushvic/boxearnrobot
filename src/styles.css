@@ -2375,3 +2375,12 @@
   .daily-spin-card-top .daily-spin-countdown{font-size:12px!important}
   .daily-spin-card-top .daily-spin-countdown-prefix{font-size:8px!important}
 }
+
+
+/* Center the complete Daily Spin popup lower in the available Telegram view. */
+.daily-spin-dialog{
+  transform:translateY(clamp(20px,7vh,84px))!important;
+}
+@media(max-height:620px){
+  .daily-spin-dialog{transform:translateY(10px)!important}
+}
