@@ -212,10 +212,10 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const slotItems=useMemo(()=>slotSymbols.map((symbol,index)=><SlotPrizeSymbol key={symbol.type+"-"+index} symbol={symbol}/>),[slotSymbols]);
   const slotOptions=useMemo(()=>Array.from({length:9},(_,slotIndex)=>({
     active:0,
-    delay:75,
+    delay:165,
     direction:"up",
     easing:true,
-    easeDuration:520,
+    easeDuration:760,
     randomize:()=>stopRequestedRef.current?targetIndexesRef.current[slotIndex]:Math.floor(Math.random()*slotItems.length)
   })),[slotItems.length]);
   const previousSpin=spinInfo?.lastSpin?{
@@ -261,7 +261,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       if(!stopRequestedRef.current){
         playSlotTick(tick%4===0?1.25:.8);
         tick++;
-        timerRefs.current.push(window.setTimeout(tickLoop,Math.max(48,105-tick*2)));
+        timerRefs.current.push(window.setTimeout(tickLoop,165));
       }
     };
     timerRefs.current.push(window.setTimeout(tickLoop,80));
@@ -272,12 +272,12 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       timerRefs.current.push(window.setTimeout(()=>{
         [1,4,7].forEach(index=>slotRefs.current[index].current?.stop(3));
         playReelLock();
-      },380));
+      },520));
       timerRefs.current.push(window.setTimeout(()=>{
         [2,5,8].forEach(index=>slotRefs.current[index].current?.stop(3));
         playReelLock();
-      },760));
-    },1650));
+      },1040));
+    },2100));
   },[spinStartPending]);
 
   function getSlotAudio(){
@@ -320,8 +320,12 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     setSpinStartPending(true);
   }
   function finishSlotReel(){
+    if(!stopRequestedRef.current)return;
     stoppedReelsRef.current+=1;
     if(stoppedReelsRef.current>=9){
+      stopRequestedRef.current=false;
+      timerRefs.current.forEach(timer=>window.clearTimeout(timer));
+      timerRefs.current=[];
       setSlotSpinning(false);
       if(localSpinResult)setSpinRevealOpen(true);
       onSpinComplete?.();
@@ -375,7 +379,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
                   slotBackground="#0b1712"
                   slotBoxShadow="inset 0 0 0 1px #d9bd7b35"
                   enableGradientMask={false}
-                  enableBlur={true}
+                  enableBlur={false}
                   hideButtons={true}
                   className={"daily-spin-reel daily-spin-reel-cell row-"+row+" col-"+col}
                   tileClassName="daily-spin-reel-tile"
