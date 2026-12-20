@@ -1693,7 +1693,6 @@
 .daily-spin-wheel-shell{position:relative;width:min(100%,340px);min-height:340px;margin:10px auto 3px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .daily-spin-wheel-shell>div:not(.daily-spin-wheel-pointer){max-width:100%}
 .daily-spin-wheel-shell canvas,.daily-spin-wheel-shell svg{max-width:100%;height:auto}
-.daily-spin-wheel-pointer{position:absolute;z-index:5;top:0;left:50%;width:0;height:0;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:25px solid #f4d995;filter:drop-shadow(0 3px 4px #0009)}
 .daily-spin-result{margin:4px 0 12px;padding:11px 12px;border:1px solid #4dd99c67;border-radius:12px;background:linear-gradient(110deg,#173a2b,#13272a);text-align:center}
 .daily-spin-result.is-empty{border-color:#ffffff24;background:#1b2525}
 .daily-spin-result>span{color:#9be5bb;font-size:9px;font-weight:950;letter-spacing:1px}
