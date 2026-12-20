@@ -197,12 +197,14 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     rewardValue:spinInfo.lastSpin.reward_type==="gram"?(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3):spinInfo.lastSpin.reward_type==="bex"?String(spinInfo.lastSpin.reward_bex):spinInfo.lastSpin.reward_type==="box"?"1":"0"
   }:null;
   const visibleSpinResult=localSpinResult||previousSpin;
+  const savedWheelIndex=previousSpin?.rewardType==="box"?1:previousSpin?.rewardType==="bex"?2:previousSpin?.rewardType==="gram"?3:0;
   useEffect(()=>{
     if(!spinGameOpen)return;
     const closeOnEscape=event=>{if(event.key==="Escape"&&!wheelSpinning)setSpinGameOpen(false);};
     window.addEventListener("keydown",closeOnEscape);
     return()=>window.removeEventListener("keydown",closeOnEscape);
   },[spinGameOpen,wheelSpinning]);
+  useEffect(()=>{if(!localSpinResult&&previousSpin)setWheelPrizeNumber(savedWheelIndex);},[localSpinResult,previousSpin?.rewardType]);
   async function startDailySpin(){
     if(wheelSpinning||spinning||!spinInfo?.canSpin)return;
     setLocalSpinResult(null);
@@ -232,7 +234,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Daily Spin."}</span>
     </section>
     <section className="daily-spin-card" role="button" tabIndex={0} onClick={()=>setSpinGameOpen(true)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSpinGameOpen(true);}}}>
-      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-availability">{spinInfo?.canSpin?"ONE FREE SPIN TODAY":"NEXT SPIN TOMORROW"}</span></div>
+      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-availability">{spinInfo?(spinInfo.canSpin?"ONE FREE SPIN TODAY":"NEXT SPIN TOMORROW"):"ONE FREE SPIN EVERY DAY"}</span></div>
       <h2>Spin &amp; win your share of</h2>
       <div className="daily-spin-pool"><GramIcon size={48}/><strong>3,500</strong><span>GRAM</span></div>
       <p>BEX rewards and mystery boxes.</p>
@@ -244,10 +246,10 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={wheelSpinning} onClick={()=>setSpinGameOpen(false)}><X size={19}/></button>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your daily chance to win.</h2><p>Spin once a day for BEX, GRAM or a mystery box.</p></div>
         <div className="daily-spin-wheel-shell">
-          <div className="daily-spin-wheel-pointer" aria-hidden="true"/>
           <Wheel
             mustStartSpinning={wheelSpinning}
             prizeNumber={wheelPrizeNumber}
+            startingOptionIndex={wheelPrizeNumber}
             data={wheelData}
             backgroundColors={["#182d27","#9b713b","#16724f","#236b91"]}
             textColors={["#dce9e0","#fff4d6","#effff5","#eff9ff"]}
@@ -263,6 +265,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
             fontWeight={900}
             spinDuration={1.25}
             disableInitialAnimation={true}
+            pointerProps={{style:{filter:"drop-shadow(0 3px 5px #0009)"}}}
             onStopSpinning={finishDailySpin}
           />
         </div>
