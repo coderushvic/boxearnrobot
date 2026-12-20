@@ -2357,3 +2357,21 @@
 @media(max-height:620px){
   .daily-spin-dialog{zoom:.88}
 }
+
+
+/* Make the Boxes-page Daily Spin countdown easier to read. */
+.daily-spin-card-top .daily-spin-countdown{
+  font-size:13px!important;
+  font-weight:950!important;
+  letter-spacing:.2px!important;
+  line-height:1.25!important;
+}
+.daily-spin-card-top .daily-spin-countdown-prefix{
+  font-size:9px!important;
+  font-weight:950!important;
+  letter-spacing:.65px!important;
+}
+@media(max-width:390px){
+  .daily-spin-card-top .daily-spin-countdown{font-size:12px!important}
+  .daily-spin-card-top .daily-spin-countdown-prefix{font-size:8px!important}
+}
