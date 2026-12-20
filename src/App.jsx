@@ -20,10 +20,7 @@ function AirdropIcon({ size = 20, className = "" }) {
 }
 
 function GramIcon({ size = 18, className = "" }) {
-  return <svg className={"gram-token-icon "+className} width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="GRAM">
-    <path d="M24 2.8 45.2 15v18L24 45.2 2.8 33V15L24 2.8Z" fill="#30A1F5"/>
-    <path d="m24 12.2 3.2 7.3 7.8 1-5.8 5.3 1.6 7.7-6.8-4-6.8 4 1.6-7.7-5.8-5.3 7.8-1 3.2-7.3Z" fill="#fff"/>
-  </svg>;
+  return <img className={"gram-token-icon "+className} src="https://raw.githubusercontent.com/tonkeeper/opentonapi/master/pkg/references/media/gram_diamond_mark_200.png" width={size} height={size} alt="Official Gram token logo" loading="lazy"/>;
 }
 const navItems = [
   { id: "home", label: "Home", Icon: Home },
@@ -255,7 +252,6 @@ function InvitePage({ user, stats, referrals, campaign }) {
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
   const progress=Math.min(100,qualified/10*100);
-  const remaining=Math.max(0,10-qualified);
   const shareText="I saved a gift for you! Join me on BOX EARN, share gifts with your FRENDS and earn rewards together.";
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
   async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
@@ -279,30 +275,43 @@ function InvitePage({ user, stats, referrals, campaign }) {
       <div className="gifting-promise"><Gift size={15}/> Your FRENDS can earn BEX and open mystery boxes.</div>
     </section>
 
-    <section className={"referral-earnings-banner "+(eligible?"is-unlocked":"")}>
-      <div className="referral-banner-top"><span>REFERRAL EARNINGS</span><span className="referral-banner-status">{eligible?"UNLOCKED":"10-FREND GOAL"}</span></div>
-      <h2>{eligible?"You’ve unlocked referral earnings.":"Build your referral network."}</h2>
-      <div className="referral-banner-allocation">
-        <GramIcon size={64} className="referral-gram-mark"/>
-        <div><strong>{allocation} GRAM</strong><span>CAMPAIGN REWARD ALLOCATION</span></div>
+    <section className={"legend-share-card "+(eligible?"is-unlocked":"")} aria-label="BOX EARN Legend referral campaign">
+      <div className="legend-card-copy">
+        <span className="legend-card-kicker">BOX EARN · COMMUNITY REWARDS</span>
+        <h2>Become a <em>BOX EARN Legend</em></h2>
+        <p>Earn a share of</p>
       </div>
-      <p className="referral-banner-action">{eligible?"Your qualified referrals can now earn GRAM rewards.":"Reach 10 qualified FRENDS to unlock GRAM rewards from your referrals."}</p>
-      <div className="referral-goal">
-        <div className="referral-goal-head"><span>{eligible?"GOAL COMPLETED":"YOUR QUALIFIED FRENDS"}</span><strong>{Math.min(qualified,10)} <i>/ 10</i></strong></div>
-        <div className="referral-goal-track"><i style={{width:progress+"%"}}/></div>
-        <div className="referral-goal-foot">{eligible?"Referral rewards are now active.":remaining+" more qualified "+(remaining===1?"FREND":"FRENDS")+" to unlock"}</div>
+      <div className="legend-prize">
+        <GramIcon size={58} className="legend-gram-logo"/>
+        <strong>{allocation}</strong>
+        <span>GRAM</span>
       </div>
-      <div className="referral-qualification"><Users size={17}/><span>Each FREND qualifies after <b>2 verified earning actions</b>.</span></div>
-      {eligible&&<div className="referral-unlocked-details">
-        <div className="referral-reward-rate"><GramIcon size={52}/><strong>0.08</strong><span>GRAM PER QUALIFIED FREND</span></div>
-        <div className="referral-earned-stats"><div><small>INVITED</small><b>{stats?.total||0}</b></div><div><small>QUALIFIED</small><b>{qualified}</b></div><div><small>GRAM EARNED</small><b>{earned}</b></div></div>
-        <div className="referral-earned-balance"><span><GramIcon size={27}/> GRAM BALANCE</span><strong>{Number(user?.balanceGram||0).toFixed(3)} GRAM</strong></div>
+      <div className="legend-progress-area">
+        <div className="legend-progress-top">
+          <span><Users size={19}/> YOUR PROGRESS</span>
+          <strong>{Math.min(qualified,10)}<i>/10</i></strong>
+        </div>
+        <div className="legend-progress-track" role="progressbar" aria-label="Qualified FRENDS progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={Math.min(qualified,10)}>
+          <i style={{width:progress+"%"}}/>
+        </div>
+        <span className="legend-progress-caption">{eligible?"10 qualified FRENDS reached":"10 qualified FRENDS to unlock"}</span>
+      </div>
+      <div className="legend-card-footer">
+        <span className="legend-qualification">A FREND counts after 2 verified earning actions.</span>
+        <button type="button" className="legend-cta" disabled={!eligible} onClick={()=>document.getElementById("legend-reward-details")?.scrollIntoView({behavior:"smooth",block:"center"})}>
+          {eligible?<><span>View rewards</span><ArrowRight size={17}/></>:<><LockKeyhole size={16}/><span>Unlock access</span></>}
+        </button>
+      </div>
+      {eligible&&<div className="legend-reward-details" id="legend-reward-details">
+        <div className="legend-reward-rate"><GramIcon size={42}/><strong>0.08</strong><span>GRAM PER QUALIFIED FREND</span></div>
+        <div className="legend-earned-stats"><div><small>INVITED</small><b>{stats?.total||0}</b></div><div><small>QUALIFIED</small><b>{qualified}</b></div><div><small>GRAM EARNED</small><b>{earned}</b></div></div>
+        <div className="legend-earned-balance"><span><GramIcon size={24}/> GRAM BALANCE</span><strong>{Number(user?.balanceGram||0).toFixed(3)} GRAM</strong></div>
       </div>}
     </section>
 
     {eligible&&<section className="gifting-milestones">
       <div className="gifting-section-head"><div><span className="eyebrow">KEEP GROWING</span><h2>Referral milestones</h2></div><span>ONE-TIME BONUSES</span></div>
-      {(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=>{const reached=(stats?.total||0)>=m.count,bar=Math.min(100,(stats?.total||0)/m.count*100);return <article className={"gifting-milestone "+(m.claimed?"claimed":reached?"reached":"")} key={m.count}><span className="gifting-milestone-gift">{m.claimed?<Check size={17}/>:<Gift size={17}/>}</span><div><b>{m.count.toLocaleString()} FRENDS</b><div className="gifting-milestone-track"><i style={{width:bar+"%"}}/></div><small>{m.claimed?"REWARD RECEIVED":reached?"MILESTONE REACHED":"KEEP SHARING"}</small></div><strong><GramIcon size={26}/>{m.reward} GRAM</strong></article>;})}
+      {(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=>{const reached=(stats?.total||0)>=m.count,bar=Math.min(100,(stats?.total||0)/m.count*100);return <article className={"gifting-milestone "+(m.claimed?"claimed":reached?"reached":"")} key={m.count}><span className="gifting-milestone-gift">{m.claimed?<Check size={17}/>:<Gift size={17}/>}</span><div><b>{m.count.toLocaleString()} FRENDS</b><div className="gifting-milestone-track"><i style={{width:bar+"%"}}/></div><small>{m.claimed?"REWARD RECEIVED":reached?"MILESTONE REACHED":"KEEP SHARING"}</small></div><strong><GramIcon size={25}/>{m.reward} GRAM</strong></article>;})}
     </section>}
 
     <section className="gifting-friends-section">
