@@ -1415,3 +1415,70 @@
  .invite-page .gifting-circle-banner .gifting-circle-progress-head strong{font-size:16px}
  .invite-page .gifting-circle-banner .gifting-circle-progress-foot{font-size:9px}
 }
+
+
+/* BOX EARN readability and header identity refresh */
+.topbar{height:72px}
+.topbar .brand img{width:170px!important;height:58px!important;max-width:100%;object-fit:contain;object-position:left center}
+.gram-token-icon{display:inline-block;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 5px #30a1f54d);border-radius:0!important;box-shadow:none!important}
+.app-shell p{font-size:12px;line-height:1.55}
+.app-shell small{font-size:10px}
+.app-shell .eyebrow{font-size:10px;letter-spacing:1px}
+.app-shell .muted,.app-shell [class*="description"],.app-shell [class*="caption"],.app-shell [class*="subtitle"]{color:#b8c5c0}
+.gifting-intro p,.gifting-share-panel>p,.gifting-promise,.gifting-link-box span{font-size:12px;line-height:1.5;color:#c0cbc5}
+.gifting-panel-top,.gifting-live,.gifting-section-head>span,.gifting-milestone>div>small{font-size:10px}
+.gifting-link-box span{font-size:11px}
+.gifting-share-buttons .primary-button,.gifting-telegram-button{font-size:12px}
+.gifting-milestone>div>b{font-size:12px}
+.gifting-milestone>div>small{font-size:10px}
+.gifting-empty span{font-size:11px;color:#c0cbc5}
+
+/* Secondary campaign: follows the main invite card, with clear 10-FREND progress */
+.referral-earnings-banner{
+  display:flex;flex-direction:column;gap:12px;margin:14px 0 18px;padding:17px 16px;
+  border:1px solid #b99a5b99;border-radius:20px;
+  background:radial-gradient(ellipse at 85% 0%,#e2bf7130,transparent 48%),linear-gradient(145deg,#29251c 0%,#17251e 58%,#101a19 100%);
+  box-shadow:0 15px 35px #0005;color:#f4f0e4;min-width:0
+}
+.referral-banner-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.referral-banner-top>span:first-child{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#e8d49d}
+.referral-banner-status{font-size:10px;font-weight:900;letter-spacing:.8px;color:#d8c18b}
+.referral-earnings-banner h2{margin:0;color:#fff8e8;font:850 21px/1.18 Manrope,sans-serif;letter-spacing:-.45px}
+.referral-banner-allocation{display:flex;align-items:center;gap:14px;padding:4px 0}
+.referral-banner-allocation .referral-gram-mark{width:70px;height:70px;flex:none}
+.referral-banner-allocation>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.referral-banner-allocation strong{color:#f5d994;font:900 clamp(32px,9vw,42px)/1 Manrope,sans-serif;letter-spacing:-1.1px;white-space:nowrap}
+.referral-banner-allocation span{font-size:10px;font-weight:900;letter-spacing:1px;color:#c4b68f}
+.referral-banner-action{margin:0;color:#e0e5dc;font-size:13px!important;line-height:1.45!important}
+.referral-goal{display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid #ffffff24;border-radius:14px;background:#07110dcc}
+.referral-goal-head,.referral-goal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.referral-goal-head span{color:#c4d4c9;font-size:10px;font-weight:900;letter-spacing:.8px}
+.referral-goal-head strong{color:#f5dfa9;font:900 17px Manrope}
+.referral-goal-head i{font-style:normal;color:#b9c4ba}
+.referral-goal-track{height:11px;overflow:hidden;border-radius:20px;background:#ffffff24}
+.referral-goal-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#13875a,#4bd69b,#e2c47b);box-shadow:0 0 12px #45d49a75;transition:width .5s ease}
+.referral-goal-foot{color:#e5d5ad;font-size:11px;font-weight:800}
+.referral-qualification{display:flex;align-items:center;gap:9px;color:#d4ded5;font-size:12px;line-height:1.45}
+.referral-qualification svg{flex:none;color:#e3c77f}
+.referral-qualification b{color:#fff1cc}
+.referral-earnings-banner.is-unlocked{border-color:#62d5a2a6}
+.referral-unlocked-details{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid #ffffff24}
+.referral-reward-rate{display:flex;align-items:center;gap:10px}
+.referral-reward-rate>svg{width:54px;height:54px}
+.referral-reward-rate>strong{font:900 34px Manrope;color:#f2d58f}
+.referral-reward-rate>span{max-width:120px;color:#e3d5b2;font-size:10px;font-weight:900;line-height:1.35}
+.referral-earned-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.referral-earned-stats>div{display:flex;flex-direction:column;gap:5px;padding:10px 8px;border:1px solid #ffffff1d;border-radius:11px;background:#ffffff08;min-width:0}
+.referral-earned-stats small{font-size:10px!important;color:#c1d0c6;font-weight:800;letter-spacing:.3px}
+.referral-earned-stats b{font-size:17px;color:#fff2d1;overflow-wrap:anywhere}
+.referral-earned-balance{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.referral-earned-balance span{display:flex;align-items:center;gap:7px;color:#d7e0d7;font-size:11px;font-weight:800}
+.referral-earned-balance span svg{width:29px;height:29px}
+.referral-earned-balance strong{font-size:13px;color:#f2d58f}
+@media(max-width:390px){
+ .topbar .brand img{width:164px!important;height:56px!important}
+ .referral-earnings-banner{padding:15px 13px;gap:11px}
+ .referral-banner-allocation .referral-gram-mark{width:64px;height:64px}
+ .referral-banner-allocation strong{font-size:32px}
+ .referral-earnings-banner h2{font-size:19px}
+}
