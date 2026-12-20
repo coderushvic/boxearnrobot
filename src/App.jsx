@@ -3,7 +3,7 @@ import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, Bell, Briefcase, CalendarCheck2, Check,
   CheckCircle2, ChevronRight, CircleHelp, Coins, Copy, Droplet, Gift, History, Home, Infinity,
   Link2, LockKeyhole, LogOut, Megaphone, PlayCircle, Rocket, Settings, ShieldCheck, Sparkles,
-  Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
+  Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram, Volume2, VolumeX
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
 import { SlotMachine } from "@firdaus.lubis/react-slotmachine";
@@ -191,6 +191,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const targetIndexesRef=useRef(Array(9).fill(4));
   const stoppedReelsRef=useRef(0);
   const timerRefs=useRef([]);
+  const slotAudioRef=useRef(null);
   const [campaignNow,setCampaignNow]=useState(()=>Date.now());
   const slotItems=["MYSTERY BOX","25 BEX","50 BEX","GRAM","NO PRIZE"];
   const slotOptions=useMemo(()=>Array.from({length:9},(_,slotIndex)=>({
@@ -231,8 +232,23 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     window.addEventListener("keydown",closeOnEscape);
     return()=>window.removeEventListener("keydown",closeOnEscape);
   },[spinGameOpen,slotSpinning]);
+  function getSlotAudio(){
+    if(!soundOn)return null;
+    try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return null;if(!slotAudioRef.current)slotAudioRef.current=new AudioCtx();if(slotAudioRef.current.state==="suspended")slotAudioRef.current.resume();return slotAudioRef.current;}catch{return null;}
+  }
+  function playSlotTick(intensity=1){
+    const ctx=getSlotAudio();if(!ctx)return;const at=ctx.currentTime;const osc=ctx.createOscillator();const gain=ctx.createGain();
+    osc.type="square";osc.frequency.setValueAtTime(1180,at);osc.frequency.exponentialRampToValueAtTime(620,at+.025);
+    gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.025*intensity,at+.003);gain.gain.exponentialRampToValueAtTime(.0001,at+.035);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.04);
+  }
+  function playReelLock(){
+    const ctx=getSlotAudio();if(!ctx)return;const at=ctx.currentTime;
+    [185,740].forEach((frequency,index)=>{const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type=index===0?"triangle":"sine";osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,at+index*.045);gain.gain.exponentialRampToValueAtTime(index===0?.055:.035,at+index*.045+.008);gain.gain.exponentialRampToValueAtTime(.0001,at+index*.045+.16);osc.connect(gain);gain.connect(ctx.destination);osc.start(at+index*.045);osc.stop(at+index*.045+.18);});
+  }
   async function startDailySpin(){
     if(slotSpinning||spinning||!spinInfo?.canSpin||campaignEnded)return;
+    getSlotAudio();
     setLocalSpinResult(null);
     const result=await onSpin();
     if(!result)return;
@@ -247,12 +263,9 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     stoppedReelsRef.current=0;
     setSlotSpinning(true);
     slotRefs.current.forEach(ref=>ref.current?.shuffle(Infinity));
-    timerRefs.current.push(window.setTimeout(()=>{
-      stopRequestedRef.current=true;
-      [0,3,6].forEach(index=>slotRefs.current[index].current?.stop(3));
-      timerRefs.current.push(window.setTimeout(()=>[1,4,7].forEach(index=>slotRefs.current[index].current?.stop(3)),380));
-      timerRefs.current.push(window.setTimeout(()=>[2,5,8].forEach(index=>slotRefs.current[index].current?.stop(3)),760));
-    },1650));
+    let tick=0;const tickLoop=()=>{if(!stopRequestedRef.current){playSlotTick(tick%4===0?1.25:.8);tick++;timerRefs.current.push(window.setTimeout(tickLoop,Math.max(48,105-tick*2)));}};
+    timerRefs.current.push(window.setTimeout(tickLoop,80));
+    timerRefs.current.push(window.setTimeout(()=>{stopRequestedRef.current=true;[0,3,6].forEach(index=>slotRefs.current[index].current?.stop(3));playReelLock();timerRefs.current.push(window.setTimeout(()=>{[1,4,7].forEach(index=>slotRefs.current[index].current?.stop(3));playReelLock();},380));timerRefs.current.push(window.setTimeout(()=>{[2,5,8].forEach(index=>slotRefs.current[index].current?.stop(3));playReelLock();},760));},1650));
   }
   function finishSlotReel(){
     stoppedReelsRef.current+=1;
@@ -293,7 +306,8 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><p>One free play each day until the event ends.</p></div>
         <div className="daily-spin-machine-frame">
-          <div className="daily-spin-machine-grid daily-spin-reel-grid">
+          <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
+          <div className="daily-spin-reel-surround"><div className="daily-spin-reel-grid daily-spin-machine-grid">
             {Array.from({length:3},(_,row)=>Array.from({length:3},(_,col)=>{
               const slotIndex=row*3+col;
               return <div className={"daily-spin-reel-frame daily-spin-cell-frame "+(row===1?"is-winning-row":"")} key={slotIndex}>
@@ -316,9 +330,10 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
                 />
               </div>;
             }))}
-          </div>
+          </div></div>
           <div className="daily-spin-payline" aria-hidden="true"/>
-          <div className="daily-spin-machine-caption"><span>BOX EARN</span><span>LUCKY REELS</span></div>
+          <div className="daily-spin-machine-caption"><span>3 REELS · 1 CHANCE</span><span>GOOD LUCK</span></div>
+          <div className="daily-spin-cabinet-foot"><span><i/> PRIZE LINE</span><button type="button" onClick={onToggleSound} disabled={slotSpinning||spinning} aria-label={soundOn?"Mute slot machine sound":"Enable slot machine sound"}>{soundOn?<Volume2 size={14}/>:<VolumeX size={14}/>} SOUND {soundOn?"ON":"OFF"}</button></div>
         </div>
         {visibleSpinResult&&<div className={"daily-spin-result "+(visibleSpinResult.rewardType==="none"?"is-empty":"is-won")}>
           <span>{visibleSpinResult.rewardType==="none"?"YOUR SPIN TODAY":"YOU WON TODAY!"}</span>
@@ -726,7 +741,7 @@ export default function App() {
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn}/>}
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
-      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
+      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)} onToggleSound={()=>setSoundOn(v=>!v)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
