@@ -1482,3 +1482,12 @@
  .referral-banner-allocation strong{font-size:32px}
  .referral-earnings-banner h2{font-size:19px}
 }
+
+/* Ensure the larger BOX EARN mark has room inside the sticky header */
+.topbar .brand{width:172px!important;max-width:172px!important;flex:0 0 172px!important;height:60px!important;overflow:visible!important}
+.topbar .brand img{width:170px!important;max-width:170px!important;height:58px!important}
+/* Readable secondary information across the full mini app */
+.app-shell small,.app-shell .eyebrow,.app-shell [class*="muted"],.app-shell [class*="caption"],.app-shell [class*="description"],.app-shell [class*="subtitle"]{
+  font-size:max(10px,.75em)!important;color:#bac8c1!important
+}
+.app-shell p{font-size:12px!important;line-height:1.55}
