@@ -354,8 +354,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Daily Spin."}</span>
     </section>
     <section className="daily-spin-card" aria-label="Daily Spin">
-      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-countdown-label">TIME LEFT TO PLAY</span></div>
-      <div className="daily-spin-countdown">{campaignEnded?"CAMPAIGN ENDED":campaignCountdown}</div>
+      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-countdown">{campaignEnded?"ENDED":<><span className="daily-spin-countdown-prefix">TIME LEFT</span> {campaignCountdown}</>}</span></div>
       <div className="daily-spin-card-main">
         <div className="daily-spin-card-copy">
           <div className="daily-spin-card-title">Spin &amp; win your share of</div>
