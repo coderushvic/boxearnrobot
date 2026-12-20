@@ -316,19 +316,32 @@ async function api(request, env) {
     const spinDate=lagosDate();
     const campaignWindow=await env.DB.prepare("SELECT starts_at,ends_at FROM daily_spin_campaign_window WHERE campaign_key='daily_spin'").first();
     if(!campaignWindow||Date.parse(campaignWindow.starts_at)>Date.now()||Date.parse(campaignWindow.ends_at)<=Date.now())return fail("The Daily Spin event has ended.",410,"daily_spin_ended");
-    const roll=randomInt(10000);let rewardType="none",rewardBex=0,rewardGramMicro=0,boxesDelta=0;
-    if(roll<4500)rewardType="none";
-    else if(roll<5500){rewardType="box";boxesDelta=1;}
-    else if(roll<8500){rewardType="bex";rewardBex=randomInt(2)?25:50;}
-    else if(roll<9800){rewardType="gram";rewardGramMicro=50000+randomInt(150001);}
-    else if(roll<9980){rewardType="gram";rewardGramMicro=200000+randomInt(450001);}
-    else{rewardType="gram";rewardGramMicro=660000+randomInt(2840001);}
+    const roll=randomInt(10000);let rewardType="none",rewardBex=0,rewardGramMicro=0,boxesDelta=0,matchCount=0;
+    if(roll<4500){
+      rewardType="none";
+    }else if(roll<5500){
+      rewardType="box";
+      matchCount=randomInt(10)<9?2:3;
+      boxesDelta=matchCount===2?1:2;
+    }else if(roll<8500){
+      rewardType="bex";
+      rewardBex=randomInt(2)?25:50;
+      matchCount=rewardBex===25?2:3;
+    }else if(roll<9980){
+      rewardType="gram";
+      matchCount=2;
+      rewardGramMicro=50000+randomInt(600001);
+    }else{
+      rewardType="gram";
+      matchCount=3;
+      rewardGramMicro=660000+randomInt(2840001);
+    }
     const spinId=crypto.randomUUID();
     const results=await env.DB.batch([
       env.DB.prepare("UPDATE daily_spin_campaign SET spent_gram_micro=spent_gram_micro+? WHERE campaign_key='daily_spin' AND spent_gram_micro+?<=budget_gram_micro AND EXISTS (SELECT 1 FROM daily_spin_campaign_window WHERE campaign_key='daily_spin' AND starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND NOT EXISTS (SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?)").bind(rewardGramMicro,rewardGramMicro,uid,spinDate),
       env.DB.prepare("INSERT INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) SELECT ?,?,?,?,?,?,? WHERE changes()=1").bind(spinId,uid,spinDate,rewardType,rewardBex,rewardGramMicro,boxesDelta),
       env.DB.prepare("UPDATE users SET balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,boxes=boxes+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(rewardBex,rewardGramMicro,boxesDelta,uid),
-      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinDate}`,JSON.stringify({spinId,rewardType}))
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinDate}`,JSON.stringify({spinId,rewardType,matchCount}))
     ]);
     if(!results[1]?.meta?.changes){
       const alreadyUsed=await env.DB.prepare("SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?").bind(uid,spinDate).first();
@@ -336,7 +349,7 @@ async function api(request, env) {
       return fail("Daily Spin rewards are being updated. Please try again.",503,"daily_spin_unavailable");
     }
     const rewardValue=rewardType==="bex"?String(rewardBex):rewardType==="gram"?(rewardGramMicro/MICRO).toFixed(3):rewardType==="box"?"1":"0";
-    return json({ok:true,spin:{rewardType,rewardBex,rewardGramMicro,boxesDelta,rewardValue},user:presentUser(await getUser(env.DB,uid))});
+    return json({ok:true,spin:{rewardType,rewardBex,rewardGramMicro,boxesDelta,rewardValue,matchCount},user:presentUser(await getUser(env.DB,uid))});
   }
   if (path === "/api/referrals" && request.method === "GET") {
     const [rows,stats,budget,milestoneRows]=await Promise.all([
