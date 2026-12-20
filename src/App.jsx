@@ -20,7 +20,7 @@ function AirdropIcon({ size = 20, className = "" }) {
 }
 
 function GramIcon({ size = 18, className = "" }) {
-  return <img className={"gram-token-icon "+className} src="https://raw.githubusercontent.com/tonkeeper/opentonapi/master/pkg/references/media/gram_diamond_mark_200.png" width={size} height={size} alt="Official Gram token logo" loading="lazy"/>;
+  return <img className={"gram-token-icon "+className} src="/assets/gram/gram_diamond_mark.svg" width={size} height={size} alt="GRAM token logo" loading="lazy"/>;
 }
 const navItems = [
   { id: "home", label: "Home", Icon: Home },
