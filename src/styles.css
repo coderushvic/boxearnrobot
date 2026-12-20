@@ -1239,3 +1239,17 @@
 @keyframes giftingFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 @media(max-width:390px){.gifting-intro{padding:17px 14px}.gifting-intro h1{font-size:26px}.gifting-share-buttons{grid-template-columns:1fr}.gifting-circle-banner{gap:9px;padding:15px 10px}.gifting-circle-copy b{font-size:17px}.gifting-circle-icon{width:45px;height:45px}}
 @media(prefers-reduced-motion:reduce){.gifting-present{animation:none}.gifting-progress-track i,.gifting-milestone-track i{transition:none}}
+
+
+/* Gifting Circle allocation and qualification lock */
+.gifting-circle-banner.locked{cursor:not-allowed;opacity:.88;filter:saturate(.78)}
+.gifting-circle-banner.unlocked{cursor:pointer;box-shadow:0 0 0 1px #d9b66f26,0 14px 34px #0004}
+.gifting-circle-banner:disabled{pointer-events:none}
+.gifting-circle-allocation{display:flex;align-items:center;gap:6px;margin:5px 0 4px;color:#e8cf91}
+.gifting-circle-allocation strong{font:850 20px/1 Manrope;letter-spacing:-.4px}
+.gifting-circle-allocation small{max-width:64px;color:#b6ad8e;font-size:6px;font-weight:900;line-height:1.25;letter-spacing:.45px}
+.gifting-circle-copy>strong{display:flex;align-items:center;gap:5px}
+.gifting-modal-allocation{display:flex;align-items:center;gap:8px;margin:12px 0;padding:13px;border:1px solid #d9b66f66;border-radius:12px;background:linear-gradient(110deg,#d9b66f17,#ffffff05);color:#e9d29a}
+.gifting-modal-allocation strong{font:850 24px Manrope;letter-spacing:-.5px}
+.gifting-modal-allocation span{max-width:95px;color:#c3b68e;font-size:6px;font-weight:900;line-height:1.4;letter-spacing:.55px}
+@media(max-width:390px){.gifting-circle-allocation strong{font-size:18px}.gifting-circle-allocation small{font-size:5px}}
