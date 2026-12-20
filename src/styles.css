@@ -2047,3 +2047,13 @@
 .daily-spin-reel-track-cell .slot-prize-none{font-size:10px;font-weight:950;letter-spacing:.2px;color:#d5c9a8;}
 .daily-spin-reel-track-cell .gram-token-icon{object-fit:contain;}
 @media(prefers-reduced-motion:reduce){.daily-spin-reel-track{will-change:auto;}}
+
+
+/* Daily Spin remaining test-play counter */
+.daily-spin-card-status{display:flex;align-items:center;gap:7px;min-width:0}
+.daily-spin-remaining{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #65dca45c;border-radius:6px;background:#1a9d5b20;color:#b5efcb;font-size:9px;font-weight:850;letter-spacing:.35px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.daily-spin-remaining b{color:#fff;font-size:12px;font-weight:950}
+.daily-spin-balance{display:inline-flex;align-items:center;gap:9px;margin-top:9px;padding:5px 11px;border:1px solid #65dca45c;border-radius:8px;background:#1a9d5b20;color:#b5efcb}
+.daily-spin-balance span{font-size:9px;font-weight:900;letter-spacing:.7px}
+.daily-spin-balance strong{color:#fff;font-size:17px;font-weight:950;font-variant-numeric:tabular-nums}
+@media(max-width:390px){.daily-spin-card-status{gap:5px}.daily-spin-remaining{padding:4px 5px;font-size:8px}.daily-spin-remaining b{font-size:11px}}
