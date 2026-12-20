@@ -1147,3 +1147,95 @@
 .growth-total-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-3px 0 12px;padding:11px 13px;border:1px solid #30a1f54a;border-radius:12px;background:linear-gradient(105deg,#122a3a,#14241f);}
 .growth-total-balance>span{display:flex;align-items:center;gap:7px;color:#a9c8d5;font-size:8px;font-weight:800;letter-spacing:.5px;}
 .growth-total-balance>strong{color:#eaf6ff;font:800 14px Manrope;white-space:nowrap;}
+
+
+/* BOX EARN seasonal gift-sharing referral experience */
+.gifting-invite-page{padding-bottom:34px}
+.gifting-intro{position:relative;overflow:hidden;margin:2px 0 16px;padding:20px 17px 18px;border:1px solid #d8b86b3d;border-radius:20px;background:radial-gradient(ellipse at 88% 8%,#d9b66f20,transparent 42%),linear-gradient(145deg,#17271f,#101a1a 62%,#171c22)}
+.gifting-eyebrow{display:flex;align-items:center;gap:7px;color:#e6c985;font-size:8px;font-weight:900;letter-spacing:1.15px}
+.gifting-intro h1{margin:13px 0 8px;color:#f7f5ec;font:850 29px/1.08 Manrope,sans-serif;letter-spacing:-1px}
+.gifting-intro h1 em{color:#d9bd7b;font-style:normal}
+.gifting-intro p{max-width:310px;margin:0;color:#b5c1b9;font-size:10px;line-height:1.65}
+.gifting-share-panel{position:relative;overflow:hidden;margin-bottom:13px;padding:15px;border:1px solid #d9b66f58;border-radius:19px;background:linear-gradient(145deg,#29271d,#1a211f 58%,#142820);box-shadow:0 14px 30px #0003}
+.gifting-panel-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d9c58e;font-size:7px;font-weight:900;letter-spacing:.8px}
+.gifting-live{display:flex;align-items:center;gap:5px;color:#9be0b8;font-size:6px}
+.gifting-live i{width:6px;height:6px;border-radius:50%;background:#4de2a0;box-shadow:0 0 8px #4de2a0}
+.gifting-share-art{position:relative;height:115px;display:grid;place-items:center}
+.gifting-present{z-index:2;width:67px;height:67px;display:grid;place-items:center;border:1px solid #f2d998;border-radius:21px;background:linear-gradient(145deg,#e4c77f,#93672e);color:#fff4ce;box-shadow:0 0 0 8px #d9b66f12,0 12px 28px #0006;transform:rotate(-7deg);animation:giftingFloat 3s ease-in-out infinite}
+.gift-orbit{position:absolute;left:50%;top:50%;width:118px;height:65px;border:1px solid #d9b66f42;border-radius:50%;transform:translate(-50%,-50%) rotate(-22deg)}
+.gift-orbit-two{width:145px;height:82px;transform:translate(-50%,-50%) rotate(28deg);border-color:#54dba42b}
+.gift-confetti{position:absolute;color:#e8cd8b;font-size:20px}.gift-confetti-a{left:calc(50% - 70px);top:18px}.gift-confetti-b{right:calc(50% - 75px);bottom:12px;color:#80dfb1}
+.gifting-share-panel>h2{margin:0 0 5px;color:#f5f2e8;text-align:center;font:800 17px Manrope}
+.gifting-share-panel>p{max-width:280px;margin:0 auto 12px;color:#b7c1b8;text-align:center;font-size:9px;line-height:1.5}
+.gifting-link-box{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border:1px solid #ffffff1c;border-radius:10px;background:#080f0d88;color:#9ed9bb}
+.gifting-link-box span{overflow:hidden;color:#d5e2d8;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.gifting-share-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.gifting-share-buttons .primary-button,.gifting-telegram-button{min-height:43px;padding:9px 7px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-size:9px;font-weight:850}
+.gifting-telegram-button{border:1px solid #30a1f56b;background:linear-gradient(110deg,#123f5a,#132d3e);color:#d6efff}
+.gifting-telegram-button:disabled{opacity:.45}
+.gifting-promise{display:flex;align-items:center;gap:7px;margin-top:12px;color:#cbbd91;font-size:8px;line-height:1.45}
+.gifting-reward-panel{margin-bottom:14px;padding:16px;border:1px solid #3bce9360;border-radius:19px;background:radial-gradient(ellipse at 100% 0%,#2acb8b1b,transparent 45%),linear-gradient(145deg,#172b24,#111c1c 70%,#17211f);box-shadow:0 13px 30px #0003}
+.gifting-reward-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gifting-reward-heading .eyebrow{color:#9be3bd;font-size:7px}
+.gifting-reward-heading h2{margin:5px 0 0;color:#f1f5ed;font:800 17px Manrope}
+.gifting-gram-token{width:43px;height:43px;display:grid;place-items:center;border:1px solid #d9b66f50;border-radius:14px;background:#d9b66f13}
+.gifting-reward-amount{display:flex;align-items:center;gap:8px;margin:16px 0 5px;color:#e9d19a}
+.gifting-reward-amount strong{font:850 37px/1 Manrope;letter-spacing:-1.5px}
+.gifting-reward-amount>span{color:#aebdb4;font-size:7px;font-weight:900;line-height:1.45;letter-spacing:.65px}
+.gifting-reward-panel>p{margin:7px 0 13px;color:#b4c1b8;font-size:9px;line-height:1.6}
+.gifting-progress-wrap{padding:12px;border:1px solid #ffffff19;border-radius:12px;background:#08120f88}
+.gifting-progress-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:#aabbb0;font-size:7px;font-weight:900;letter-spacing:.65px}
+.gifting-progress-label b{color:#e9d19a;font:800 13px Manrope}
+.gifting-progress-track,.gifting-milestone-track{height:6px;overflow:hidden;border-radius:20px;background:#ffffff17}
+.gifting-progress-track i,.gifting-milestone-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#219e6d,#57dda0,#dfc47f);transition:width .5s ease}
+.gifting-progress-wrap>small{display:block;margin-top:8px;color:#9db5a8;font-size:8px;line-height:1.5}
+.gifting-qualify-note{display:flex;align-items:flex-start;gap:8px;margin:11px 0;color:#a9c9b8;font-size:8px;line-height:1.5}
+.gifting-qualify-note svg{flex:none;color:#8fe0b4}
+.gifting-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.gifting-mini-stats>div{padding:10px 5px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff06;text-align:center}
+.gifting-mini-stats small{display:block;color:#8fa99b;font-size:6px;font-weight:900;letter-spacing:.5px}
+.gifting-mini-stats b{display:block;margin-top:5px;color:#f0e4c6;font:800 16px Manrope}
+.gifting-balance-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff17}
+.gifting-balance-line>span{display:flex;align-items:center;gap:6px;color:#a9c8b6;font-size:7px;font-weight:800}
+.gifting-balance-line>strong{color:#f0dba8;font:800 12px Manrope;white-space:nowrap}
+.gifting-circle-banner{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:12px;margin:0 0 17px;padding:16px 13px;border:1px solid #d9b66f78;border-radius:17px;background:radial-gradient(ellipse at 100% 0%,#d9b66f2b,transparent 48%),linear-gradient(125deg,#29251b,#17241e 62%,#13211d);color:inherit;text-align:left;box-shadow:0 13px 30px #0003}
+.gifting-circle-ribbon{position:absolute;top:0;left:0;padding:5px 9px;border-radius:0 0 8px 0;background:#d9b66f;color:#211b10;font-size:6px;font-weight:950;letter-spacing:.65px}
+.gifting-circle-icon{width:52px;height:52px;flex:none;margin-top:10px;display:grid;place-items:center;border:1px solid #e5c77b66;border-radius:16px;background:#d9b66f1c;color:#f2d99c}
+.gifting-circle-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;margin-top:10px}
+.gifting-circle-copy small{color:#d9c58d;font-size:7px;font-weight:900;letter-spacing:.7px}
+.gifting-circle-copy b{margin:3px 0;color:#fff2d1;font:850 19px Manrope}
+.gifting-circle-copy em{color:#b8c4b8;font-size:8px;font-style:normal;line-height:1.45}
+.gifting-circle-copy strong{display:flex;align-items:center;gap:5px;margin-top:9px;color:#8fe2b4;font-size:8px}
+.gifting-circle-spark{position:absolute;right:10px;top:13px;color:#e9ce8c}
+.gifting-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.gifting-section-head .eyebrow{color:#9ed8b6;font-size:7px}
+.gifting-section-head h2{margin:4px 0 0;color:#f0f4ef;font:800 17px Manrope}
+.gifting-section-head>span{color:#9eaaa5;font-size:6px;font-weight:900;letter-spacing:.5px}
+.gifting-milestone{display:flex;align-items:center;gap:9px;margin-bottom:7px;padding:10px;border:1px solid #ffffff15;border-radius:11px;background:linear-gradient(110deg,#172027,#121a20)}
+.gifting-milestone.reached{border-color:#3bce9366}.gifting-milestone.claimed{border-color:#d9b66f65;background:linear-gradient(110deg,#2b291d,#17221f)}
+.gifting-milestone-gift{width:29px;height:29px;flex:none;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:9px;color:#d8c58f}
+.gifting-milestone>div{min-width:0;flex:1}
+.gifting-milestone>div>b{display:block;margin-bottom:5px;color:#eaf0e9;font-size:9px}
+.gifting-milestone-track{height:4px}.gifting-milestone>div>small{display:block;margin-top:4px;color:#91a79a;font-size:6px;font-weight:900;letter-spacing:.4px}
+.gifting-milestone>strong{display:flex;align-items:center;gap:3px;color:#e7d09a;font:800 10px Manrope;white-space:nowrap}
+.gifting-milestones>p{margin:8px 1px 16px;color:#94a49b;font-size:8px;line-height:1.5}
+.gifting-friend-row{display:flex;align-items:center;gap:9px}
+.gifting-friend-avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid #d9b66f44;border-radius:11px;background:#d9b66f13;color:#e7cf94}
+.gifting-friend-row>div{min-width:0;flex:1}
+.gifting-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:25px 16px;border:1px dashed #d9b66f55;border-radius:14px;background:#d9b66f08;color:#d9c58d;text-align:center}
+.gifting-empty b{color:#f0ead9;font-size:11px}.gifting-empty span{max-width:250px;color:#a6b5aa;font-size:8px;line-height:1.5}
+.gifting-modal-backdrop{z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:#020806d9;backdrop-filter:blur(9px)}
+.gifting-circle-modal{position:relative;width:min(100%,390px);max-height:85vh;overflow:auto;padding:22px 18px 17px;border:1px solid #d9b66f66;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#d9b66f20,transparent 40%),linear-gradient(155deg,#1d2a22,#111a19 72%);box-shadow:0 25px 70px #0009}
+.gifting-modal-close{position:absolute;right:12px;top:12px;width:32px;height:32px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:10px;background:#ffffff09;color:#d9e3d9}
+.gifting-modal-mark{width:52px;height:52px;display:grid;place-items:center;margin:4px 0 14px;border:1px solid #d9b66f66;border-radius:16px;background:#d9b66f1b;color:#f0d89a}
+.gifting-circle-modal>.eyebrow{color:#d9c58d;font-size:7px}
+.gifting-circle-modal h2{margin:7px 0;color:#f5f2e8;font:850 23px/1.12 Manrope}
+.gifting-circle-modal>p{margin:0 0 14px;color:#b4c0b6;font-size:9px;line-height:1.65}
+.gifting-modal-detail{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px;border:1px solid #ffffff17;border-radius:11px;background:#ffffff06;color:#9ce0b9}
+.gifting-modal-detail>svg{flex:none;margin-top:2px}
+.gifting-modal-detail span{display:block;color:#aebdb1;font-size:8px;line-height:1.5}
+.gifting-modal-detail b{display:block;margin-bottom:2px;color:#f0eadb;font-size:9px}
+.gifting-modal-cta{width:100%;justify-content:center;margin-top:10px}
+@keyframes giftingFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@media(max-width:390px){.gifting-intro{padding:17px 14px}.gifting-intro h1{font-size:26px}.gifting-share-buttons{grid-template-columns:1fr}.gifting-circle-banner{gap:9px;padding:15px 10px}.gifting-circle-copy b{font-size:17px}.gifting-circle-icon{width:45px;height:45px}}
+@media(prefers-reduced-motion:reduce){.gifting-present{animation:none}.gifting-progress-track i,.gifting-milestone-track i{transition:none}}
