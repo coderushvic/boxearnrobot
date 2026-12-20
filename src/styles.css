@@ -1318,3 +1318,54 @@
  .gifting-circle-copy b{font-size:15px}
  .gifting-intro h1{font-size:23px}
 }
+
+
+/* Gifting Circle campaign redesign: prominent allocation, visible qualification progress,
+   unboxed GRAM marks, and a clean visual language without star decorations. */
+.gifting-circle-banner{
+  display:grid;grid-template-columns:1fr;gap:12px;width:100%;margin:0 0 12px;padding:16px;
+  border:1px solid #b99a5b8c;border-radius:18px;text-align:left;
+  background:radial-gradient(ellipse at 88% 0%,#d9b66f2b,transparent 42%),linear-gradient(135deg,#28251c 0%,#18271f 58%,#101b19 100%);
+  box-shadow:0 15px 34px #0005;opacity:1;filter:none;cursor:default;
+}
+.gifting-circle-banner:disabled{pointer-events:none;opacity:1}
+.gifting-circle-banner.unlocked{cursor:pointer;border-color:#67d5a58c;box-shadow:0 0 0 1px #67d5a526,0 15px 34px #0005}
+.gifting-circle-main{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.gifting-circle-kicker{color:#e6cb8c;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.gifting-circle-title{margin-top:5px;color:#fff5dc;font:850 22px/1.12 Manrope,sans-serif;letter-spacing:-.5px}
+.gifting-circle-allocation{display:flex;align-items:center;gap:10px;margin:9px 0 7px}
+.gifting-circle-gram-logo,.gifting-reward-logo{display:block;flex:none;width:auto;height:auto;max-width:56px;max-height:56px;object-fit:contain;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important}
+.gifting-circle-allocation-copy{display:flex;flex-direction:column;gap:3px}
+.gifting-circle-allocation-copy strong{color:#f2d89b;font:900 clamp(29px,8vw,38px)/1 Manrope,sans-serif;letter-spacing:-1px}
+.gifting-circle-allocation-copy small{color:#b9ad8b;font-size:7px;font-weight:900;letter-spacing:1px}
+.gifting-circle-caption{color:#c4d0c6;font-size:9px;line-height:1.5}
+.gifting-circle-progress{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border:1px solid #ffffff20;border-radius:12px;background:#07110dcc}
+.gifting-circle-progress-head,.gifting-circle-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gifting-circle-progress-head b{color:#a9c8b6;font-size:7px;font-weight:900;letter-spacing:.8px}
+.gifting-circle-progress-head strong{color:#f3dfb2;font:850 15px Manrope}
+.gifting-circle-progress-head strong i{color:#9aaea1;font-style:normal}
+.gifting-circle-progress-track{height:9px;overflow:hidden;border-radius:20px;background:#ffffff1b;box-shadow:inset 0 1px 3px #0007}
+.gifting-circle-progress-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#168c60,#4bd69b,#e0c27b);box-shadow:0 0 12px #45d49a75;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.gifting-circle-progress-foot{color:#e5d19c;font-size:8px;font-weight:800}
+.gifting-circle-requirement{display:flex;align-items:flex-start;gap:8px;color:#aebfb2;font-size:8px;line-height:1.5}
+.gifting-circle-requirement svg{flex:none;color:#e0c27b}
+.gifting-circle-requirement b{color:#f1e4c4}
+.gifting-circle-action{display:flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 12px;border:1px solid #65d4a18a;border-radius:10px;background:linear-gradient(100deg,#176b4c,#1b493a);color:#eafff2;font-size:9px;font-weight:900}
+.gifting-circle-gram-logo{width:54px;height:54px}
+.gifting-reward-heading{align-items:center}
+.gifting-reward-heading .gifting-reward-logo{width:45px;height:45px}
+.gifting-reward-amount{gap:9px}
+.gifting-reward-amount .gifting-reward-logo{width:49px;height:49px}
+.gifting-balance-line .gifting-reward-logo{width:28px;height:28px}
+.gifting-milestone>strong .gifting-reward-logo{width:24px;height:24px}
+.gifting-modal-allocation .gifting-reward-logo{width:42px;height:42px}
+.gifting-gram-token{display:none!important}
+.gifting-circle-spark,.gift-confetti,.gifting-promise>svg.lucide-sparkles{display:none!important}
+.gifting-promise{gap:7px}
+@media(max-width:390px){
+ .gifting-circle-banner{padding:14px 12px;gap:10px}
+ .gifting-circle-title{font-size:20px}
+ .gifting-circle-gram-logo{width:48px;height:48px}
+ .gifting-circle-allocation-copy strong{font-size:30px}
+ .gifting-circle-progress{padding:9px 10px}
+}
