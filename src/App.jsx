@@ -26,7 +26,7 @@ function GramIcon({ size = 18, className = "" }) {
 }
 
 function formatSlotGram(value) {
-  return Number(value).toFixed(3).replace(/\\.?0+$/, "");
+  return Number(value).toFixed(3).replace(/\.?0+$/, "");
 }
 function createDailySpinSymbols(result = null) {
   const randomGram = () => {
