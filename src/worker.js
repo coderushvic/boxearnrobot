@@ -311,7 +311,8 @@ async function api(request, env) {
     const budgetGramMicro=campaign?.budget_gram_micro??3500000000,spentGramMicro=campaign?.spent_gram_micro??0;
     const now=Date.now(),startsAt=windowRow?.starts_at||null,endsAt=windowRow?.ends_at||null;
     const active=Boolean(startsAt&&endsAt&&Date.parse(startsAt)<=now&&Date.parse(endsAt)>now);
-    const testSpinsRemaining=Number(testCredits?.spins_remaining||0);\n    return json({ok:true,canSpin:(!lastSpin||testSpinsRemaining>0)&&active,testSpinsRemaining,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
+    const testSpinsRemaining=Number(testCredits?.spins_remaining||0);
+    return json({ok:true,canSpin:(!lastSpin||testSpinsRemaining>0)&&active,testSpinsRemaining,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
   }
   if(path==="/api/spin"&&request.method==="POST"){
     const spinDate=lagosDate();
