@@ -267,8 +267,10 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       if(!node){finishOne();return;}
       const targetY=-24*63;
       if(reduceMotion||typeof node.animate!=='function'){node.style.transform='translate3d(0,'+targetY+'px,0)';finishOne();return;}
-      const animation=node.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,'+targetY+'px,0)'}],{duration:2400+col*420,delay:col*420,easing:'cubic-bezier(.12,.72,.16,1)',fill:'forwards'});
-      animations[col]=animation;animation.finished.then(finishOne).catch(()=>{});
+      try{
+        const animation=node.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,'+targetY+'px,0)'}],{duration:2400+col*420,delay:col*420,easing:'cubic-bezier(.12,.72,.16,1)',fill:'forwards'});
+        animations[col]=animation;animation.finished.then(finishOne).catch(()=>{});
+      }catch{node.style.transform='translate3d(0,'+targetY+'px,0)';finishOne();}
     });
     animationRefs.current=animations;
     let tick=0;const tickLoop=()=>{if(runId!==spinRunIdRef.current||stopRequestedRef.current)return;playSlotTick(tick%4===0?1.25:.8);tick++;timerRefs.current.push(window.setTimeout(tickLoop,165));};
@@ -277,9 +279,14 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     timerRefs.current.push(window.setTimeout(()=>{if(runId===spinRunIdRef.current&&!stopRequestedRef.current)playReelLock();},3120));
     timerRefs.current.push(window.setTimeout(()=>settleSpin(runId),4600));
     const onVisibility=()=>{if(document.visibilityState==='hidden')settleSpin(runId);};document.addEventListener('visibilitychange',onVisibility);
-    return()=>{document.removeEventListener('visibilitychange',onVisibility);if(runId===spinRunIdRef.current&&!stopRequestedRef.current){animationRefs.current.forEach(a=>{try{a?.cancel();}catch{}});clearSpinTimers();}};
+    return()=>{document.removeEventListener('visibilitychange',onVisibility);};
   },[spinStartPending]);
 
+  useEffect(()=>()=>{
+    spinRunIdRef.current+=1;stopRequestedRef.current=true;clearSpinTimers();
+    animationRefs.current.forEach(animation=>{try{animation?.cancel();}catch{}});
+    if(slotAudioRef.current&&slotAudioRef.current.state!=='closed'){try{slotAudioRef.current.suspend();}catch{}}
+  },[]);
   function getSlotAudio(){
     if(!soundOn)return null;
     try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return null;if(!slotAudioRef.current)slotAudioRef.current=new AudioCtx();if(slotAudioRef.current.state==="suspended")slotAudioRef.current.resume();return slotAudioRef.current;}catch{return null;}
