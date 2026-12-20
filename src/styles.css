@@ -2048,3 +2048,62 @@
 .daily-spin-reel-track-cell .gram-token-icon{object-fit:contain;}
 @media(prefers-reduced-motion:reduce){.daily-spin-reel-track{will-change:auto;}}
 
+
+
+/* Daily Spin visibility, countdown and availability reminders */
+.home-spin-reminder{
+  width:100%;min-height:66px;display:flex;align-items:center;gap:11px;
+  margin:0 0 15px;padding:11px 12px;text-align:left;
+  border:1px solid #68dca57a;border-radius:13px;
+  background:linear-gradient(105deg,#153629,#12271f 58%,#172b2a);
+  box-shadow:inset 0 1px #ffffff12,0 5px 16px #0003;color:#effff4;
+}
+.home-spin-reminder.is-used{border-color:#82948a55;background:linear-gradient(105deg,#1a2822,#17201f);color:#c4d0c7}
+.home-spin-reminder-icon{width:37px;height:37px;flex:none;display:grid;place-items:center;border:1px solid #73e2ad65;border-radius:10px;background:#1d9d6824;color:#91edbb}
+.home-spin-reminder-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.home-spin-reminder-copy b{color:#f4fff7;font-size:12px;font-weight:950;line-height:1.25}
+.home-spin-reminder-copy small{color:#b9d0c0;font-size:10px;line-height:1.35}
+.home-spin-reminder-action{display:flex;align-items:center;gap:4px;flex:none;color:#9ce9bd;font-size:9px;font-weight:950;letter-spacing:.45px}
+.daily-spin-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily-spin-countdown-label{color:#a9eac2;font-size:10px;font-weight:950;letter-spacing:.9px}
+.daily-spin-countdown{
+  display:block;margin:8px 0 11px;color:#fff0bd;
+  font:950 clamp(18px,5vw,23px)/1.12 Manrope,system-ui,sans-serif;
+  letter-spacing:.2px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 9px #e8c77d25;
+}
+.daily-spin-card-main{align-items:center}
+.daily-spin-card-availability{
+  width:max-content;max-width:100%;display:flex;align-items:center;gap:5px;
+  margin-top:7px;padding:5px 8px;border:1px solid #75dfa65c;border-radius:7px;
+  background:#0d2a1d;color:#a9f0c3;font-size:9px;font-weight:950;letter-spacing:.45px;
+}
+.daily-spin-card-availability.is-used{border-color:#ffffff25;background:#18231e;color:#b5c1b8}
+.daily-spin-dialog-availability{
+  width:max-content;max-width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:9px auto 0;padding:6px 11px;border:1px solid #74dfa55e;border-radius:9px;
+  background:#103322;color:#b5f2ca;
+}
+.daily-spin-dialog-availability b{color:#fff;font-size:18px;font-weight:950;font-variant-numeric:tabular-nums}
+.daily-spin-dialog-availability span{font-size:9px;font-weight:950;letter-spacing:.65px}
+.daily-spin-dialog-availability.is-used{border-color:#ffffff26;background:#1b2521;color:#c0cbc3}
+.daily-spin-backdrop{
+  align-items:flex-start!important;justify-content:center!important;
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:clamp(18px,4vh,34px) 12px max(22px,env(safe-area-inset-bottom))!important;
+}
+.daily-spin-dialog{
+  flex:none;max-height:calc(100dvh - clamp(40px,8vh,68px));
+  margin:0 auto;scrollbar-width:thin;
+}
+.daily-spin-dialog-head{padding-top:3px}
+@media(max-width:390px){
+  .home-spin-reminder{gap:8px;padding:10px}
+  .home-spin-reminder-copy b{font-size:11px}
+  .home-spin-reminder-copy small{font-size:9px}
+  .home-spin-reminder-action{font-size:8px}
+  .daily-spin-countdown{font-size:19px;margin:7px 0 9px}
+  .daily-spin-countdown-label{font-size:9px}
+  .daily-spin-card-availability{font-size:8px}
+  .daily-spin-dialog-availability{margin-top:7px}
+}
