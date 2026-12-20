@@ -1369,3 +1369,49 @@
  .gifting-circle-allocation-copy strong{font-size:30px}
  .gifting-circle-progress{padding:9px 10px}
 }
+
+
+/* Mobile repair: keep every Gifting Circle section on its own full-width row. */
+.invite-page .gifting-circle-banner{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  gap:12px!important;
+}
+.invite-page .gifting-circle-banner>.gifting-circle-main,
+.invite-page .gifting-circle-banner>.gifting-circle-progress,
+.invite-page .gifting-circle-banner>.gifting-circle-requirement,
+.invite-page .gifting-circle-banner>.gifting-circle-action{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  grid-column:1/-1!important;
+}
+.invite-page .gifting-circle-banner>.gifting-circle-main{flex-direction:column!important;align-items:flex-start!important}
+.invite-page .gifting-circle-banner>.gifting-circle-progress{flex-direction:column!important}
+.invite-page .gifting-circle-banner>.gifting-circle-requirement{flex-direction:row!important;align-items:flex-start!important}
+.invite-page .gifting-circle-banner .gifting-circle-allocation{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}
+.invite-page .gifting-circle-banner .gifting-circle-allocation-copy{display:flex!important;flex-direction:column!important;min-width:0!important}
+.invite-page .gifting-circle-banner .gifting-circle-allocation-copy strong{white-space:normal!important;overflow-wrap:anywhere!important}
+.invite-page .gifting-circle-banner .gifting-circle-progress-head,
+.invite-page .gifting-circle-banner .gifting-circle-progress-foot{width:100%;min-width:0}
+.invite-page .gifting-circle-banner .gifting-circle-requirement>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .invite-page .gifting-circle-banner{padding:15px 13px!important;gap:11px!important}
+ .invite-page .gifting-circle-banner .gifting-circle-kicker{font-size:8px;line-height:1.4}
+ .invite-page .gifting-circle-banner .gifting-circle-title{font-size:21px;line-height:1.15}
+ .invite-page .gifting-circle-banner .gifting-circle-gram-logo{width:58px!important;height:58px!important;max-width:58px!important;max-height:58px!important}
+ .invite-page .gifting-circle-banner .gifting-circle-allocation-copy strong{font-size:clamp(28px,8vw,36px)!important}
+ .invite-page .gifting-circle-banner .gifting-circle-caption,
+ .invite-page .gifting-circle-banner .gifting-circle-requirement{font-size:10px;line-height:1.5}
+ .invite-page .gifting-circle-banner .gifting-circle-progress-head b{font-size:8px}
+ .invite-page .gifting-circle-banner .gifting-circle-progress-head strong{font-size:16px}
+ .invite-page .gifting-circle-banner .gifting-circle-progress-foot{font-size:9px}
+}
