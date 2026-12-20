@@ -70,7 +70,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action && <button className="text-action" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</div>;
 }
 
-function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn }) {
+function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, spinInfo }) {
   const nextDay = checkinDay;
   const weekStart=Math.floor((nextDay-1)/7)*7+1;
   const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
@@ -79,6 +79,11 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const todayBoxes=boxReward(nextDay);
   return <div className="page-content home-page">
     <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
+    <button className={"home-spin-reminder "+(spinInfo?.canSpin?"is-ready":"is-used")} type="button" onClick={()=>onNavigate("boxes")}>
+      <span className="home-spin-reminder-icon"><Gift size={19}/></span>
+      <span className="home-spin-reminder-copy"><b>{spinInfo?.canSpin?"Your Daily Spin is ready!":"Your Daily Spin has been used"}</b><small>{spinInfo?.canSpin?"You have 1 spin available today. Tap to play and see what you win.":"Your next free spin will be available tomorrow."}</small></span>
+      <span className="home-spin-reminder-action">{spinInfo?.canSpin?"SPIN NOW":"VIEW"}<ArrowRight size={15}/></span>
+    </button>
     <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
     <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span></div><div className="balance-orb" /></section>
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
@@ -223,6 +228,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const visibleSpinResult=localSpinResult||previousSpin;
   const visibleSpinSymbol=!visibleSpinResult?null:{type:visibleSpinResult.rewardType};
   const visibleSpinAmount=!visibleSpinResult?0:visibleSpinResult.rewardType==="gram"?formatSlotGram(visibleSpinResult.rewardGramMicro!=null?Number(visibleSpinResult.rewardGramMicro)/1000000:visibleSpinResult.rewardValue):visibleSpinResult.rewardType==="bex"?Number(visibleSpinResult.rewardBex||visibleSpinResult.rewardValue):visibleSpinResult.rewardType==="box"?Number(visibleSpinResult.boxesDelta||1):0;
+  const spinsRemaining=spinInfo?.canSpin?1:0;
   const campaignEndsAt=spinInfo?.campaign?.endsAt;
   const campaignRemaining=campaignEndsAt?Math.max(0,Date.parse(campaignEndsAt)-campaignNow):0;
   const campaignEnded=Boolean(campaignEndsAt)&&campaignRemaining<=0;
@@ -332,12 +338,14 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Daily Spin."}</span>
     </section>
     <section className="daily-spin-card" aria-label="Daily Spin">
-      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-countdown">{campaignEnded?"CAMPAIGN ENDED":`ENDS IN ${campaignCountdown}`}</span></div>
+      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-countdown-label">TIME LEFT TO PLAY</span></div>
+      <div className="daily-spin-countdown">{campaignEnded?"CAMPAIGN ENDED":campaignCountdown}</div>
       <div className="daily-spin-card-main">
         <div className="daily-spin-card-copy">
           <div className="daily-spin-card-title">Spin &amp; win your share of</div>
           <div className="daily-spin-pool"><GramIcon size={31}/><strong>3,500</strong></div>
           <div className="daily-spin-card-subtitle">BEX rewards <i/> Mystery boxes</div>
+          <div className={"daily-spin-card-availability "+(spinsRemaining?"is-ready":"is-used")}><Bell size={13}/>{spinsRemaining?`${spinsRemaining} SPIN AVAILABLE TODAY`:"NO SPINS LEFT TODAY"}</div>
         </div>
         <button className="daily-spin-card-cta" type="button" onClick={()=>setSpinGameOpen(true)} disabled={campaignEnded}>Spin <ArrowRight size={15}/></button>
       </div>
@@ -346,7 +354,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     {spinGameOpen&&<div className="daily-spin-backdrop" role="presentation" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}}>
       <section className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
-        <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2></div>
+        <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><div className={"daily-spin-dialog-availability "+(spinsRemaining?"is-ready":"is-used")}><Gift size={15}/><b>{spinsRemaining}</b><span>{spinsRemaining===1?"SPIN LEFT TODAY":"SPINS LEFT TODAY"}</span></div></div>
         <div className="daily-spin-machine-frame">
           <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
           <div className="daily-spin-reel-surround"><div className="daily-spin-reel-grid daily-spin-machine-grid">
@@ -773,7 +781,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar"><Brand/></header>
     <main key={active} className="main-view">
-      {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn}/>}
+      {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign}/>}
