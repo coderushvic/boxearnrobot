@@ -1731,3 +1731,122 @@
   .daily-spin-machine-frame{margin:8px auto;padding:8px 7px 6px}
   .daily-spin-action{min-height:34px}
 }
+
+
+/* Daily Spin: premium 3-column by 3-row reel cabinet */
+.daily-spin-machine-frame{
+  padding:13px 11px 9px;
+  border:1px solid #d7b66b9c;
+  border-radius:17px;
+  background:
+    linear-gradient(135deg,#f0d18a16 0%,transparent 26%),
+    linear-gradient(145deg,#25372d 0%,#101a16 58%,#1b2922 100%);
+  box-shadow:inset 0 1px #ffffff20,inset 0 -10px 24px #0007,0 12px 26px #0007;
+}
+.daily-spin-reel-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(3,58px);
+  gap:5px;
+  padding:6px;
+  border:1px solid #d8b96f55;
+  border-radius:12px;
+  background:linear-gradient(180deg,#080f0c,#14231a 50%,#080f0c);
+  box-shadow:inset 0 3px 12px #000b,0 1px #ffffff12;
+}
+.daily-spin-cell-frame{
+  min-width:0;
+  min-height:0;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  overflow:hidden;
+  border:1px solid #a8b59b36;
+  border-radius:8px;
+  background:linear-gradient(180deg,#1d2b24,#0b1511 50%,#1b2a22);
+  box-shadow:inset 0 1px #ffffff17,inset 0 -5px 10px #0008,0 1px 2px #0008;
+}
+.daily-spin-cell-frame.is-winning-row{
+  border-color:#e6c87cbd;
+  background:linear-gradient(180deg,#4a3c20,#17281e 50%,#4a3c20);
+  box-shadow:inset 0 1px #fff2c655,inset 0 0 12px #d9b66f25,0 0 0 1px #d9b66f20;
+}
+.daily-spin-reel-cell{
+  width:100%!important;
+  min-width:0!important;
+  height:58px!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:7px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.daily-spin-reel-cell .daily-spin-reel-tile{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  color:#f5e4b6;
+  font-size:11px;
+  line-height:1.05;
+  font-weight:950;
+  letter-spacing:.15px;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-shadow:0 1px 3px #000b;
+}
+.daily-spin-reel-cell.row-0 .daily-spin-reel-tile,
+.daily-spin-reel-cell.row-2 .daily-spin-reel-tile{
+  color:#c5d0c6;
+  opacity:.84;
+}
+.daily-spin-reel-cell.is-winning-row .daily-spin-reel-tile,
+.daily-spin-reel-cell.row-1 .daily-spin-reel-tile{
+  color:#ffe3a0;
+  font-size:12px;
+  text-shadow:0 0 10px #e6c87c50,0 1px 3px #000b;
+}
+.daily-spin-payline{
+  left:6px;
+  right:6px;
+  top:50%;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#f6d98f 12%,#fff0c4 50%,#f6d98f 88%,transparent);
+  box-shadow:0 0 8px #f3d28a9c;
+}
+.daily-spin-machine-caption{
+  margin:9px 2px 0;
+  color:#c7d3c8;
+  font-size:8px;
+  letter-spacing:1.15px;
+}
+.daily-spin-machine-caption span:last-child{color:#efd99e}
+.daily-spin-result{
+  padding:10px 11px;
+  border-color:#62dca27d;
+  background:linear-gradient(110deg,#173a2b,#142b27 60%,#202a20);
+  box-shadow:inset 0 1px #ffffff12,0 5px 14px #0003;
+}
+.daily-spin-result>span{
+  color:#b8f0ce;
+  font-size:9px;
+  letter-spacing:1.15px;
+}
+.daily-spin-result strong{
+  font-size:20px;
+  letter-spacing:.1px;
+}
+.daily-spin-result p{font-size:11px!important}
+@media(max-width:390px){
+  .daily-spin-machine-frame{padding:10px 8px 8px}
+  .daily-spin-reel-grid{grid-template-rows:repeat(3,54px);gap:4px;padding:5px}
+  .daily-spin-cell-frame{border-radius:7px}
+  .daily-spin-reel-cell{height:54px!important}
+  .daily-spin-reel-cell .daily-spin-reel-tile{font-size:10px}
+  .daily-spin-reel-cell.row-1 .daily-spin-reel-tile{font-size:11px}
+}
