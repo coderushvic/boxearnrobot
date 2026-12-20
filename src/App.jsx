@@ -245,6 +245,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
 
 function InvitePage({ user, stats, referrals, campaign }) {
   const [copied,setCopied]=useState(false);
+  const [showLegendInfo,setShowLegendInfo]=useState(false);
   const link=user?.referralLink||"";
   const qualified=stats?.qualified||0;
   const eligible=qualified>=10;
@@ -275,39 +276,54 @@ function InvitePage({ user, stats, referrals, campaign }) {
       <div className="gifting-promise"><Gift size={15}/> Your FRENDS can earn BEX and open mystery boxes.</div>
     </section>
 
-    <section className={"legend-share-card "+(eligible?"is-unlocked":"")} aria-label="BOX EARN Legend referral campaign">
+    <section
+      className={"legend-share-card "+(eligible?"is-unlocked":"")}
+      aria-label="BOX EARN Community Rewards"
+      onClick={()=>setShowLegendInfo(true)}
+      onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setShowLegendInfo(true);}}}
+      role="button"
+      tabIndex={0}
+    >
+      <div className="legend-card-kicker">BOX EARN COMMUNITY REWARDS</div>
       <div className="legend-card-copy">
-        <span className="legend-card-kicker">BOX EARN · COMMUNITY REWARDS</span>
-        <h2>Become a <em>BOX EARN Legend</em></h2>
-        <p>Earn a share of</p>
+        <h2>BOX EARN <em>Legend</em></h2>
       </div>
       <div className="legend-prize">
-        <GramIcon size={58} className="legend-gram-logo"/>
-        <strong>{allocation}</strong>
-        <span>GRAM</span>
+        <div className="legend-prize-label">COMMUNITY REWARD POOL</div>
+        <div className="legend-prize-value"><GramIcon size={43} className="legend-gram-logo"/><strong>{allocation}</strong><span>GRAM</span></div>
       </div>
       <div className="legend-progress-area">
         <div className="legend-progress-top">
-          <span><Users size={19}/> YOUR PROGRESS</span>
+          <span><Users size={16}/> QUALIFIED FRENDS</span>
           <strong>{Math.min(qualified,10)}<i>/10</i></strong>
         </div>
         <div className="legend-progress-track" role="progressbar" aria-label="Qualified FRENDS progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={Math.min(qualified,10)}>
           <i style={{width:progress+"%"}}/>
         </div>
-        <span className="legend-progress-caption">{eligible?"10 qualified FRENDS reached":"10 qualified FRENDS to unlock"}</span>
+        <span className="legend-progress-caption">{eligible?"10 qualified FRENDS reached":"10 qualified referrals to unlock"}</span>
       </div>
       <div className="legend-card-footer">
-        <span className="legend-qualification">A FREND counts after 2 verified earning actions.</span>
-        <button type="button" className="legend-cta" disabled={!eligible} onClick={()=>document.getElementById("legend-reward-details")?.scrollIntoView({behavior:"smooth",block:"center"})}>
-          {eligible?<><span>View rewards</span><ArrowRight size={17}/></>:<><LockKeyhole size={16}/><span>Unlock access</span></>}
+        <button type="button" className="legend-cta" onClick={event=>{event.stopPropagation();setShowLegendInfo(true);}}>
+          {eligible?<><span>View rewards</span><ArrowRight size={16}/></>:<><LockKeyhole size={15}/><span>Unlock access</span></>}
         </button>
       </div>
-      {eligible&&<div className="legend-reward-details" id="legend-reward-details">
-        <div className="legend-reward-rate"><GramIcon size={42}/><strong>0.08</strong><span>GRAM PER QUALIFIED FREND</span></div>
-        <div className="legend-earned-stats"><div><small>INVITED</small><b>{stats?.total||0}</b></div><div><small>QUALIFIED</small><b>{qualified}</b></div><div><small>GRAM EARNED</small><b>{earned}</b></div></div>
-        <div className="legend-earned-balance"><span><GramIcon size={24}/> GRAM BALANCE</span><strong>{Number(user?.balanceGram||0).toFixed(3)} GRAM</strong></div>
-      </div>}
     </section>
+    {showLegendInfo&&<div className="legend-info-backdrop" role="presentation" onClick={()=>setShowLegendInfo(false)}>
+      <section className="legend-info-dialog" role="dialog" aria-modal="true" aria-labelledby="legend-info-title" onClick={event=>event.stopPropagation()}>
+        <button type="button" className="legend-info-close" aria-label="Close explanation" onClick={()=>setShowLegendInfo(false)}><X size={20}/></button>
+        <span className="legend-info-eyebrow"><Gift size={15}/> BOX EARN COMMUNITY REWARDS</span>
+        <h2 id="legend-info-title">Become a BOX EARN <em>Legend</em></h2>
+        <div className="legend-info-pool"><GramIcon size={38}/><strong>{allocation}</strong><span>GRAM</span><small>Community reward pool</small></div>
+        <p>BOX EARN Legends is a community referral campaign. Invite FRENDS to BOX EARN and help grow the community.</p>
+        <div className="legend-info-steps">
+          <div><span>01</span><p><b>Invite your FRENDS</b>Share your personal invitation link with them.</p></div>
+          <div><span>02</span><p><b>Build your qualified count</b>A FREND counts once they complete two verified earning actions.</p></div>
+          <div><span>03</span><p><b>Unlock at 10</b>When 10 FRENDS qualify, your Legend referral rewards and earning details become available.</p></div>
+        </div>
+        <div className="legend-info-progress"><span>Your progress</span><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong></div>
+        <button type="button" className="legend-info-done" onClick={()=>setShowLegendInfo(false)}>Got it</button>
+      </section>
+    </div>}
 
     {eligible&&<section className="gifting-milestones">
       <div className="gifting-section-head"><div><span className="eyebrow">KEEP GROWING</span><h2>Referral milestones</h2></div><span>ONE-TIME BONUSES</span></div>
