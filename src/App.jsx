@@ -6,6 +6,7 @@ import {
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
+import { Wheel } from "react-custom-roulette";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
@@ -180,8 +181,41 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
     </div>}
   </div>;
 }
-function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound, spinInfo, spinResult, spinning, onSpin }) {
+function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound, spinInfo, spinResult, spinning, onSpin, onSpinComplete }) {
   const [spinGameOpen,setSpinGameOpen]=useState(false);
+  const [wheelSpinning,setWheelSpinning]=useState(false);
+  const [wheelPrizeNumber,setWheelPrizeNumber]=useState(0);
+  const [localSpinResult,setLocalSpinResult]=useState(null);
+  const wheelData=[
+    {option:"NO PRIZE",optionSize:45,style:{backgroundColor:"#182d27",textColor:"#dce9e0",fontSize:15}},
+    {option:"MYSTERY BOX",optionSize:10,style:{backgroundColor:"#9b713b",textColor:"#fff4d6",fontSize:13}},
+    {option:"BEX",optionSize:30,style:{backgroundColor:"#16724f",textColor:"#effff5",fontSize:18}},
+    {option:"GRAM",optionSize:15,style:{backgroundColor:"#236b91",textColor:"#eff9ff",fontSize:17}}
+  ];
+  const previousSpin=spinInfo?.lastSpin?{
+    rewardType:spinInfo.lastSpin.reward_type,
+    rewardValue:spinInfo.lastSpin.reward_type==="gram"?(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3):spinInfo.lastSpin.reward_type==="bex"?String(spinInfo.lastSpin.reward_bex):spinInfo.lastSpin.reward_type==="box"?"1":"0"
+  }:null;
+  const visibleSpinResult=localSpinResult||previousSpin;
+  useEffect(()=>{
+    if(!spinGameOpen)return;
+    const closeOnEscape=event=>{if(event.key==="Escape"&&!wheelSpinning)setSpinGameOpen(false);};
+    window.addEventListener("keydown",closeOnEscape);
+    return()=>window.removeEventListener("keydown",closeOnEscape);
+  },[spinGameOpen,wheelSpinning]);
+  async function startDailySpin(){
+    if(wheelSpinning||spinning||!spinInfo?.canSpin)return;
+    setLocalSpinResult(null);
+    const result=await onSpin();
+    if(!result)return;
+    setLocalSpinResult(result);
+    setWheelPrizeNumber(result.rewardType==="box"?1:result.rewardType==="bex"?2:result.rewardType==="gram"?3:0);
+    setWheelSpinning(true);
+  }
+  function finishDailySpin(){
+    setWheelSpinning(false);
+    onSpinComplete?.();
+  }
   const count = boxCountOverride ?? (user?.boxes ?? 0);
   const busy = opening || revealing;
   return <div className="page-content subpage boxes-page">
@@ -195,41 +229,57 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </div>
       <div className="box-invitation">{count>0 ? <><h2>Your present is waiting.</h2><p>Tap below to reveal your reward.</p></> : <><h2>Your gift shelf is resting.</h2><p>Earn boxes to open gifts.</p></>}</div>
       <button className={"primary-button premium-open-button" + (!count?" is-disabled":"")} onClick={onOpen} disabled={busy || count===0}>{opening?"Preparing your gift…":revealing?"Unwrapping your surprise…":count>0?"Unwrap your gift":"No boxes available"}{count>0&&!busy&&<Sparkles size={16}/>}</button>
-      <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Prize Drop."}</span>
+      <span className="box-footnote">{count>0?"Each box reveals BEX or GRAM.":"Earn boxes through snapshot tasks, daily check-ins and Daily Spin."}</span>
     </section>
-    {!spinGameOpen ? <section className="prize-drop-promo">
-      <div className="prize-drop-promo-glow"/>
-      <div className="prize-drop-promo-mark"><Sparkles size={24}/></div>
-      <div className="prize-drop-promo-copy"><span className="eyebrow">ONE FREE PLAY EVERY DAY</span><h2>Daily Prize Drop</h2><p>Drop a capsule for a chance to win BEX, GRAM or another mystery box.</p><div className="prize-drop-highlights"><span><Coins size={13}/> BEX</span><span><GramIcon size={14}/> Up to 3.5 GRAM</span><span><Gift size={13}/> Mystery boxes</span></div></div>
-      <button className="prize-drop-enter" type="button" onClick={()=>setSpinGameOpen(true)}>Enter Prize Drop <ArrowRight size={16}/></button>
-    </section> : <section className="prize-drop-game">
-      <button className="prize-drop-back" type="button" onClick={()=>setSpinGameOpen(false)}><ArrowDownToLine size={15}/> Back to boxes</button>
-      <div className="prize-drop-heading"><span className="eyebrow">BOX EARN · DAILY GAME</span><h2>Prize Drop<span className="green-dot">.</span></h2><p>One capsule. One surprise. Every day.</p></div>
-      <div className={"drop-machine "+(spinning?"is-spinning":"")}>
-        <div className="drop-machine-top"><span>CAPSULE CHAMBER</span><i/><span>DAILY DROP</span></div>
-        <div className="drop-machine-glass">
-          <div className="drop-machine-lights"><i/><i/><i/><i/><i/></div>
-          <div className="drop-chute"><span className="drop-capsule capsule-one"><Coins size={17}/></span><span className="drop-capsule capsule-two"><GramIcon size={18}/></span><span className="drop-capsule capsule-three"><Gift size={17}/></span><span className="drop-capsule capsule-four"><Sparkles size={17}/></span></div>
-          <div className="drop-capsule-main"><div className="drop-capsule-shine"/><Gift size={30}/><span>?</span></div>
-          <div className="drop-machine-platform"/>
-        </div>
-        <div className="drop-machine-base"><span>BE READY FOR YOUR DROP</span><b>BOX EARN</b></div>
-      </div>
-      <div className="prize-drop-prizes"><span><Coins size={15}/> BEX rewards</span><span><GramIcon size={16}/> 0.05–3.5 GRAM</span><span><Gift size={15}/> Extra box</span><span><X size={14}/> No prize</span></div>
-      {spinResult && spinInfo?.canSpin===false && <div className={"prize-drop-result "+(spinResult.rewardType==="none"?"empty":"won")}>
-        <span className="eyebrow">{spinResult.rewardType==="none"?"NEXT TIME":"YOUR CAPSULE REVEALED"}</span>
-        <strong>{spinResult.rewardType==="none"?"No prize this time":spinResult.rewardType==="gram"?<><GramIcon size={22}/>{spinResult.rewardValue} GRAM</>:spinResult.rewardType==="bex"?"+"+spinResult.rewardValue+" BEX":"1 Mystery Box"}</strong>
-        <p>{spinResult.rewardType==="none"?"Your next free drop is waiting tomorrow.":"Your reward has been added to your balance."}</p>
-      </div>}
-      {!spinResult && spinInfo?.lastSpin && <div className={"prize-drop-result "+(spinInfo.lastSpin.reward_type==="none"?"empty":"won")}>
-        <span className="eyebrow">TODAY'S DROP</span>
-        <strong>{spinInfo.lastSpin.reward_type==="none"?"No prize this time":spinInfo.lastSpin.reward_type==="gram"?<><GramIcon size={22}/>{(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3)} GRAM</>:spinInfo.lastSpin.reward_type==="bex"?"+"+spinInfo.lastSpin.reward_bex+" BEX":"1 Mystery Box"}</strong>
-        <p>Your daily drop has already been used. Come back tomorrow.</p>
-      </div>}
-      <button className="prize-drop-spin-button" type="button" onClick={onSpin} disabled={spinning||!spinInfo?.canSpin}>{spinning?<><span className="drop-spinner"/> Dropping capsule…</>:spinInfo?.canSpin?"Drop my daily capsule": "Come back tomorrow"}{!spinning&&spinInfo?.canSpin&&<ArrowRight size={17}/>}</button>
-      <p className="prize-drop-footnote">One free drop per day. Rewards are selected and credited by the BOX EARN server.</p>
-    </section>}
+    <section className="daily-spin-card" role="button" tabIndex={0} onClick={()=>setSpinGameOpen(true)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSpinGameOpen(true);}}}>
+      <div className="daily-spin-card-top"><span className="daily-spin-tag">DAILY SPIN</span><span className="daily-spin-availability">{spinInfo?.canSpin?"ONE FREE SPIN TODAY":"NEXT SPIN TOMORROW"}</span></div>
+      <h2>Spin &amp; win your share of</h2>
+      <div className="daily-spin-pool"><GramIcon size={48}/><strong>3,500</strong><span>GRAM</span></div>
+      <p>BEX rewards and mystery boxes.</p>
+      <button className="daily-spin-card-cta" type="button" onClick={event=>{event.stopPropagation();setSpinGameOpen(true);}}>Spin <ArrowRight size={17}/></button>
+    </section>
 
+    {spinGameOpen&&<div className="daily-spin-backdrop" role="presentation" onClick={()=>{if(!wheelSpinning)setSpinGameOpen(false);}}>
+      <section className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
+        <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={wheelSpinning} onClick={()=>setSpinGameOpen(false)}><X size={19}/></button>
+        <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your daily chance to win.</h2><p>Spin once a day for BEX, GRAM or a mystery box.</p></div>
+        <div className="daily-spin-wheel-shell">
+          <div className="daily-spin-wheel-pointer" aria-hidden="true"/>
+          <Wheel
+            mustStartSpinning={wheelSpinning}
+            prizeNumber={wheelPrizeNumber}
+            data={wheelData}
+            backgroundColors={["#182d27","#9b713b","#16724f","#236b91"]}
+            textColors={["#dce9e0","#fff4d6","#effff5","#eff9ff"]}
+            outerBorderColor="#d8bd7b"
+            outerBorderWidth={7}
+            innerRadius={13}
+            innerBorderColor="#f0d99e"
+            innerBorderWidth={3}
+            radiusLineColor="#f2e1b6"
+            radiusLineWidth={2}
+            fontFamily="Manrope"
+            fontSize={14}
+            fontWeight={900}
+            spinDuration={1.25}
+            disableInitialAnimation={true}
+            onStopSpinning={finishDailySpin}
+          />
+        </div>
+        {visibleSpinResult&&<div className={"daily-spin-result "+(visibleSpinResult.rewardType==="none"?"is-empty":"is-won")}>
+          <span>{localSpinResult?"YOUR SPIN RESULT":"TODAY'S RESULT"}</span>
+          <strong>{visibleSpinResult.rewardType==="none"?"No prize this time":visibleSpinResult.rewardType==="gram"?<><GramIcon size={21}/>{visibleSpinResult.rewardValue} GRAM</>:visibleSpinResult.rewardType==="bex"?"+"+visibleSpinResult.rewardValue+" BEX":"1 Mystery Box"}</strong>
+          <p>{visibleSpinResult.rewardType==="none"?"Your next free spin is waiting tomorrow.":"Your reward has been credited to your BOX EARN balance."}</p>
+        </div>}
+        <button className="daily-spin-action" type="button" onClick={startDailySpin} disabled={wheelSpinning||spinning||!spinInfo?.canSpin}>
+          {wheelSpinning||spinning?"Spinning…":spinInfo?.canSpin?"SPIN":"Come back tomorrow"}
+          {!wheelSpinning&&spinInfo?.canSpin&&<ArrowRight size={18}/>}
+        </button>
+        <div className="daily-spin-footer"><span><Coins size={14}/> BEX</span><span><GramIcon size={15}/> GRAM</span><span><Gift size={14}/> Mystery boxes</span></div>
+        <p className="daily-spin-note">One free spin per day. Rewards are selected and credited securely by BOX EARN.</p>
+      </section>
+    </div>}
+    
     {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
         <div className="reward-popup-glow"></div><span className="reward-kicker"><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</span>
@@ -556,10 +606,18 @@ export default function App() {
     } finally { setOpening(false); }
   }
   async function spinPrizeDrop() {
-    if(spinning||spinInfo?.canSpin===false)return;
+    if(spinning||spinInfo?.canSpin===false)return null;
     setSpinning(true);setSpinResult(null);setNotice("");
-    try{const result=await apiRequest("/api/spin",{method:"POST",body:"{}"});window.setTimeout(async()=>{setSpinResult(result.spin);setSpinning(false);await refreshData().catch(()=>{});},1900);}
-    catch(e){setSpinning(false);setNotice(e.message||"The Prize Drop could not start. Please try again.");}
+    try{
+      const result=await apiRequest("/api/spin",{method:"POST",body:"{}"});
+      setSpinResult(result.spin);
+      await refreshData().catch(()=>{});
+      return result.spin;
+    }catch(e){
+      setSpinning(false);
+      setNotice(e.message||"Daily Spin could not start. Please try again.");
+      return null;
+    }
   }
   async function watchAd() {
     if (watchingAd) return;
@@ -615,7 +673,7 @@ export default function App() {
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn}/>}
       {active==="tasks"&&<TasksPage tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
-      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop}/>}
+      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
