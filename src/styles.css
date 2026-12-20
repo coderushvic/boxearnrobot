@@ -2186,3 +2186,98 @@
   .daily-spin-backdrop{padding-top:5px!important;padding-bottom:5px!important}
   .daily-spin-dialog{max-height:100%!important;padding-top:9px!important;padding-bottom:9px!important}
 }
+
+
+/* Refined compact Daily Spin campaign banner */
+.daily-spin-card{
+  margin:10px 0!important;
+  padding:10px 12px!important;
+  border-radius:13px!important;
+  background:linear-gradient(112deg,#20251f 0%,#172a22 58%,#14231f 100%)!important;
+  box-shadow:0 5px 14px #0004,inset 0 1px #ffffff0b!important;
+}
+.daily-spin-card-top{
+  min-height:24px;
+  padding:0 0 7px!important;
+  border-bottom:1px solid #d9c17a26!important;
+}
+.daily-spin-card-top .daily-spin-tag{
+  padding:4px 7px!important;
+  font-size:8px!important;
+  letter-spacing:.85px!important;
+}
+.daily-spin-card-top .daily-spin-countdown{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin:0!important;
+  color:#b8e7c8!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  font-weight:850!important;
+  letter-spacing:.1px!important;
+  white-space:nowrap;
+}
+.daily-spin-countdown-prefix{
+  color:#8fbaa0;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.65px;
+}
+.daily-spin-card-main{
+  padding-top:8px!important;
+  gap:9px!important;
+  min-height:0!important;
+}
+.daily-spin-card-title{
+  margin:0 0 1px!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+}
+.daily-spin-pool{gap:5px!important}
+.daily-spin-pool img{width:25px!important;height:25px!important}
+.daily-spin-pool strong{
+  font-size:26px!important;
+  line-height:1!important;
+  letter-spacing:-.9px!important;
+}
+.daily-spin-card-subtitle{
+  margin-top:2px!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+}
+.daily-spin-card-availability{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  margin-top:5px!important;
+  padding:3px 6px!important;
+  border:0!important;
+  border-radius:5px!important;
+  background:#ffffff0a!important;
+  color:#b8d5c2!important;
+  font-size:8px!important;
+  font-weight:850!important;
+  letter-spacing:.35px!important;
+  line-height:1.2!important;
+}
+.daily-spin-card-availability.is-ready{
+  background:#1d805126!important;
+  color:#a9edc2!important;
+}
+.daily-spin-card-cta{
+  min-width:76px!important;
+  height:32px!important;
+  padding:0 10px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+}
+@media(max-width:390px){
+  .daily-spin-card{padding:9px 10px!important}
+  .daily-spin-card-top .daily-spin-countdown{font-size:10px!important}
+  .daily-spin-countdown-prefix{font-size:7px}
+  .daily-spin-card-title{font-size:10px!important}
+  .daily-spin-pool img{width:23px!important;height:23px!important}
+  .daily-spin-pool strong{font-size:24px!important}
+  .daily-spin-card-cta{min-width:72px!important;height:31px!important}
+}
