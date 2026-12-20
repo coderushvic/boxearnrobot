@@ -252,6 +252,7 @@ function InvitePage({ user, stats, referrals, campaign }) {
   const eligible=qualified>=3;
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
+  const circleAllocationMicro=campaign?.budgetMicro ?? 18000000000;
   const shareText="I saved a gift for you! Join me on BOX EARN, share gifts with your FRENDS and earn rewards together.";
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
   async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
@@ -261,6 +262,13 @@ function InvitePage({ user, stats, referrals, campaign }) {
       <h1>Share a gift.<br/><em>Grow together.</em></h1>
       <p>BOX EARN is better with your FRENDS. Send an invite, welcome them into the community and earn GRAM as your circle grows.</p>
     </header>
+
+    <button className={"gifting-circle-banner "+(!eligible?"locked":"unlocked")} type="button" disabled={!eligible} onClick={()=>setCircleOpen(true)}>
+      <span className="gifting-circle-ribbon">{eligible?"YOU’VE UNLOCKED THIS OPPORTUNITY":"UNLOCK AFTER 3 QUALIFIED FRENDS"}</span>
+      <span className="gifting-circle-icon"><Gift size={29}/></span>
+      <span className="gifting-circle-copy"><small>THE GIFTING CIRCLE · COMMUNITY CONTRIBUTION</small><b>The Gifting Circle</b><span className="gifting-circle-allocation"><GramIcon size={20}/><strong>{(circleAllocationMicro/1000000).toLocaleString("en-US",{maximumFractionDigits:0})} GRAM</strong><small>TOTAL EXERCISE ALLOCATION</small></span><em>{eligible?"You’ve reached the 3-FRENDS milestone. Tap to discover how to contribute.":"Reach 3 qualified FRENDS to unlock the opportunity to contribute and earn from this GRAM allocation."}</em><strong>{eligible?<>Explore the Gifting Circle <ArrowRight size={15}/></>:<> <LockKeyhole size={13}/> Locked · {Math.max(0,3-qualified)} more qualified FRENDS</>}</strong></span>
+      <Sparkles className="gifting-circle-spark" size={20}/>
+    </button>
 
     <section className="gifting-share-panel">
       <div className="gifting-panel-top"><span>YOUR GIFT INVITATION</span><span className="gifting-live"><i/> READY TO SHARE</span></div>
@@ -289,13 +297,6 @@ function InvitePage({ user, stats, referrals, campaign }) {
       <div className="gifting-balance-line"><span><GramIcon size={17}/> Your total GRAM balance</span><strong>{Number(user?.balanceGram||0).toFixed(3)} GRAM</strong></div>
     </section>
 
-    <button className={"gifting-circle-banner "+(!eligible?"locked":"unlocked")} type="button" disabled={!eligible} onClick={()=>setCircleOpen(true)}>
-      <span className="gifting-circle-ribbon">{eligible?"YOU’VE UNLOCKED THIS OPPORTUNITY":"UNLOCK AFTER 3 QUALIFIED FRENDS"}</span>
-      <span className="gifting-circle-icon"><Gift size={29}/></span>
-      <span className="gifting-circle-copy"><small>THE GIFTING CIRCLE · COMMUNITY CONTRIBUTION</small><b>The Gifting Circle</b><span className="gifting-circle-allocation"><GramIcon size={20}/><strong>{((campaign?.budgetMicro||18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0})} GRAM</strong><small>TOTAL EXERCISE ALLOCATION</small></span><em>{eligible?"You’ve reached the 3-FRENDS milestone. Tap to discover how to contribute.":"Reach 3 qualified FRENDS to unlock the opportunity to contribute and earn from this GRAM allocation."}</em><strong>{eligible?<>Explore the Gifting Circle <ArrowRight size={15}/></>:<> <LockKeyhole size={13}/> Locked · {Math.max(0,3-qualified)} more qualified FRENDS</>}</strong></span>
-      <Sparkles className="gifting-circle-spark" size={20}/>
-    </button>
-
     <section className="gifting-milestones">
       <div className="gifting-section-head"><div><span className="eyebrow">LITTLE MILESTONES. BIGGER JOY.</span><h2>Community milestones</h2></div><span>ONE-TIME BONUSES</span></div>
       {(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=>{const reached=(stats?.total||0)>=m.count,progress=Math.min(100,(stats?.total||0)/m.count*100);return <article className={"gifting-milestone "+(m.claimed?"claimed":reached?"reached":"")} key={m.count}><span className="gifting-milestone-gift">{m.claimed?<Check size={15}/>:<Gift size={15}/>}</span><div><b>{m.count.toLocaleString()} FRENDS</b><div className="gifting-milestone-track"><i style={{width:progress+"%"}}/></div><small>{m.claimed?"GIFT RECEIVED":reached?"MILESTONE REACHED":"KEEP SHARING"}</small></div><strong><GramIcon size={14}/>{m.reward} GRAM</strong></article>;})}
@@ -313,11 +314,10 @@ function InvitePage({ user, stats, referrals, campaign }) {
         <span className="gifting-modal-mark"><Gift size={27}/></span>
         <span className="eyebrow">A PLACE FOR PEOPLE WHO GIVE MORE</span>
         <h2 id="gifting-circle-title">Welcome to the Gifting Circle.</h2>
-        <p>The Gifting Circle is a special opportunity for BOX EARN members who want to do more than invite FRENDS — it is for people interested in helping the community grow through meaningful contributions.</p>
-        <div className="gifting-modal-detail"><Users size={17}/><span><b>Be part of the community</b>Help make BOX EARN more useful, welcoming and active.</span></div>
-        <div className="gifting-modal-detail"><Target size={17}/><span><b>Contribute with purpose</b>Take part in community-building activities and agreed tasks.</span></div>
-        <div className="gifting-modal-allocation"><GramIcon size={24}/><strong>{((campaign?.budgetMicro||18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0})} GRAM</strong><span>TOTAL ALLOCATION FOR THIS EXERCISE</span></div>
-        <div className="gifting-modal-detail"><GramIcon size={18}/><span><b>Earn GRAM for your contribution</b>This is the total programme allocation. Individual contribution tasks, reward amounts and participation details will be shared inside the programme.</span></div>
+        <p>The Gifting Circle brings active BOX EARN members together to help the community grow through meaningful seasonal activities.</p>
+        <div className="gifting-modal-allocation"><GramIcon size={24}/><strong>{(circleAllocationMicro/1000000).toLocaleString("en-US",{maximumFractionDigits:0})} GRAM</strong><span>TOTAL ALLOCATION FOR THIS EXERCISE</span></div>
+        <div className="gifting-modal-detail"><Users size={17}/><span><b>Who can take part?</b>Members who have reached 3 qualified FRENDS can access this opportunity.</span></div>
+        <div className="gifting-modal-detail"><Target size={17}/><span><b>What happens next?</b>Eligible members can review the community contribution activities and the reward details announced for the exercise.</span></div>
         <button type="button" className="primary-button gifting-modal-cta" onClick={()=>setCircleOpen(false)}>Got it <ArrowRight size={16}/></button>
       </section>
     </div>}
