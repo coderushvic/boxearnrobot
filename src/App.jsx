@@ -186,19 +186,21 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   const [spinGameOpen,setSpinGameOpen]=useState(false);
   const [slotSpinning,setSlotSpinning]=useState(false);
   const [localSpinResult,setLocalSpinResult]=useState(null);
-  const slotRefs=[useRef(null),useRef(null),useRef(null)];
+  const slotRefs=useRef(Array.from({length:9},()=>({current:null})));
   const stopRequestedRef=useRef(false);
-  const targetIndexRef=useRef(4);
+  const targetIndexesRef=useRef(Array(9).fill(4));
   const stoppedReelsRef=useRef(0);
   const timerRefs=useRef([]);
   const [campaignNow,setCampaignNow]=useState(()=>Date.now());
   const slotItems=["MYSTERY BOX","25 BEX","50 BEX","GRAM","NO PRIZE"];
-  const slotOptions=useMemo(()=>({
+  const slotOptions=useMemo(()=>Array.from({length:9},(_,slotIndex)=>({
     active:0,
     delay:75,
     direction:"up",
-    randomize:()=>stopRequestedRef.current?targetIndexRef.current:Math.floor(Math.random()*slotItems.length)
-  }),[]);
+    easing:true,
+    easeDuration:520,
+    randomize:()=>stopRequestedRef.current?targetIndexesRef.current[slotIndex]:Math.floor(Math.random()*slotItems.length)
+  })),[]);
   const previousSpin=spinInfo?.lastSpin?{
     rewardType:spinInfo.lastSpin.reward_type,
     rewardValue:spinInfo.lastSpin.reward_type==="gram"?(spinInfo.lastSpin.reward_gram_micro/1000000).toFixed(3):spinInfo.lastSpin.reward_type==="bex"?String(spinInfo.lastSpin.reward_bex):spinInfo.lastSpin.reward_type==="box"?String(spinInfo.lastSpin.boxes_delta||1):"0",
@@ -236,21 +238,25 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     if(!result)return;
     setLocalSpinResult(result);
     const target=result.rewardType==="box"?0:result.rewardType==="bex"?(Number(result.rewardBex||result.rewardValue)===25?1:2):result.rewardType==="gram"?3:4;
-    targetIndexRef.current=target;
+    targetIndexesRef.current=Array.from({length:9},(_,slotIndex)=>{
+      const row=Math.floor(slotIndex/3);
+      const col=slotIndex%3;
+      return row===1?target:(target+(row===0?1:3)+col)%slotItems.length;
+    });
     stopRequestedRef.current=false;
     stoppedReelsRef.current=0;
     setSlotSpinning(true);
-    slotRefs.forEach(ref=>ref.current?.shuffle(Infinity));
+    slotRefs.current.forEach(ref=>ref.current?.shuffle(Infinity));
     timerRefs.current.push(window.setTimeout(()=>{
       stopRequestedRef.current=true;
-      slotRefs[0].current?.stop(3);
-      timerRefs.current.push(window.setTimeout(()=>slotRefs[1].current?.stop(3),360));
-      timerRefs.current.push(window.setTimeout(()=>slotRefs[2].current?.stop(3),720));
+      [0,3,6].forEach(index=>slotRefs.current[index].current?.stop(3));
+      timerRefs.current.push(window.setTimeout(()=>[1,4,7].forEach(index=>slotRefs.current[index].current?.stop(3)),380));
+      timerRefs.current.push(window.setTimeout(()=>[2,5,8].forEach(index=>slotRefs.current[index].current?.stop(3)),760));
     },1650));
   }
   function finishSlotReel(){
     stoppedReelsRef.current+=1;
-    if(stoppedReelsRef.current>=3){
+    if(stoppedReelsRef.current>=9){
       setSlotSpinning(false);
       onSpinComplete?.();
     }
@@ -287,34 +293,37 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><p>One free play each day until the event ends.</p></div>
         <div className="daily-spin-machine-frame">
-          <div className="daily-spin-machine-grid">
-            {slotRefs.map((ref,index)=><div className="daily-spin-reel-frame" key={index}>
-              <SlotMachine
-                ref={ref}
-                items={slotItems}
-                initialItem="READY"
-                options={slotOptions}
-                slotHeight="68px"
-                slotWidth="100%"
-                borderRadius="10px"
-                slotBackground="#0d1713"
-                slotBoxShadow="inset 0 0 0 1px #d9bd7b65"
-                enableGradientMask={true}
-                enableBlur={true}
-                hideButtons={true}
-                className="daily-spin-reel"
-                tileClassName="daily-spin-reel-tile"
-                onStop={finishSlotReel}
-              />
-            </div>)}
+          <div className="daily-spin-machine-grid daily-spin-reel-grid">
+            {Array.from({length:3},(_,row)=>Array.from({length:3},(_,col)=>{
+              const slotIndex=row*3+col;
+              return <div className={"daily-spin-reel-frame daily-spin-cell-frame "+(row===1?"is-winning-row":"")} key={slotIndex}>
+                <SlotMachine
+                  ref={slotRefs.current[slotIndex]}
+                  items={slotItems}
+                  initialItem="READY"
+                  options={slotOptions[slotIndex]}
+                  slotHeight="58px"
+                  slotWidth="100%"
+                  borderRadius="8px"
+                  slotBackground="#0b1712"
+                  slotBoxShadow="inset 0 0 0 1px #d9bd7b35"
+                  enableGradientMask={false}
+                  enableBlur={true}
+                  hideButtons={true}
+                  className={"daily-spin-reel daily-spin-reel-cell row-"+row+" col-"+col}
+                  tileClassName="daily-spin-reel-tile"
+                  onStop={finishSlotReel}
+                />
+              </div>;
+            }))}
           </div>
           <div className="daily-spin-payline" aria-hidden="true"/>
           <div className="daily-spin-machine-caption"><span>BOX EARN</span><span>LUCKY REELS</span></div>
         </div>
         {visibleSpinResult&&<div className={"daily-spin-result "+(visibleSpinResult.rewardType==="none"?"is-empty":"is-won")}>
-          <span>{localSpinResult?"YOUR SPIN RESULT":"TODAY'S RESULT"}</span>
+          <span>{visibleSpinResult.rewardType==="none"?"YOUR SPIN TODAY":"YOU WON TODAY!"}</span>
           <strong>{visibleSpinResult.rewardType==="none"?"No prize this time":visibleSpinResult.rewardType==="gram"?<><GramIcon size={20}/>{visibleSpinResult.rewardValue} GRAM</>:visibleSpinResult.rewardType==="bex"?"+"+visibleSpinResult.rewardValue+" BEX":`+${visibleSpinResult.boxesDelta||1} Mystery Box`}</strong>
-          <p>{visibleSpinResult.rewardType==="none"?"Your next daily play is available tomorrow.":"Your reward has been credited to your BOX EARN balance."}</p>
+          <p>{visibleSpinResult.rewardType==="none"?"Your next free play is available tomorrow.":"Your reward has been credited to your BOX EARN balance."}</p>
         </div>}
         <button className="daily-spin-action" type="button" onClick={startDailySpin} disabled={slotSpinning||spinning||!spinInfo?.canSpin||campaignEnded}>
           {slotSpinning||spinning?"Reels spinning…":campaignEnded?"Campaign ended":spinInfo?.canSpin?"SPIN":"Today's spin used"}
