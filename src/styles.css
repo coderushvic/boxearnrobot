@@ -1963,3 +1963,45 @@
 @media(prefers-reduced-motion:reduce){
   .daily-spin-dialog{animation:none}
 }
+
+
+/* Daily Spin reward symbols: amount first, authentic token mark or familiar icon second. */
+.daily-spin-pool>span{display:none}
+.slot-prize-symbol{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:0;max-width:100%;white-space:nowrap;
+}
+.slot-prize-symbol strong{
+  color:#fff0c1;font:900 13px/1 Manrope,system-ui,sans-serif;
+  letter-spacing:-.35px;font-variant-numeric:tabular-nums;
+}
+.slot-prize-symbol img{
+  display:block;width:19px;height:19px;flex:none;object-fit:contain;
+  filter:drop-shadow(0 1px 3px #0009);
+}
+.slot-prize-symbol svg{
+  display:block;width:19px;height:19px;flex:none;
+  filter:drop-shadow(0 1px 3px #0009);
+}
+.slot-prize-bex svg{color:#f0cf7d}
+.slot-prize-box svg{color:#7ce2ae}
+.slot-prize-gram strong{color:#e8f6ec}
+.slot-prize-none{
+  color:#aab8ae;font:900 9px/1 Manrope,system-ui,sans-serif;
+  letter-spacing:.7px;white-space:nowrap;
+}
+.daily-spin-reel-cell .daily-spin-reel-tile .slot-prize-symbol{gap:4px}
+.daily-spin-reel-cell.row-0 .slot-prize-symbol,
+.daily-spin-reel-cell.row-2 .slot-prize-symbol{opacity:.78}
+.daily-spin-reel-cell.row-1 .slot-prize-symbol strong{font-size:14px}
+.daily-spin-result .slot-prize-symbol{gap:7px}
+.daily-spin-result .slot-prize-symbol strong{font-size:25px;letter-spacing:-.6px}
+.daily-spin-result .slot-prize-symbol img,
+.daily-spin-result .slot-prize-symbol svg{width:25px;height:25px}
+.daily-spin-result .slot-prize-none{font-size:16px;letter-spacing:1px}
+@media(max-width:390px){
+  .slot-prize-symbol{gap:3px}
+  .slot-prize-symbol strong{font-size:11px}
+  .slot-prize-symbol img,.slot-prize-symbol svg{width:17px;height:17px}
+  .daily-spin-reel-cell.row-1 .slot-prize-symbol strong{font-size:12px}
+}
