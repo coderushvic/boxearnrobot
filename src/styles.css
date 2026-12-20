@@ -1491,3 +1491,72 @@
   font-size:max(10px,.75em)!important;color:#bac8c1!important
 }
 .app-shell p{font-size:12px!important;line-height:1.55}
+
+
+/* BOX EARN Legend — compact horizontal campaign banner */
+.legend-share-card{
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(125px,.85fr);
+  grid-template-areas:"copy prize" "progress progress" "footer footer" "details details";
+  gap:10px 12px;width:100%;min-width:0;margin:14px 0 18px;padding:15px;
+  overflow:hidden;border:1px solid #b99a5b9c;border-radius:16px;
+  background:
+    radial-gradient(ellipse at 92% 0%,#e9c77938 0%,transparent 42%),
+    repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 13px),
+    linear-gradient(112deg,#24251d 0%,#19271f 52%,#101c1b 100%);
+  box-shadow:0 12px 28px #0005;color:#f7f2e6;
+}
+.legend-share-card:before{content:"";position:absolute;z-index:-1;right:-40px;top:-70px;width:170px;height:170px;border:1px solid #e8ca8730;border-radius:50%;box-shadow:0 0 0 15px #e8ca8708,0 0 0 31px #e8ca8705}
+.legend-card-copy{grid-area:copy;min-width:0;align-self:center}
+.legend-card-kicker{display:block;margin-bottom:6px;color:#d7c18d;font-size:10px;font-weight:900;letter-spacing:1px}
+.legend-card-copy h2{margin:0;color:#fff7e6;font:850 clamp(17px,4.7vw,21px)/1.12 Manrope,sans-serif;letter-spacing:-.35px}
+.legend-card-copy h2 em{color:#e8ca83;font-style:normal}
+.legend-card-copy p{margin:7px 0 0;color:#e0d7c0;font-size:13px!important;line-height:1.25!important;font-weight:650}
+.legend-prize{grid-area:prize;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;align-self:center;white-space:nowrap}
+.legend-prize .legend-gram-logo{width:48px;height:48px;object-fit:contain;flex:none;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.legend-prize strong{color:#f4d78e;font:950 clamp(28px,8vw,38px)/1 Manrope,sans-serif;letter-spacing:-1.1px}
+.legend-prize>span{align-self:flex-end;padding-bottom:3px;color:#f2dca9;font-size:12px;font-weight:950;letter-spacing:.6px}
+.legend-progress-area{grid-area:progress;display:flex;flex-direction:column;gap:6px;padding:9px 11px;border:1px solid #ffffff26;border-radius:10px;background:#07120f9c}
+.legend-progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.legend-progress-top>span{display:flex;align-items:center;gap:7px;color:#d7e1d7;font-size:11px;font-weight:850;letter-spacing:.5px}
+.legend-progress-top>span svg{color:#e4c77e}
+.legend-progress-top>strong{color:#f5dfa8;font:900 16px Manrope}
+.legend-progress-top>strong i{color:#bfcbbf;font-style:normal}
+.legend-progress-track{height:9px;overflow:hidden;border-radius:20px;background:#ffffff25}
+.legend-progress-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#168b60,#43d49a,#e2c47b);box-shadow:0 0 10px #48d69a80;transition:width .45s ease}
+.legend-progress-caption{color:#d8c99e;font-size:11px;font-weight:750;line-height:1.2}
+.legend-card-footer{grid-area:footer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.legend-qualification{color:#c8d2c9;font-size:11px;line-height:1.35;min-width:0}
+.legend-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:36px;padding:0 13px;border:1px solid #d0b36d9c;border-radius:9px;background:linear-gradient(135deg,#5a4a27,#3b3828);color:#f4e3b5;font-size:11px;font-weight:900;white-space:nowrap}
+.legend-cta:disabled{opacity:1;cursor:not-allowed;color:#a9a18b;background:#25271f;border-color:#77745d7a}
+.legend-share-card.is-unlocked .legend-cta{background:linear-gradient(135deg,#176b4c,#164d39);border-color:#63d7a2;color:#effff5}
+.legend-reward-details{grid-area:details;display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid #ffffff25}
+.legend-reward-rate{display:flex;align-items:center;gap:9px}
+.legend-reward-rate img{width:40px;height:40px;object-fit:contain;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.legend-reward-rate strong{color:#f3d68f;font:900 30px Manrope}
+.legend-reward-rate span{color:#e2d5b4;font-size:10px;font-weight:900;line-height:1.3}
+.legend-earned-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.legend-earned-stats>div{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff08;min-width:0}
+.legend-earned-stats small{font-size:10px!important;color:#c5d1c8;font-weight:850}
+.legend-earned-stats b{font-size:16px;color:#fff0cf;overflow-wrap:anywhere}
+.legend-earned-balance{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.legend-earned-balance>span{display:flex;align-items:center;gap:6px;color:#d6e0d7;font-size:11px;font-weight:850}
+.legend-earned-balance img{width:25px;height:25px;object-fit:contain}
+.legend-earned-balance strong{color:#f1d58d;font-size:12px}
+.gram-token-icon{object-fit:contain;max-width:none;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+@media(max-width:390px){
+ .legend-share-card{grid-template-columns:minmax(0,1fr) minmax(116px,.9fr);gap:9px 8px;padding:13px;border-radius:15px}
+ .legend-card-kicker{font-size:9px}
+ .legend-card-copy h2{font-size:17px}
+ .legend-prize{gap:5px}
+ .legend-prize .legend-gram-logo{width:43px;height:43px}
+ .legend-prize strong{font-size:29px}
+ .legend-prize>span{font-size:11px}
+ .legend-qualification{font-size:10px}
+ .legend-cta{min-height:34px;padding:0 10px;font-size:10px}
+}
+@media(max-width:340px){
+ .legend-share-card{grid-template-columns:1fr}
+ .legend-prize{justify-content:flex-start}
+ .legend-card-footer{align-items:flex-start;flex-direction:column}
+}
