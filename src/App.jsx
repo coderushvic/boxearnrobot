@@ -624,7 +624,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
     </section>
     <section className="eligibility-redesign" id="bex-eligibility">
-      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 before 30 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
+      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 by 30 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
       <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
