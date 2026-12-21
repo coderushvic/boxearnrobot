@@ -107,19 +107,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const displayName=String(user?.firstName||"").trim().split(/\\s+/)[0];
   const availableSpins=getAvailableDailySpins(spinInfo);
   return <div className="page-content home-page">
-    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
-    <div className="home-notification-stack" aria-label="Your rewards and reminders">
-      <button className={"home-notice-row home-spin-reminder "+(availableSpins>0?"is-ready":"is-used")} type="button" onClick={()=>onNavigate("boxes")}>
-        <span className="home-notice-icon home-spin-reminder-icon"><Gift size={18}/></span>
-        <span className="home-notice-copy home-spin-reminder-copy"><small>DAILY SPIN</small><b>{availableSpins>0?availableSpins+" "+(availableSpins===1?"spin":"spins")+" ready to play":"Your daily spin is used"}</b><em>{availableSpins>0?"Try your luck and win rewards.":"Your next chance arrives tomorrow."}</em></span>
-        <span className="home-notice-action home-spin-reminder-action">{availableSpins>0?"PLAY":"VIEW"}<ArrowRight size={15}/></span>
-      </button>
-      <button className="home-notice-row home-airdrop-banner" onClick={()=>onNavigate("tasks")} type="button">
-        <span className="home-notice-icon home-airdrop-symbol"><AirdropIcon size={22}/></span>
-        <span className="home-notice-copy home-airdrop-copy"><small>SNAPSHOT · 30 DEC 2026</small><b>Complete your 4 requirements</b><em>560 BEX + 3 mystery boxes.</em></span>
-        <span className="home-notice-action"><ArrowRight size={16}/></span>
-      </button>
-    </div>
+    <div className="welcome-row"><div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
     <section className="balance-card" aria-label="Your token balances">
       <div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> YOUR TOKEN BALANCES</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div>
       <div className="balance-assets">
