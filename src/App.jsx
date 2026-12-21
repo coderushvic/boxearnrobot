@@ -502,7 +502,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
     <section className={"growth-partner-card "+(growthPartnerUnlocked?"is-unlocked":"")}>
       <div className="growth-partner-card-top"><span><Users size={16}/> GROWTH PARTNER</span><b>{growthPartnerUnlocked?"UNLOCKED":"3 QUALIFIED FRENDS"}</b></div>
       <h2>{growthPartnerUnlocked?"Your GRAM referrals are active":"Unlock GRAM on your referrals"}</h2>
-      <p>{growthPartnerUnlocked?"You now earn 0.08 GRAM for every qualified FREND.":"Bring 3 FRENDS who each complete 2 verified earning actions to unlock 0.08 GRAM per qualified referral."}</p>
+      <p>{growthPartnerUnlocked?"Your Growth Partner GRAM rewards are now active.":"Bring 3 FRENDS who each complete 2 verified earning actions to unlock your Growth Partner GRAM rewards."}</p>
       <div className="growth-partner-progress"><i style={{width:(growthProgress/3*100)+"%"}}/></div>
       <div className="growth-partner-foot"><span>{growthProgress} / 3 qualified FRENDS</span><strong>{growthPartnerUnlocked?"0.08 GRAM / FREND":"LOCKED"}</strong></div>
     </section>
