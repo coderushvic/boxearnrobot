@@ -873,6 +873,17 @@ export default function App() {
     setNotifications(results[7]?.notifications||[]);
   }
   useEffect(()=>{
+    const refreshOnReturn=()=>{
+      if(document.visibilityState==="visible") refreshData().catch(()=>{});
+    };
+    window.addEventListener("focus",refreshOnReturn);
+    document.addEventListener("visibilitychange",refreshOnReturn);
+    return ()=>{
+      window.removeEventListener("focus",refreshOnReturn);
+      document.removeEventListener("visibilitychange",refreshOnReturn);
+    };
+  },[]);
+  useEffect(()=>{
     let live=true;
     (async()=>{
       try {
