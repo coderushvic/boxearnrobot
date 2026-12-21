@@ -196,23 +196,28 @@ async function telegramWebhook(request, env) {
     const rawStart = startMatch[1] || "";
     const referralIdentifier = rawStart.match(/^ref_(\d{5,20})$/i)?.[1] || "";
     const legacyReferralCode = /^ref_[a-f0-9]{16}$/i.test(rawStart) ? rawStart.slice(4).toLowerCase() : "";
+    let referralInviterName = "";
 
     // Capture referral attribution during /start, before the Mini App is launched.
     // The first valid inviter wins; existing accounts and self-referrals are ignored.
     if (referralIdentifier || legacyReferralCode) {
       const inviter = referralIdentifier
-        ? await env.DB.prepare("SELECT telegram_id FROM users WHERE telegram_id = ?").bind(referralIdentifier).first()
-        : await env.DB.prepare("SELECT telegram_id FROM users WHERE referral_code = ?").bind(legacyReferralCode).first();
+        ? await env.DB.prepare("SELECT telegram_id, first_name FROM users WHERE telegram_id = ?").bind(referralIdentifier).first()
+        : await env.DB.prepare("SELECT telegram_id, first_name FROM users WHERE referral_code = ?").bind(legacyReferralCode).first();
       if (inviter?.telegram_id && String(inviter.telegram_id) !== inviteeId) {
+        referralInviterName = String(inviter.first_name || "your friend").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
         await env.DB.prepare("INSERT OR IGNORE INTO telegram_referral_starts (invitee_id, inviter_id) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM users WHERE telegram_id = ?)")
           .bind(inviteeId, String(inviter.telegram_id), inviteeId).run();
       }
     }
 
+    const referralCaption = referralInviterName
+      ? `<b>🎁 ${referralInviterName} saved a gift for you! 💚</b>\\n\\nHey ${String(message.from?.first_name || "there").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}, your friend wants you in on the BOX EARN fun! Earn <b>BEX &amp; GRAM</b>, unwrap mystery boxes and spin daily for exciting prizes. 🎰\\n\\n👥 Join your friend, invite your own FRENDS and share even more gifts together.\\n\\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\\n💎 <b>TON LISTING: 14 JAN 2027</b>\\n\\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\\n\\n🎁 Your first gift is waiting. Tap below to open BOX EARN! 🚀`
+      : "<b>🎁 Welcome to BOX EARN! 💚</b>\\n\\n🔥 Your season of rewards starts here! Earn <b>BEX &amp; GRAM</b>, unlock mystery boxes and spin daily for exciting prizes! 🎰\\n\\n👥 Invite your <b>FRENDS</b>, earn together and share the gifts! 🎁\\n\\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\\n💎 <b>TON LISTING: 14 JAN 2027</b>\\n\\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\\n\\n🎄 Earn more, share more, and let the gifts keep coming! 🚀";
     const payload = {
       chat_id: message.chat.id,
       animation: "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif",
-      caption: "<b>🎁 Welcome to BOX EARN! 💚</b>\n\n🔥 Your season of rewards starts here! Earn <b>BEX &amp; GRAM</b>, unlock mystery boxes and spin daily for exciting prizes! 🎰\n\n👥 Invite your <b>FRENDS</b>, earn together and share the gifts! 🎁\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎄 Earn more, share more, and let the gifts keep coming! 🚀",
+      caption: referralCaption,
       parse_mode: "HTML",
       reply_markup: {
         inline_keyboard: [[{
@@ -447,9 +452,10 @@ async function api(request, env) {
   }
 
   if (path === "/api/airdrop" && request.method === "GET") {
-    const [participant, referralTotal] = await Promise.all([
+    const [participant, referralTotal, shareState] = await Promise.all([
       env.DB.prepare("SELECT ton_wallet,rewarded_at FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
+      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT telegram_shared_at,social_shared_at FROM airdrop_share_confirmations WHERE telegram_id = ?").bind(uid).first()
     ]);
     let channelJoined = false;
     if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
@@ -470,12 +476,27 @@ async function api(request, env) {
       channelUrl: env.AIRDROP_CHANNEL_URL || null,
       profileNameValid: profileName.includes("box earn"),
       profileName,
-      referralCount: referralTotal?.total || 0
+      referralCount: referralTotal?.total || 0,
+      telegramShared: Boolean(shareState?.telegram_shared_at),
+      socialShared: Boolean(shareState?.social_shared_at)
     };
-    airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.telegramShared && airdrop.socialShared && airdrop.referralCount >= 2;
     const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
     airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
     return json({ok:true,airdrop});
+  }
+  if (path === "/api/airdrop/share-confirmation" && request.method === "POST") {
+    const body = await readJson(request);
+    const platform = String(body.platform || "");
+    if (!["telegram","social"].includes(platform)) return fail("Choose a valid sharing step.");
+    const column = platform === "telegram" ? "telegram_shared_at" : "social_shared_at";
+    await env.DB.prepare(`INSERT INTO airdrop_share_confirmations (telegram_id, ${column})
+      VALUES (?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      ON CONFLICT(telegram_id) DO UPDATE SET ${column}=COALESCE(airdrop_share_confirmations.${column},excluded.${column}), updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
+      .bind(uid).run();
+    const shareState = await env.DB.prepare("SELECT telegram_shared_at,social_shared_at FROM airdrop_share_confirmations WHERE telegram_id=?").bind(uid).first();
+    const referralTotal = await env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=?").bind(uid).first();
+    return json({ok:true,shareStatus:{telegramShared:Boolean(shareState?.telegram_shared_at),socialShared:Boolean(shareState?.social_shared_at)},referralCount:referralTotal?.total||0});
   }
   if (path === "/api/airdrop/wallet" && request.method === "POST") {
     const body = await readJson(request);
@@ -487,9 +508,10 @@ async function api(request, env) {
       VALUES (?, ?)
       ON CONFLICT(telegram_id) DO UPDATE SET ton_wallet=excluded.ton_wallet, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
       .bind(uid, tonWallet).run();
-    const [participant, referralTotal] = await Promise.all([
+    const [participant, referralTotal, shareState] = await Promise.all([
       env.DB.prepare("SELECT ton_wallet,rewarded_at FROM airdrop_participants WHERE telegram_id = ?").bind(uid).first(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first()
+      env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT telegram_shared_at,social_shared_at FROM airdrop_share_confirmations WHERE telegram_id = ?").bind(uid).first()
     ]);
     let channelJoined = false;
     if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
@@ -510,9 +532,11 @@ async function api(request, env) {
       channelUrl: env.AIRDROP_CHANNEL_URL || null,
       profileNameValid: profileName.includes("box earn"),
       profileName,
-      referralCount: referralTotal?.total || 0
+      referralCount: referralTotal?.total || 0,
+      telegramShared: Boolean(shareState?.telegram_shared_at),
+      socialShared: Boolean(shareState?.social_shared_at)
     };
-    airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.referralCount >= 2;
+    airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.telegramShared && airdrop.socialShared && airdrop.referralCount >= 2;
     const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
     airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
     return json({ok:true,airdrop});
