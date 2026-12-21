@@ -2592,3 +2592,16 @@
 .referral-social-shortcuts>div{display:flex;flex-wrap:wrap;gap:6px}
 .referral-social-shortcuts button{min-height:29px;padding:6px 9px;border:1px solid #ffffff20;border-radius:8px;background:#17251e;color:#e9f3eb;font-size:9px;font-weight:800}
 .referral-social-shortcuts button:active{transform:scale(.97);background:#20553a}
+
+
+/* Telegram-style prepared BOX EARN referral message preview. */
+.referral-message-preview{overflow:hidden;margin:0 0 13px;border:1px solid #ffffff20;border-radius:15px;background:#202d3a;box-shadow:0 12px 30px #0004}
+.referral-message-via{padding:10px 12px 8px;color:#75c6ff;font-size:12px;font-weight:800}
+.referral-message-preview>img{display:block;width:100%;max-height:210px;object-fit:cover;background:#07140d}
+.referral-message-caption{padding:11px 12px 8px;color:#edf4ef;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.referral-message-caption>b{display:block;margin-bottom:7px;color:#fff;font-size:13px}
+.referral-message-caption p{margin:0 0 6px}
+.referral-message-button{display:flex;align-items:center;justify-content:center;min-height:39px;margin:0 9px 9px;border:1px solid #31d28a55;border-radius:9px;background:#173c2a;color:#f2d995;font-size:12px;font-weight:900}
+.referral-share-dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-bottom));}
+.referral-share-step>button{white-space:nowrap}
+@media(max-height:760px){.referral-message-preview>img{max-height:145px}.referral-message-caption{font-size:10px;line-height:1.38}.referral-message-caption p{margin-bottom:4px}}
