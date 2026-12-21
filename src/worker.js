@@ -150,20 +150,23 @@ async function monetagPostback(request, env) {
     env.DB.prepare(`INSERT OR IGNORE INTO ad_events (event_id, telegram_id, provider, verified_views)
       SELECT ?, ?, 'monetag', 1 WHERE EXISTS (
         SELECT 1 FROM ad_sessions WHERE ymid = ? AND telegram_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
-      )`).bind(ymid, telegramId, ymid, telegramId),
+      ) AND (SELECT COUNT(*) FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours'))<3`).bind(ymid, telegramId, ymid, telegramId, telegramId),
     env.DB.prepare(`UPDATE users SET
       verified_ad_views = verified_ad_views + 1,
       balance_bex = balance_bex + 30,
+      boxes = boxes + 1,
       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
       WHERE telegram_id = ? AND changes() = 1`).bind(telegramId),
-    env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, amount_bex, reference, metadata)
-      SELECT ?, telegram_id, 'monetag_ads_reward', 30, 'monetag:' || ?, ?
+    env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, amount_bex, boxes_delta, reference, metadata)
+      SELECT ?, telegram_id, 'monetag_ads_reward', 30, 1, 'monetag:' || ?, ?
       FROM users WHERE telegram_id = ? AND changes() = 1`)
       .bind(crypto.randomUUID(), ymid, JSON.stringify({ provider: "rewarded_ad", rewardRule: "30_bex_per_verified_ad" }), telegramId)
   ]);
   if (!results[0]?.meta?.changes) {
     const session = await env.DB.prepare("SELECT ymid FROM ad_sessions WHERE ymid = ? AND telegram_id = ?").bind(ymid, telegramId).first();
     if (!session) return fail("Unknown or expired ad session.", 403, "unknown_ad_session");
+    const dailyCount=await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(telegramId).first();
+    if ((dailyCount?.total||0)>=3) return fail("You have reached the limit of 3 rewarded ads today.",429,"ad_daily_limit");
     return json({ ok: true, duplicate: true });
   }
   const referralQualification=await qualifyReferral(env.DB,telegramId);
@@ -251,6 +254,21 @@ async function awardSnapshotReward(db, telegramId, eligible) {
   ]);
   return Boolean(results[0]?.meta?.changes);
 }
+
+async function awardReferralSnapshotReward(db, inviteeId, eligible) {
+  if(!eligible)return false;
+  const referral=await db.prepare("SELECT inviter_id FROM referrals WHERE invitee_id=?").bind(inviteeId).first();
+  if(!referral?.inviter_id)return false;
+  const inviterId=String(referral.inviter_id);
+  const results=await db.batch([
+    db.prepare("INSERT OR IGNORE INTO referral_snapshot_rewards (invitee_id,inviter_id,reward_bex) VALUES (?,?,25)").bind(inviteeId,inviterId),
+    db.prepare("UPDATE users SET balance_bex=balance_bex+25,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(inviterId),
+    db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) SELECT ?,?,'referral_snapshot_bonus',25,?,? WHERE changes()=1")
+      .bind(crypto.randomUUID(),inviterId,"referral-snapshot:"+inviteeId,JSON.stringify({inviteeId,rewardBex:25}))
+  ]);
+  return Boolean(results[0]?.meta?.changes);
+}
+
 async function api(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -272,18 +290,28 @@ async function api(request, env) {
         VALUES (?, ?, ?, ?, ?, ?, COALESCE(
           (SELECT inviter_id FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?),
           (SELECT telegram_id FROM users WHERE referral_code = ? AND telegram_id <> ?)
-        ), 2)`)
-        .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id),
+        ), CASE WHEN EXISTS (SELECT 1 FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?) THEN 1 ELSE 2 END)`)
+        .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id, id, id),
       env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, boxes_delta, reference, metadata)
-        SELECT ?, ?, 'welcome_bonus', 2, ?, '{"reason":"new_account"}' WHERE changes() = 1`)
-        .bind(crypto.randomUUID(), id, `welcome:${id}`)
+        SELECT ?, ?, 'welcome_bonus', (SELECT boxes FROM users WHERE telegram_id=?), ?, '{"reason":"new_account"}' FROM users WHERE telegram_id=? AND changes() = 1`)
+        .bind(crypto.randomUUID(), id, id, `welcome:${id}`, id)
     ]);
     await env.DB.prepare(`INSERT OR IGNORE INTO referrals (invitee_id, inviter_id)
       SELECT telegram_id, referred_by FROM users WHERE telegram_id = ? AND referred_by IS NOT NULL`).bind(id).run();
+    if (authInsertResults[0]?.meta?.changes) {
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO referral_welcome_gifts (invitee_id,inviter_id) SELECT telegram_id,referred_by FROM users WHERE telegram_id=? AND referred_by IS NOT NULL").bind(id),
+        env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(id),
+        env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) SELECT ?,?,'referral_welcome_gift',55,?,? WHERE changes()=1").bind(crypto.randomUUID(),id,"referral-welcome:"+id,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1})),
+        env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,2 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id)
+      ]);
+    }
     await env.DB.prepare("UPDATE users SET username = ?, first_name = ?, last_name = ?, photo_url = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id = ?")
       .bind(t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, id).run();
     const user = await getUser(env.DB, id);
-    return json({ ok: true, user: presentUser(user), isNewUser: Boolean(authInsertResults[0]?.meta?.changes) });
+    const onboarding = await env.DB.prepare("SELECT completed_at FROM onboarding_state WHERE telegram_id=?").bind(id).first();
+    const welcomeGift = await env.DB.prepare("SELECT invitee_id FROM referral_welcome_gifts WHERE invitee_id=?").bind(id).first();
+    return json({ ok: true, user: { ...presentUser(user), referralWelcomeGift:Boolean(welcomeGift) }, onboardingCompleted:Boolean(onboarding?.completed_at), isNewUser: Boolean(authInsertResults[0]?.meta?.changes) });
   }
   if (!path.startsWith("/api/")) return null;
   if (!env.DB) return fail("Database is not configured.", 503, "database_not_configured");
@@ -293,6 +321,8 @@ async function api(request, env) {
   const uid = String(user.id);
 
   if (path === "/api/ads/session" && request.method === "POST") {
+    const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
+    if ((daily?.total||0)>=3) return fail("You have reached the limit of 3 rewarded ads today.",429,"ad_daily_limit");
     const ymid = "be_" + uid + "_" + randomHex(16);
     const created = await env.DB.prepare(`INSERT INTO ad_sessions (ymid, telegram_id, expires_at)
       SELECT ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now','+48 hours')
@@ -309,19 +339,29 @@ async function api(request, env) {
     return json({ ok: true, ymid });
   }
   if (path === "/api/ads/stats" && request.method === "GET") {
-    const [stats, lastSession] = await Promise.all([
+    const [stats, lastSession, daily] = await Promise.all([
       env.DB.prepare("SELECT verified_ad_views FROM users WHERE telegram_id = ?").bind(uid).first(),
-      env.DB.prepare("SELECT MAX(created_at) AS created_at FROM ad_sessions WHERE telegram_id = ?").bind(uid).first()
+      env.DB.prepare("SELECT MAX(created_at) AS created_at FROM ad_sessions WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first()
     ]);
     const views = stats?.verified_ad_views || 0;
     const remaining = lastSession?.created_at
       ? Math.max(0, Math.ceil((Date.parse(lastSession.created_at) + 120000 - Date.now()) / 1000))
       : 0;
-    return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, cooldownRemainingSeconds: remaining } });
+    const dailyViews=daily?.total||0;
+    return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, dailyViews, dailyLimit:3, remainingAds:Math.max(0,3-dailyViews), cooldownRemainingSeconds: remaining } });
   }
   if (path === "/api/me" && request.method === "GET") {
-    const fresh = await getUser(env.DB, uid);
-    return json({ ok: true, user: presentUser(fresh) });
+    const [fresh,onboarding,welcomeGift] = await Promise.all([
+      getUser(env.DB, uid),
+      env.DB.prepare("SELECT completed_at FROM onboarding_state WHERE telegram_id=?").bind(uid).first(),
+      env.DB.prepare("SELECT invitee_id FROM referral_welcome_gifts WHERE invitee_id=?").bind(uid).first()
+    ]);
+    return json({ ok: true, user: { ...presentUser(fresh), referralWelcomeGift:Boolean(welcomeGift) }, onboardingCompleted:Boolean(onboarding?.completed_at) });
+  }
+  if (path === "/api/onboarding/complete" && request.method === "POST") {
+    await env.DB.prepare("INSERT INTO onboarding_state (telegram_id,current_step,completed_at) VALUES (?,4,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(telegram_id) DO UPDATE SET current_step=4,completed_at=COALESCE(onboarding_state.completed_at,excluded.completed_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid).run();
+    return json({ok:true,completed:true});
   }
   if (path === "/api/tasks" && request.method === "GET") {
     const result = await env.DB.prepare(`SELECT id, title, description, reward_bex, task_type
@@ -483,7 +523,9 @@ async function api(request, env) {
     };
     airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.telegramShared && airdrop.socialShared && airdrop.referralCount >= 2;
     const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
+    const referralRewardAwarded=await awardReferralSnapshotReward(env.DB,uid,airdrop.eligible);
     airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
+    airdrop.referralCompletionRewardAwarded=referralRewardAwarded;
     return json({ok:true,airdrop});
   }
   if (path === "/api/airdrop/share-confirmation" && request.method === "POST") {
@@ -539,7 +581,9 @@ async function api(request, env) {
     };
     airdrop.eligible = lagosDate() <= "2026-12-30" && airdrop.channelJoined && airdrop.profileNameValid && airdrop.walletSubmitted && airdrop.telegramShared && airdrop.socialShared && airdrop.referralCount >= 2;
     const snapshotAwarded=await awardSnapshotReward(env.DB,uid,airdrop.eligible);
+    const referralRewardAwarded=await awardReferralSnapshotReward(env.DB,uid,airdrop.eligible);
     airdrop.snapshotRewardAwarded=Boolean(participant?.rewarded_at)||snapshotAwarded;
+    airdrop.referralCompletionRewardAwarded=referralRewardAwarded;
     return json({ok:true,airdrop});
   }
   if (path === "/api/withdrawals" && request.method === "POST") {
