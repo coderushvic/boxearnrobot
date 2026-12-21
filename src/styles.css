@@ -3120,3 +3120,133 @@
   .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol svg,
   .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol img{width:25px;height:25px;}
 }
+
+
+
+/* Compact dual-token Home balance card */
+.balance-card{
+  box-sizing:border-box;
+  min-height:112px;
+  padding:13px 16px 14px;
+  border:1px solid #72dca34a;
+  border-radius:19px;
+  background:
+    radial-gradient(ellipse at 92% 8%,#30a1f51b 0%,transparent 34%),
+    radial-gradient(ellipse at 5% 100%,#31d28a20 0%,transparent 42%),
+    repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 13px),
+    linear-gradient(112deg,#142b21 0%,#111d1d 55%,#151d2b 100%);
+  box-shadow:inset 0 1px #ffffff12,0 13px 32px #0005;
+}
+.balance-card:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 83% 50%,#30a1f514 0 2px,transparent 3px),
+    radial-gradient(circle at 91% 30%,#ffffff12 0 1px,transparent 2px),
+    repeating-linear-gradient(45deg,transparent 0 22px,#ffffff05 22px 23px);
+  opacity:.8;
+}
+.balance-card-top{
+  z-index:2;
+}
+.balance-caption{
+  color:#d2e5d8;
+  font-size:9px;
+  letter-spacing:1.15px;
+}
+.secure-label{
+  font-size:8px;
+  letter-spacing:.65px;
+}
+.balance-assets{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);
+  align-items:center;
+  gap:13px;
+  margin-top:12px;
+}
+.balance-asset{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.balance-asset-label{
+  color:#9eb9a9;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.balance-asset-value{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.balance-asset-value strong{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:#f3fff7;
+  font:800 clamp(20px,5.8vw,27px)/1 Manrope,sans-serif;
+  letter-spacing:-1.1px;
+  font-variant-numeric:tabular-nums;
+}
+.balance-asset-unit{
+  flex:none;
+  align-self:flex-end;
+  padding-bottom:2px;
+  color:#a9e9c2;
+  font:800 8px/1.2 "DM Sans",sans-serif;
+  letter-spacing:.65px;
+}
+.balance-bex-icon{
+  width:27px;
+  height:27px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border:1px solid #e4c47c65;
+  border-radius:50%;
+  background:linear-gradient(145deg,#f4d88b28,#d4a94d12);
+  color:#f1d18a;
+  box-shadow:inset 0 1px #ffffff20,0 2px 9px #0003;
+}
+.balance-asset-gram .gram-token-icon{
+  width:25px;
+  height:25px;
+  flex:none;
+  filter:drop-shadow(0 2px 6px #30a1f54a);
+}
+.balance-assets-divider{
+  width:1px;
+  height:39px;
+  background:linear-gradient(180deg,transparent,#d5e8dc55,transparent);
+}
+.balance-orb{
+  z-index:0;
+}
+@media(max-width:390px){
+  .balance-card{min-height:108px;padding:12px 13px 13px;border-radius:17px;}
+  .balance-assets{gap:9px;margin-top:11px;}
+  .balance-asset-value{gap:5px;}
+  .balance-asset-value strong{font-size:clamp(18px,5.4vw,23px);letter-spacing:-.9px;}
+  .balance-bex-icon{width:24px;height:24px;}
+  .balance-bex-icon svg{width:18px;height:18px;}
+  .balance-asset-gram .gram-token-icon{width:23px;height:23px;}
+  .balance-asset-unit{font-size:7px;}
+}
+@media(max-width:340px){
+  .balance-card{padding-inline:11px;}
+  .balance-assets{gap:7px;}
+  .balance-asset-value{gap:4px;}
+  .balance-asset-value strong{font-size:17px;}
+  .balance-asset-unit{font-size:6px;}
+}
