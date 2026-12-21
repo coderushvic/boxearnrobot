@@ -105,9 +105,9 @@ async function qualifyReferral(db, inviteeId) {
   const inviterId=referral.inviter_id;
   const totalRow=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(inviterId).first();
   const total=totalRow?.total||0;
-  if(total>=3)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
+  if(total>=10)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
   let awarded=0;
-  if(total>=3){
+  if(total>=10){
     const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
     const rewardCount=unpaid?.total||0;
     if(rewardCount>0){
@@ -573,8 +573,8 @@ async function api(request, env) {
     ]);
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
     const eligible=qualified>=10;
-    const growthPartnerUnlocked=qualified>=3;
-    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),growthPartnerUnlocked,qualifiedUntilGrowthPartner:Math.max(0,3-qualified),...(eligible||growthPartnerUnlocked?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
+    const growthPartnerUnlocked=qualified>=10;
+    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),growthPartnerUnlocked,qualifiedUntilGrowthPartner:Math.max(0,10-qualified),...(eligible||growthPartnerUnlocked?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
