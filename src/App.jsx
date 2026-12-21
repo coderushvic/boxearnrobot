@@ -6,6 +6,7 @@ import {
   Target, Ticket, UserRound, Users, Wallet, X, Facebook, Send, Youtube, Instagram, Volume2, VolumeX
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
+import OnboardingFlow from "./Onboarding.jsx";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
@@ -109,7 +110,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   </div>;
 }
 
-function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, onNavigate, airdrop, onAirdropUpdate }) {
+function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, adStats, onNavigate, airdrop, onAirdropUpdate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const [walletModalOpen,setWalletModalOpen]=useState(false);
   const [walletInput,setWalletInput]=useState(airdrop?.tonWallet||"");
@@ -218,8 +219,14 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
     <div className="action-task-list">
       <article className="action-task ad-action-task">
         <span className="action-task-icon"><PlayCircle size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>Watch ads</b></div><p>Earn 30 BEX per verified ad.</p>{adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}<span className="task-box-reward"><Coins size={14}/> 30 BEX</span></div>
-        <button className="action-task-button withdraw-button task-cta" disabled={watchingAd} onClick={onWatchAd}>{watchingAd?"Loading…":adCooldown>0?"Wait":"Watch Ads"}</button>
+        <div className="action-task-copy">
+          <div className="action-task-title"><b>Watch an ad</b><span className="coming-soon-pill">3 PER DAY</span></div>
+          <p>Earn 30 BEX and 1 mystery box for every verified ad.</p>
+          <small className="ad-cooldown-label">Today: {Math.min(adStats?.dailyViews||0,3)} / 3 ads completed</small>
+          {adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}
+          <span className="task-box-reward"><Coins size={14}/> 30 BEX <i>·</i> <Gift size={13}/> 1 mystery box</span>
+        </div>
+        <button className="action-task-button withdraw-button task-cta" disabled={watchingAd||(adStats?.dailyViews||0)>=3} onClick={onWatchAd}>{watchingAd?"Loading…":(adStats?.dailyViews||0)>=3?"Daily limit reached":adCooldown>0?"Wait":"Watch ad"}</button>
       </article>
       {[
         {label:"Follow us on Facebook",detail:"Follow BOX EARN on Facebook.",Icon:Facebook,platform:"facebook",bex:30},
@@ -706,6 +713,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
 export default function App() {
   const [active,setActive]=useState("home");
   const [user,setUser]=useState(null);
+  const [onboardingOpen,setOnboardingOpen]=useState(false);
   const [stats,setStats]=useState(null);
   const [referralCampaign,setReferralCampaign]=useState(null);
   const [spinInfo,setSpinInfo]=useState(null);
@@ -742,7 +750,7 @@ export default function App() {
 
   async function refreshData() {
     const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop"),apiRequest("/api/spin")]);
-    setUser(results[0].user); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
+    setUser(results[0].user); setOnboardingOpen(!results[0].onboardingCompleted); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
   }
   useEffect(()=>{
     let live=true;
@@ -751,6 +759,7 @@ export default function App() {
         const auth=await authenticate();
         if(!live)return;
         setUser(auth.user);
+        setOnboardingOpen(!auth.onboardingCompleted);
         await refreshData();
       } catch(e) { if(live)setError(e.message||"Unable to connect."); }
       finally { if(live)setLoading(false); }
@@ -858,6 +867,7 @@ export default function App() {
   }
   async function watchAd() {
     if (watchingAd) return;
+    if ((adStats?.dailyViews||0)>=3) { setNotice("You have reached your limit of 3 rewarded ads today. Come back tomorrow."); return; }
     if (!hasMonetagZone) { setNotice("Rewarded ads are being configured. Please try again soon."); return; }
     if (adCooldown>0) { setNotice("Your next ad is available in "+Math.floor(adCooldown/60)+":"+String(adCooldown%60).padStart(2,"0")+"."); return; }
     setWatchingAd(true); setNotice("");
@@ -873,7 +883,7 @@ export default function App() {
         if((result.stats?.verifiedViews||0)>viewsBefore){verified=true;break;}
       }
       await refreshData();
-      setNotice(verified?"Your mystery box has been added!":"Your ad is awaiting confirmation. Your box will appear automatically once the view is verified.");
+      setNotice(verified?"30 BEX and 1 mystery box have been added to your account!":"Your ad is awaiting confirmation. Your 30 BEX and mystery box will be credited automatically once the view is verified.");
     } catch(e) {
       if(e?.status===429 || e?.code==="ad_cooldown") {
         const seconds=e.retryAfterSeconds||120;
@@ -881,6 +891,12 @@ export default function App() {
         setNotice("Please wait "+Math.ceil(seconds/60)+" minute(s) before watching another ad.");
       } else setNotice(e.message || "The ad could not be started. Please try again later.");
     } finally { setWatchingAd(false); }
+  }
+  async function finishOnboarding() {
+    await apiRequest("/api/onboarding/complete",{method:"POST",body:"{}"});
+    setOnboardingOpen(false);
+    setActive("airdrop");
+    window.setTimeout(()=>document.getElementById("bex-eligibility")?.scrollIntoView({behavior:"smooth",block:"start"}),180);
   }
   async function submitTask(taskId) {
     setSubmitting(taskId);
@@ -909,11 +925,12 @@ export default function App() {
     <header className="topbar"><Brand/></header>
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
-      {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
+      {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
+    {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
     {withdrawOpen&&<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>}

@@ -2479,3 +2479,40 @@
 .referral-share-error{margin:10px 0 0;color:#ffb8a5;font-size:10px;line-height:1.4}
 .referral-share-done{width:100%;min-height:40px;margin-top:13px;border:1px solid #3bc58b65;border-radius:10px;background:linear-gradient(110deg,#146d49,#0e5138);color:#f2fff5;font-size:11px;font-weight:900}
 @media(max-width:380px){.referral-share-dialog{padding:22px 13px 14px}.referral-share-step{grid-template-columns:32px minmax(0,1fr) auto;gap:7px;padding:9px}.referral-share-step-icon{width:32px;height:32px}.referral-share-step>button{padding:6px 7px;font-size:8px}}
+
+
+/* Premium BOX EARN story onboarding: existing artwork, Lucide icons and Framer Motion. */
+.box-onboarding{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 10%,#1d9a6130,transparent 43%),radial-gradient(ellipse at 50% 100%,#d9b66f12,transparent 38%),linear-gradient(155deg,#061b12 0%,#07130f 52%,#101a16 100%);color:#f5f8f3;}
+.box-onboarding:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background:repeating-radial-gradient(ellipse at 50% 42%,transparent 0 27px,#39a66c18 28px 29px,transparent 30px 57px);}
+.box-onboarding-top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;z-index:2;}
+.box-onboarding-top img{width:112px;height:34px;object-fit:contain;object-position:left center;}
+.box-onboarding-top span,.box-onboarding-eyebrow{color:#d9c58e;font-size:9px;font-weight:900;letter-spacing:1.35px;}
+.box-onboarding-progress{position:absolute;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2;}
+.box-onboarding-progress i{width:19px;height:4px;border-radius:5px;background:#ffffff25;transition:background .25s,width .25s;}
+.box-onboarding-progress i.is-active{width:29px;background:linear-gradient(90deg,#31d28a,#e3bf78);}
+.box-onboarding-scene{position:relative;z-index:1;width:min(100%,430px);margin:62px auto 42px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.box-onboarding-scene h1{max-width:390px;margin:9px 0 10px;color:#f8f7ed;font:850 clamp(27px,7vw,36px)/1.08 Manrope,system-ui,sans-serif;letter-spacing:-1.05px;text-wrap:balance;text-shadow:0 4px 28px #0007;}
+.box-onboarding-scene>p{max-width:355px;margin:0 auto;color:#c2d0c6;font-size:13px;line-height:1.65;text-wrap:pretty;}
+.box-onboarding-art{position:relative;width:min(100%,350px);height:clamp(180px,34vh,285px);display:grid;place-items:center;margin:13px auto 12px;isolation:isolate;}
+.box-onboarding-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 25px #0008);}
+.box-onboarding-art-glow{position:absolute;z-index:-1;left:17%;right:17%;bottom:9%;height:35%;border-radius:50%;background:#d9b66f32;filter:blur(36px);}
+.box-onboarding-reward-spark{position:absolute;right:16%;top:12%;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e5c98280;border-radius:15px;background:#143c29;color:#e8cf91;box-shadow:0 0 30px #d9b66f3a;}
+.box-onboarding-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;margin:20px 0 17px;}
+.box-onboarding-rewards>div{min-width:0;min-height:91px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:11px 5px;border:1px solid #d9b66f4a;border-radius:15px;background:linear-gradient(155deg,#1b3828e8,#101e17ed);box-shadow:inset 0 1px #ffffff12,0 12px 28px #0003;}
+.box-onboarding-rewards svg{width:22px;height:22px;color:#e4c783;stroke-width:1.8;}
+.box-onboarding-rewards b{color:#fff5d8;font-size:15px;font-weight:950;white-space:nowrap;}
+.box-onboarding-rewards small{color:#9fb7a7;font-size:9px;line-height:1.3;}
+.box-onboarding-generic-gift{grid-column:1/-1;}
+.box-onboarding-generic-gift b{font-size:13px;}
+.box-onboarding-cta{width:min(100%,360px);min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:13px 20px;border:1px solid #f1d895;border-radius:14px;background:linear-gradient(105deg,#f2d58e 0%,#d8ad5b 55%,#f0d18a 100%);color:#172014;font-size:13px;font-weight:950;letter-spacing:.1px;box-shadow:0 10px 28px #d9b66f30,inset 0 1px #fff9;transition:transform .18s,filter .18s;}
+.box-onboarding-cta:active{transform:scale(.985);filter:brightness(.96);}
+.box-onboarding-cta:disabled{opacity:.7;}
+.box-onboarding-action-icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;margin:21px 0 1px;}
+.box-onboarding-action-icons span{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 5px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08;color:#e6d39e;}
+.box-onboarding-action-icons svg{width:22px;height:22px;stroke-width:1.8;}
+.box-onboarding-action-icons b{color:#c5d4c9;font-size:9px;text-align:center;}
+.box-onboarding-step-note{position:absolute;bottom:calc(11px + env(safe-area-inset-bottom));left:18px;right:18px;z-index:2;display:flex;justify-content:space-between;color:#81998a;font-size:8px;font-weight:850;letter-spacing:1px;}
+.box-onboarding-error{margin:12px 0 0!important;color:#ffb9a9!important;font-size:11px!important;}
+@media(max-height:700px){.box-onboarding-scene{margin-top:56px;margin-bottom:38px}.box-onboarding-art{height:clamp(145px,29vh,205px);margin:8px auto}.box-onboarding-scene h1{font-size:27px}.box-onboarding-scene>p{font-size:12px}.box-onboarding-rewards{margin:13px 0 9px}.box-onboarding-rewards>div{min-height:77px}.box-onboarding-cta{min-height:47px;margin-top:14px}}
+@media(max-width:360px){.box-onboarding{padding-inline:13px}.box-onboarding-top{left:13px;right:13px}.box-onboarding-scene h1{font-size:26px}.box-onboarding-scene>p{font-size:11px}.box-onboarding-rewards{gap:5px}.box-onboarding-rewards b{font-size:13px}.box-onboarding-rewards small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.box-onboarding *{scroll-behavior:auto!important;transition:none!important}}
