@@ -543,8 +543,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
           <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
           <div className="daily-spin-reel-surround"><div className="daily-spin-reel-grid daily-spin-machine-grid">
             {Array.from({length:3},(_,col)=><div className="daily-spin-cell-frame daily-spin-reel-column-frame" key={col}><DailySpinReel column={col} symbols={reelStrips[col]} reelRef={node=>{reelRefs.current[col]=node;}}/></div>)}
-          </div></div>
-          <div className="daily-spin-payline" aria-hidden="true"/>
+          </div><div className="daily-spin-payline" aria-hidden="true"/></div>
           <div className="daily-spin-machine-caption"><span>3 REELS · 1 CHANCE</span><span>GOOD LUCK</span></div>
           <div className="daily-spin-cabinet-foot"><span><i/> PRIZE LINE</span><button type="button" onClick={onToggleSound} disabled={slotSpinning||spinning} aria-label={soundOn?"Mute slot machine sound":"Enable slot machine sound"}>{soundOn?<Volume2 size={14}/>:<VolumeX size={14}/>} SOUND {soundOn?"ON":"OFF"}</button></div>
         </div>
