@@ -214,9 +214,10 @@ async function telegramWebhook(request, env) {
       }
     }
 
+    const recipientFirstName = String(message.from?.first_name || "there").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const referralCaption = referralInviterName
-      ? `<b>🎁 ${referralInviterName} saved a gift for you! 💚</b>\n\nHey ${String(message.from?.first_name || "there").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}, your friend wants you in on the BOX EARN fun! Earn <b>BEX &amp; GRAM</b>, unwrap mystery boxes and spin daily for exciting prizes. 🎰\n\n👥 Join your friend, invite your own FRENDS and share even more gifts together.\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎁 Your first gift is waiting. Tap below to open BOX EARN! 🚀`
-      : "<b>🎁 Welcome to BOX EARN! 💚</b>\n\n🔥 Your season of rewards starts here! Earn <b>BEX &amp; GRAM</b>, unlock mystery boxes and spin daily for exciting prizes! 🎰\n\n👥 Invite your <b>FRENDS</b>, earn together and share the gifts! 🎁\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎄 Earn more, share more, and let the gifts keep coming! 🚀";
+      ? `<b>🎁 ${referralInviterName} saved a gift for you! 💚</b>\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn <b>BEX &amp; GRAM</b>, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`
+      : `<b>🎁 Welcome to BOX EARN! 💚</b>\n\nHey ${recipientFirstName}! Earn <b>BEX &amp; GRAM</b>, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
     const replyMarkup = {
       inline_keyboard: [[{
         text: "🎁 Open BOX EARN",
