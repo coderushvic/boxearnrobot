@@ -3981,3 +3981,43 @@
 }
 
 /* Keep the paired home notices and greeting styles in the same deploy revision. */
+
+
+/* Snapshot confirmations: use clear, unmistakable green checkmarks for completed requirements. */
+.airdrop-page .eligibility-redesign-item.complete .eligibility-number{
+  display:grid;
+  place-items:center;
+  border:1px solid #55e6a0!important;
+  border-radius:50%;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+  box-shadow:0 0 0 3px #31d28a18,0 3px 10px #31d28a22;
+}
+.airdrop-page .eligibility-redesign-item.complete .eligibility-number svg{
+  width:15px;
+  height:15px;
+  stroke:#052719;
+  stroke-width:3;
+}
+.airdrop-page .snapshot-referral-checks.compact>div.is-done>span{
+  display:grid;
+  place-items:center;
+  border:1px solid #55e6a0;
+  border-radius:50%;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+}
+.airdrop-page .snapshot-referral-checks.compact>div.is-done>span svg{
+  width:10px;
+  height:10px;
+  stroke:#052719;
+  stroke-width:3;
+}
+.airdrop-page .eligibility-final-state.compact.ready>svg{
+  flex:none;
+  padding:2px;
+  border-radius:50%;
+  background:#36d98f;
+  color:#052719;
+  stroke-width:3;
+}
