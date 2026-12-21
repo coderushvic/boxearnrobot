@@ -2967,3 +2967,156 @@
   .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol svg,
   .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol img {width:24px;height:24px;}
 }
+
+
+/* Daily Spin cabinet geometry correction: three independent vertical reels,
+   with the prize line anchored to the actual reel window. */
+.daily-spin-page{
+  height:100%;
+  min-height:0;
+  padding:clamp(6px,1.2vh,11px) clamp(10px,3vw,18px) 7px;
+  overflow:hidden;
+}
+.daily-spin-page-panel{
+  height:100%;
+  min-height:0;
+  justify-content:space-between;
+  gap:clamp(5px,1vh,9px);
+  overflow:hidden;
+}
+.daily-spin-page-header{
+  flex:0 0 auto;
+  min-height:46px;
+}
+.daily-spin-page-panel .daily-spin-dialog-head{
+  flex:0 0 auto;
+  padding:0 12px;
+}
+.daily-spin-page-panel .daily-spin-dialog-head h2{
+  margin:2px 0 0;
+}
+.daily-spin-page-panel .daily-spin-dialog-availability{
+  margin-top:5px!important;
+}
+.daily-spin-page-panel .daily-spin-machine-frame{
+  box-sizing:border-box;
+  width:min(100%,440px);
+  flex:1 1 0!important;
+  min-height:270px;
+  max-height:none!important;
+  margin:0 auto!important;
+  padding:10px!important;
+  display:flex;
+  flex-direction:column;
+  justify-content:stretch;
+  gap:0;
+  overflow:hidden;
+}
+.daily-spin-page-panel .daily-spin-cabinet-head{
+  flex:0 0 auto;
+  min-height:27px;
+  margin:0 2px 7px;
+  padding:0 2px 6px;
+}
+.daily-spin-page-panel .daily-spin-reel-surround{
+  position:relative;
+  flex:1 1 auto;
+  min-height:184px;
+  display:flex;
+  align-items:stretch;
+  overflow:hidden;
+  padding:6px;
+}
+.daily-spin-page-panel .daily-spin-reel-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+  grid-auto-flow:column;
+  align-items:stretch;
+  width:100%;
+  height:100%;
+  min-height:0;
+  gap:5px;
+  padding:5px;
+}
+.daily-spin-page-panel .daily-spin-reel-column-frame{
+  display:block;
+  width:100%;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none;
+  overflow:hidden;
+  align-self:stretch;
+}
+.daily-spin-page-panel .daily-spin-reel-column{
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+.daily-spin-page-panel .daily-spin-reel-track{
+  width:100%;
+  min-height:0;
+  gap:5px;
+}
+.daily-spin-page-panel .daily-spin-reel-track-cell{
+  box-sizing:border-box;
+  height:58px;
+  min-height:58px;
+  flex:0 0 58px;
+}
+.daily-spin-page-panel .daily-spin-payline{
+  position:absolute;
+  z-index:4;
+  top:50%;
+  left:8px;
+  right:8px;
+  height:2px;
+  transform:translateY(-50%);
+  pointer-events:none;
+}
+.daily-spin-page-panel .daily-spin-machine-caption{
+  flex:0 0 auto;
+  margin:7px 3px 0;
+}
+.daily-spin-page-panel .daily-spin-cabinet-foot{
+  flex:0 0 auto;
+  margin:7px 2px 0;
+  padding-top:6px;
+}
+.daily-spin-page-panel .daily-spin-result{
+  flex:0 0 auto;
+  width:min(100%,440px);
+  margin:0 auto!important;
+}
+.daily-spin-page-panel .daily-spin-action{
+  flex:0 0 auto;
+  min-height:44px!important;
+  height:44px!important;
+}
+.daily-spin-page-panel .daily-spin-dialog-countdown{
+  flex:0 0 auto;
+  margin:0!important;
+}
+.daily-spin-page-panel .daily-spin-footer{
+  flex:0 0 auto;
+  margin:0!important;
+  padding:0 0 1px;
+}
+@media(max-height:680px){
+  .daily-spin-page-panel{gap:5px;}
+  .daily-spin-page-header{min-height:40px;}
+  .daily-spin-page-panel .daily-spin-machine-frame{min-height:250px;padding:8px!important;}
+  .daily-spin-page-panel .daily-spin-reel-surround{min-height:174px;padding:5px;}
+  .daily-spin-page-panel .daily-spin-reel-track-cell{height:54px;min-height:54px;flex-basis:54px;}
+  .daily-spin-page-panel .daily-spin-action{min-height:39px!important;height:39px!important;}
+}
+@media(max-width:390px){
+  .daily-spin-page{padding-left:9px;padding-right:9px;}
+  .daily-spin-page-panel .daily-spin-machine-frame{padding:8px!important;}
+  .daily-spin-page-panel .daily-spin-cabinet-brand{font-size:8px;letter-spacing:.7px;}
+  .daily-spin-page-panel .daily-spin-reel-grid{gap:4px;padding:4px;}
+  .daily-spin-page-panel .daily-spin-reel-track-cell{height:58px;min-height:58px;flex-basis:58px;}
+  .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol svg,
+  .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol img{width:25px;height:25px;}
+}
