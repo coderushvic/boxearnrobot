@@ -319,7 +319,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
         <button type="button" className="referral-share-done" onClick={()=>setShareOpen(false)}>Done</button>
       </section>
-    </div>}
+    </div>,document.body)}
     {walletModalOpen&&<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>{if(!savingWallet)setWalletModalOpen(false);}}>
       <form className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-wallet-title" onSubmit={submitSnapshotWallet} onClick={e=>e.stopPropagation()}>
         <button type="button" className="snapshot-wallet-close" aria-label="Close wallet submission" onClick={()=>setWalletModalOpen(false)} disabled={savingWallet}><X size={18}/></button>
