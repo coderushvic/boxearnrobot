@@ -761,10 +761,10 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   const referralSharingComplete=Boolean(airdrop?.telegramShared&&airdrop?.socialShared);
   const referralRequirementComplete=referralSharingComplete&&(airdrop?.referralCount||0)>=2;
   const requirements=[
-    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel."},
-    {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Add “BOX EARN” to your Telegram first or last name.'},
-    {key:"walletSubmitted",number:"03",title:"Submit your TON wallet",detail:"Submit a TON wallet address you control."},
-    {key:"referralRequirement",number:"04",title:"Share and invite 2 friends",detail:"Share once on Telegram, once on another social app, then get 2 friends to join.",count:true}
+    {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join the official Telegram channel."},
+    {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Add “BOX EARN” to your first or last name.'},
+    {key:"walletSubmitted",number:"03",title:"Submit your TON wallet",detail:"Submit a TON wallet you control."},
+    {key:"referralRequirement",number:"04",title:"Share and invite 2 FRENDS",detail:"Share on Telegram + another social app; invite 2 FRENDS.",count:true}
   ];
   const completed=requirements.filter(item=>item.key==="referralRequirement"?referralRequirementComplete:Boolean(airdrop?.[item.key])).length;
   return <div className="page-content subpage airdrop-page">
@@ -801,24 +801,29 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
     </section>
     <section className="eligibility-redesign" id="bex-eligibility">
-      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 by 30 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
+      <div className="eligibility-redesign-head">
+        <div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Snapshot eligibility</h2><p>4 steps · Snapshot 30 December 2026</p></div>
+        <div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div>
+      </div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
       <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?referralRequirementComplete:Boolean(airdrop?.[item.key]);
         return <article className={"eligibility-redesign-item "+(done?"complete":"")} key={item.key}>
-          <div className="eligibility-number" aria-label={done?"Completed":"Not completed"}>{done?<Check size={17}/>:<span aria-hidden="true"/>}</div>
-          <div className="eligibility-item-main"><div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"COMPLETED":"REQUIRED"}</span></div><p>{item.detail}</p>
-            {item.count&&<><div className="snapshot-referral-checks">
-              <div className={airdrop?.telegramShared?"is-done":""}><span>{airdrop?.telegramShared?<Check size={12}/>:<Send size={12}/>}</span><b>Telegram friends</b><small>{airdrop?.telegramShared?"Share confirmed":"Share required"}</small></div>
-              <div className={airdrop?.socialShared?"is-done":""}><span>{airdrop?.socialShared?<Check size={12}/>:<Megaphone size={12}/>}</span><b>Other social app</b><small>{airdrop?.socialShared?"Share confirmed":"Share required"}</small></div>
-              <div className={(airdrop?.referralCount||0)>=2?"is-done":""}><span><Users size={12}/></span><b>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</b><small>Joined through your link</small></div>
-            </div></>}
-
+          <div className="eligibility-number" aria-label={done?"Completed":"Not completed"}>{done?<Check size={15}/>:item.number}</div>
+          <div className="eligibility-item-main">
+            <div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"DONE":"REQUIRED"}</span></div>
+            <p>{item.detail}</p>
+            {item.count&&<div className="snapshot-referral-checks compact">
+              <div className={airdrop?.telegramShared?"is-done":""}><span>{airdrop?.telegramShared?<Check size={10}/>:<Send size={10}/>}</span><b>Telegram</b><small>{airdrop?.telegramShared?"Shared":"Share"}</small></div>
+              <div className={airdrop?.socialShared?"is-done":""}><span>{airdrop?.socialShared?<Check size={10}/>:<Megaphone size={10}/>}</span><b>Other app</b><small>{airdrop?.socialShared?"Shared":"Share"}</small></div>
+              <div className={(airdrop?.referralCount||0)>=2?"is-done":""}><span><Users size={10}/></span><b>{Math.min(airdrop?.referralCount||0,2)}/2 FRENDS</b><small>Joined</small></div>
+            </div>}
           </div>
         </article>;
       })}</div>
-      <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
-      <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong><Coins size={20} className="bex-reward-coin"/>560 BEX <i>·</i> 3 boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Your 560 BEX + 3 mystery boxes bonus has been credited.":"Complete all 4 checkpoints to qualify for this reward."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Review eligibility requirements <ArrowRight size={17}/></button>
+      <div className={"eligibility-final-state compact "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={16}/>:<ShieldCheck size={16}/>}<b>{completed===4?"You're eligible for the snapshot.":"Complete the remaining steps to qualify."}</b></div>
+      <div className="snapshot-completion-reward compact"><div><span className="eyebrow">SNAPSHOT REWARD</span><strong><Coins size={17} className="bex-reward-coin"/> 560 BEX <i>·</i> 3 boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Reward credited.":"Earn this when all 4 steps are complete."}</p></div><span className="snapshot-reward-gift"><Gift size={19}/></span></div>
+      <button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Complete checklist <ArrowRight size={16}/></button>
     </section>
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
   </div>;
