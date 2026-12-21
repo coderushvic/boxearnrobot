@@ -2833,3 +2833,22 @@
   .daily-spin-page-header {gap:5px}
   .daily-spin-page-mark {width:32px;height:32px}
 }
+
+
+/* The Boxes content is replaced entirely while Daily Spin is open. */
+.boxes-page.is-daily-spin {
+  width:100%!important;
+  max-width:590px!important;
+  height:calc(100dvh - 68px - 75px - env(safe-area-inset-bottom,0px))!important;
+  min-height:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.boxes-page.is-daily-spin .daily-spin-page {
+  height:100%!important;
+  min-height:0!important;
+  padding:12px 16px 10px!important;
+}
+@media(max-height:720px) {
+  .boxes-page.is-daily-spin .daily-spin-page {padding-top:6px!important;padding-bottom:5px!important}
+}
