@@ -440,10 +440,10 @@ async function api(request, env) {
       WHERE NOT EXISTS (
         SELECT 1 FROM ad_sessions
         WHERE telegram_id = ?
-          AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-2 minutes')
+          AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-25 minutes')
       )`).bind(ymid, uid, uid).run();
     if (!created.meta?.changes) {
-      const cooldown = await env.DB.prepare(`SELECT MAX(0, CAST((julianday(MAX(created_at)) + (2.0 / 1440) - julianday('now')) * 86400 AS INTEGER)) AS remaining
+      const cooldown = await env.DB.prepare(`SELECT MAX(0, CAST((julianday(MAX(created_at)) + (25.0 / 1440) - julianday('now')) * 86400 AS INTEGER)) AS remaining
         FROM ad_sessions WHERE telegram_id = ?`).bind(uid).first();
       return json({ ok: false, error: { code: "ad_cooldown", message: "Please wait before watching another ad." }, retryAfterSeconds: Math.max(1, cooldown?.remaining || 1) }, 429);
     }
@@ -458,7 +458,7 @@ async function api(request, env) {
     ]);
     const views = stats?.verified_ad_views || 0;
     const remaining = lastSession?.created_at
-      ? Math.max(0, Math.ceil((Date.parse(lastSession.created_at) + 120000 - Date.now()) / 1000))
+      ? Math.max(0, Math.ceil((Date.parse(lastSession.created_at) + 1500000 - Date.now()) / 1000))
       : 0;
     const dailyAdsUsed=dailyAds?.total||0;
     const verifiedToday=dailyViews?.total||0;
