@@ -900,7 +900,7 @@ export default function App() {
         setAdCooldown(seconds);
         setNotice("Please wait "+Math.ceil(seconds/60)+" minute(s) before watching another ad.");
       } else setNotice(e.message || "The ad could not be started. Please try again later.");
-    } finally { setWatchingAd(false); }
+    } finally { try { await refreshData(); } catch {} setWatchingAd(false); }
   }
   async function finishOnboarding() {
     await apiRequest("/api/onboarding/complete",{method:"POST",body:"{}"});
