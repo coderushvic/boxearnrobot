@@ -729,7 +729,9 @@ async function ensureTelegramWebhook(env) {
   if (!infoResponse.ok || !info?.ok) {
     throw new Error(info?.description || "Telegram getWebhookInfo failed.");
   }
-  if (info.result?.url === webhookUrl) {
+  const allowedUpdates = info.result?.allowed_updates;
+  const receivesMessages = !Array.isArray(allowedUpdates) || allowedUpdates.includes("message");
+  if (info.result?.url === webhookUrl && receivesMessages) {
     return { ok: true, configured: true, changed: false, pendingUpdateCount: info.result.pending_update_count || 0 };
   }
   const setResponse = await fetch(apiBase + "setWebhook", {
