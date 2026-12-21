@@ -10,6 +10,8 @@ main{width:min(100%,620px);margin:32px auto;padding:24px;border:1px solid #e3bf7
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.brand img{width:155px;height:52px;object-fit:contain;object-position:left}.tag{display:inline-flex;padding:6px 9px;border:1px solid #31d28a40;border-radius:99px;color:#91e8b5;font-size:10px;font-weight:800;letter-spacing:.8px}
 h1{margin:0 0 8px;font-size:25px}p{color:#aebdb5;font-size:13px;line-height:1.6}.field{display:block;margin:18px 0;color:#cdd8d1;font-size:12px;font-weight:700}.field input,.field textarea{display:block;width:100%;margin-top:8px;padding:13px;border:1px solid #ffffff22;border-radius:11px;background:#091019;color:#fff;font:inherit;font-weight:500;outline:none}.field textarea{min-height:125px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#31d28a}
 .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button{min-height:44px;padding:0 17px;border:0;border-radius:11px;background:linear-gradient(110deg,#168e59,#31d28a);color:#06140d;font-size:12px;font-weight:900;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{border:1px solid #ffffff22;background:#ffffff08;color:#d9e4dc}.status{min-height:22px;margin-top:15px;color:#a5e7bd;font-size:12px}.status.error{color:#ff9c9c}.history{margin-top:28px;border-top:1px solid #ffffff16;padding-top:20px}.history h2{font-size:16px}.item{padding:13px 0;border-bottom:1px solid #ffffff12}.item b{display:block;font-size:12px}.item span{display:block;margin-top:5px;color:#b6c2bb;font-size:12px;line-height:1.5}.item small{display:block;margin-top:7px;color:#81918a;font-size:10px}
+
+.task-admin .task-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #ffffff12}.task-admin .task-row:last-child{border-bottom:0}.task-admin .task-copy{min-width:0}.task-admin .task-copy b{display:block;font-size:12px}.task-admin .task-copy span{display:block;margin-top:4px;color:#93a59a;font-size:11px}.task-admin .task-state{flex:none;color:#a8e8bd;font-size:10px;font-weight:800}.task-admin .task-state.off{color:#a9b2ad}.task-admin .task-toggle{min-height:34px;padding:0 12px;font-size:10px}.task-admin .task-toggle.off{background:#ffffff10;border:1px solid #ffffff24;color:#e4eee7}
 </style>
 </head>
 <body>
@@ -23,6 +25,8 @@ h1{margin:0 0 8px;font-size:25px}p{color:#aebdb5;font-size:13px;line-height:1.6}
 <div class="actions"><button id="send" type="button">Send to all members</button><button id="history" class="secondary" type="button">Refresh history</button></div>
 <div id="status" class="status" role="status"></div>
 <section class="history"><h2>Recent announcements</h2><div id="items"><p>Enter your admin key and refresh to view announcement history.</p></div></section>
+
+<section class="history task-admin"><h2>Social task visibility</h2><p>Activate a task to show it in BOX EARN. Inactive tasks stay hidden.</p><div class="actions"><button id="refreshTasks" class="secondary" type="button">Refresh tasks</button></div><div id="taskItems"><p>Enter your admin key and refresh tasks.</p></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -32,5 +36,27 @@ async function loadHistory(){if(!$("secret").value.trim()){status("Enter your ad
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("send").addEventListener("click",async()=>{const title=$("title").value.trim(),body=$("body").value.trim();if(!$("secret").value.trim()||!title||!body){status("Enter your admin key, a title and a message.",true);return}if(!confirm("Send this announcement to every registered BOX EARN member?"))return;const button=$("send");button.disabled=true;button.textContent="Sending…";try{const r=await fetch("/api/admin/notifications/send",{method:"POST",headers:{authorization:auth(),"content-type":"application/json"},body:JSON.stringify({title,body})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error?.message||"Announcement could not be sent.");status("Announcement sent to "+d.recipientCount+" members.");$("title").value="";$("body").value="";await loadHistory()}catch(e){status(e.message,true)}finally{button.disabled=false;button.textContent="Send to all members"}});
 $("history").addEventListener("click",loadHistory);
+
+const socialTaskIds=["facebook-follow","youtube-subscribe","instagram-follow"];
+async function loadTasks(){
+ if(!$("secret").value.trim()){status("Enter your admin access key first.",true);return}
+ try{
+  const r=await fetch("/api/admin/tasks",{headers:{authorization:auth()}});const d=await r.json();
+  if(!r.ok||!d.ok)throw Error(d.error?.message||"Could not load tasks.");
+  const tasks=(d.tasks||[]).filter(task=>socialTaskIds.includes(task.id));
+  $("taskItems").innerHTML=tasks.length?tasks.map(task=>'<div class="task-row"><div class="task-copy"><b>'+escapeHtml(task.title)+'</b><span>'+escapeHtml(task.description)+'</span></div><span class="task-state '+(task.active?'':'off')+'">'+(task.active?'VISIBLE':'HIDDEN')+'</span><button class="task-toggle '+(task.active?'off':'')+'" type="button" data-task="'+escapeHtml(task.id)+'" data-active="'+(task.active?'1':'0')+'">'+(task.active?'Hide':'Activate')+'</button></div>').join(""):"<p>No social tasks found.</p>";
+  $("taskItems").querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>setTaskActive(button.dataset.task,button.dataset.active!=="1",button)));
+ }catch(e){status(e.message,true)}
+}
+async function setTaskActive(id,active,button){
+ if(button)button.disabled=true;
+ try{
+  const r=await fetch("/api/admin/tasks/status",{method:"POST",headers:{authorization:auth(),"content-type":"application/json"},body:JSON.stringify({id,active})});const d=await r.json();
+  if(!r.ok||!d.ok)throw Error(d.error?.message||"Could not update task.");
+  status(active?"Task activated and visible in BOX EARN.":"Task hidden from BOX EARN.");
+  await loadTasks();
+ }catch(e){status(e.message,true);if(button)button.disabled=false}
+}
+$("refreshTasks").addEventListener("click",loadTasks);
 </script>
 </body></html>
