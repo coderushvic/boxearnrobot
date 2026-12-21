@@ -470,7 +470,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   </div>;
 }
 
-function InvitePage({ user, stats, referrals, campaign }) {
+function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const [copied,setCopied]=useState(false);
   const [showLegendInfo,setShowLegendInfo]=useState(false);
   const link=user?.referralLink||"";
@@ -497,8 +497,8 @@ function InvitePage({ user, stats, referrals, campaign }) {
       <p>Share your BOX EARN invite.</p>
       <div className="gifting-link-box"><Link2 size={17}/><span>{link||"Your invite link will appear here."}</span></div>
       <div className="gifting-share-buttons">
-        <button className="primary-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={17}/> Copied</>:<><Copy size={17}/> Copy invite</>}</button>
-        <button className="gifting-telegram-button" disabled={!link} onClick={()=>{if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener,noreferrer");}}><Send size={17}/> Send to FRENDS</button>
+        <button className="primary-button" disabled={!link} onClick={()=>onNavigate?.("airdrop")}><Gift size={17}/> Share a gift</button>
+        <button className="gifting-telegram-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={17}/> Copied</>:<><Copy size={17}/> Copy invite</>}</button>
       </div>
       <div className="gifting-promise"><Gift size={15}/> Your FRENDS can earn BEX and open mystery boxes.</div>
     </section>
@@ -576,6 +576,38 @@ function ProfilePage({ user, onWithdraw }) {
 
 function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   const [now,setNow]=useState(Date.now());
+  const [shareOpen,setShareOpen]=useState(false);
+  const [shareLaunch,setShareLaunch]=useState("");
+  const [shareBusy,setShareBusy]=useState("");
+  const [shareError,setShareError]=useState("");
+  const referralLink=user?.referralLink||"";
+  const referralShareText="🎁 I've saved a gift for you! Join me on BOX EARN and let's earn BEX & GRAM, open mystery boxes and spin for prizes together. Come share the gifts with me! 💚";
+  const telegramShareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(referralShareText);
+  function launchTelegramShare(){
+    if(!referralLink)return;
+    setShareError("");setShareLaunch("telegram");
+    try{if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(telegramShareUrl);else window.open(telegramShareUrl,"_blank","noopener,noreferrer");}
+    catch{setShareError("Telegram could not be opened. Please try again.");}
+  }
+  async function launchSocialShare(){
+    if(!referralLink)return;
+    setShareError("");setShareLaunch("");
+    try{
+      if(typeof navigator.share!=="function"){setShareError("Your browser does not support the social share sheet. Copy your invite link and share it in another app.");return;}
+      await navigator.share({title:"A gift from BOX EARN",text:referralShareText,url:referralLink});
+      setShareLaunch("social");
+    }catch(error){if(error?.name!=="AbortError")setShareError(error?.message||"Could not open the social share sheet.");}
+  }
+  async function confirmShare(platform){
+    if(shareBusy)return;
+    setShareBusy(platform);setShareError("");
+    try{
+      const result=await apiRequest("/api/airdrop/share-confirmation",{method:"POST",body:JSON.stringify({platform})});
+      onAirdropUpdate?.(previous=>({...previous,...(result.shareStatus||{}),eligible:Boolean(result.eligible),referralCount:result.referralCount??previous?.referralCount??0}));
+      setShareLaunch("");
+    }catch(error){setShareError(error.message||"Could not save your share confirmation.");}
+    finally{setShareBusy("");}
+  }
   useEffect(()=>{
     const timer=window.setInterval(()=>setNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
@@ -583,13 +615,15 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   const snapshotAt=Date.parse("2026-12-30T00:00:00+01:00");
   const total=Math.max(0,snapshotAt-now);
   const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
+  const referralSharingComplete=Boolean(airdrop?.telegramShared&&airdrop?.socialShared);
+  const referralRequirementComplete=referralSharingComplete&&(airdrop?.referralCount||0)>=2;
   const requirements=[
     {key:"channelJoined",number:"01",title:"Join the official BOX EARN channel",detail:"Join our official Telegram channel."},
     {key:"profileNameValid",number:"02",title:"Update your Telegram profile name",detail:'Add “BOX EARN” to your Telegram first or last name.'},
     {key:"walletSubmitted",number:"03",title:"Submit your TON wallet",detail:"Submit a TON wallet address you control."},
-    {key:"referralRequirement",number:"04",title:"Bring at least 2 friends",detail:"Invite 2 friends with your link.",count:true}
+    {key:"referralRequirement",number:"04",title:"Share and invite 2 friends",detail:"Share once on Telegram, once on another social app, then get 2 friends to join.",count:true}
   ];
-  const completed=requirements.filter(item=>item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key])).length;
+  const completed=requirements.filter(item=>item.key==="referralRequirement"?referralRequirementComplete:Boolean(airdrop?.[item.key])).length;
   return <div className="page-content subpage airdrop-page">
     <header className="airdrop-page-heading"><span className="airdrop-page-mark"><AirdropIcon size={43}/></span><div><span className="eyebrow">BOX EARN · BEX CAMPAIGN</span><h1>Your BEX Airdrop<span className="green-dot">.</span></h1><p>Complete the checklist before snapshot day.</p></div></header>
     <section className="snapshot-feature">
@@ -627,11 +661,15 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 by 30 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
       <div className="eligibility-redesign-list">{requirements.map(item=>{
-        const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
+        const done=item.key==="referralRequirement"?referralRequirementComplete:Boolean(airdrop?.[item.key]);
         return <article className={"eligibility-redesign-item "+(done?"complete":"")} key={item.key}>
           <div className="eligibility-number" aria-label={done?"Completed":"Not completed"}>{done?<Check size={17}/>:<span aria-hidden="true"/>}</div>
           <div className="eligibility-item-main"><div className="eligibility-item-title"><h3>{item.title}</h3><span>{done?"COMPLETED":"REQUIRED"}</span></div><p>{item.detail}</p>
-            {item.count&&<div className="referral-progress-note"><Users size={14}/><b>{Math.min(airdrop?.referralCount||0,2)} of 2 referrals recorded</b></div>}
+            {item.count&&<><div className="snapshot-referral-checks">
+              <div className={airdrop?.telegramShared?"is-done":""}><span>{airdrop?.telegramShared?<Check size={12}/>:<Send size={12}/>}</span><b>Telegram friends</b><small>{airdrop?.telegramShared?"Share confirmed":"Share required"}</small></div>
+              <div className={airdrop?.socialShared?"is-done":""}><span>{airdrop?.socialShared?<Check size={12}/>:<Megaphone size={12}/>}</span><b>Other social app</b><small>{airdrop?.socialShared?"Share confirmed":"Share required"}</small></div>
+              <div className={(airdrop?.referralCount||0)>=2?"is-done":""}><span><Users size={12}/></span><b>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</b><small>Joined through your link</small></div>
+            </div><button type="button" className="eligibility-inline-action" onClick={()=>{setShareError("");setShareLaunch("");setShareOpen(true);}}><Gift size={15}/>{referralSharingComplete?"View sharing status":"Share a gift"}</button></>}
 
           </div>
         </article>;
@@ -639,6 +677,27 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className={"eligibility-final-state "+(completed===4?"ready":"")}>{completed===4?<CheckCircle2 size={19}/>:<ShieldCheck size={19}/>}<div><b>{completed===4?"Your checklist is complete":"Your eligibility is not complete yet"}</b><p>{completed===4?"All 4 requirements completed.":"Complete the remaining requirements."}</p></div></div>
       <div className="snapshot-completion-reward"><div><span className="eyebrow">SNAPSHOT COMPLETION REWARD</span><strong><Coins size={20} className="bex-reward-coin"/>560 BEX <i>·</i> 3 boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Your 560 BEX + 3 mystery boxes bonus has been credited.":"Complete all 4 checkpoints to qualify for this reward."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div><button className="snapshot-complete-cta" type="button" onClick={()=>{onNavigate("tasks");window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}}>Review eligibility requirements <ArrowRight size={17}/></button>
     </section>
+    {shareOpen&&<div className="referral-share-backdrop" role="presentation" onClick={()=>setShareOpen(false)}>
+      <section className="referral-share-dialog" role="dialog" aria-modal="true" aria-labelledby="referral-share-title" onClick={event=>event.stopPropagation()}>
+        <button type="button" className="referral-share-close" aria-label="Close sharing steps" onClick={()=>setShareOpen(false)}><X size={19}/></button>
+        <span className="eyebrow">YOUR SNAPSHOT REFERRAL TASK</span>
+        <h2 id="referral-share-title">Share the gift twice.</h2>
+        <p className="referral-share-intro">Complete both sharing steps, then invite at least 2 friends to join BOX EARN using your personal link.</p>
+        <div className={"referral-share-step "+(airdrop?.telegramShared?"is-done":"")}>
+          <div className="referral-share-step-icon"><Send size={19}/></div><div className="referral-share-step-copy"><b>Share with Telegram friends</b><small>{airdrop?.telegramShared?"Telegram share confirmed":"Choose Telegram contacts or channels."}</small></div>
+          {airdrop?.telegramShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchTelegramShare}>Share <ArrowUpRight size={14}/></button>}
+          {!airdrop?.telegramShared&&shareLaunch==="telegram"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="telegram"} onClick={()=>confirmShare("telegram")}>{shareBusy==="telegram"?"Saving…":"I've shared"}</button>}
+        </div>
+        <div className={"referral-share-step "+(airdrop?.socialShared?"is-done":"")}>
+          <div className="referral-share-step-icon social"><Megaphone size={19}/></div><div className="referral-share-step-copy"><b>Share on another social app</b><small>{airdrop?.socialShared?"Social share confirmed":"Choose WhatsApp, Facebook, Instagram or X."}</small></div>
+          {airdrop?.socialShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchSocialShare}>Choose app <ArrowUpRight size={14}/></button>}
+          {!airdrop?.socialShared&&shareLaunch==="social"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="social"} onClick={()=>confirmShare("social")}>{shareBusy==="social"?"Saving…":"I've shared"}</button>}
+        </div>
+        <div className="referral-share-progress"><Users size={16}/><span><b>{Math.min(airdrop?.referralCount||0,2)} / 2 friends joined</b><small>Friends must open BOX EARN through your referral link.</small></span></div>
+        {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
+        <button type="button" className="referral-share-done" onClick={()=>setShareOpen(false)}>Done</button>
+      </section>
+    </div>}
     <p className="airdrop-disclaimer">Eligibility does not guarantee a specific BEX allocation.</p>
   </div>;
 }
@@ -851,7 +910,7 @@ export default function App() {
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
       {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
-      {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign}/>}
+      {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
