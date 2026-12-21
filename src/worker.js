@@ -791,6 +791,9 @@ async function ensureTelegramWebhook(env) {
   }
   const webhookUrl = "https://boxearnrobot.switchgisty.workers.dev/api/webhooks/telegram";
   const apiBase = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/";
+  const settingsResponse = await fetch(apiBase + "setMySettings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ supports_inline_queries: true, inline_query_placeholder: "Send a BOX EARN gift" }) });
+  const settingsResult = await settingsResponse.json();
+  if (!settingsResponse.ok || !settingsResult?.ok) throw new Error(settingsResult?.description || "Telegram inline sharing could not be enabled.");
   const infoResponse = await fetch(apiBase + "getWebhookInfo");
   const info = await infoResponse.json();
   if (!infoResponse.ok || !info?.ok) {
