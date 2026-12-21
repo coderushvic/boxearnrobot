@@ -592,7 +592,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const qualified=stats?.qualified||0;
   const eligible=qualified>=10;
   const growthPartnerUnlocked=Boolean(stats?.growthPartnerUnlocked);
-  const growthProgress=Math.min(qualified,3);
+  const growthProgress=Math.min(qualified,10);
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
@@ -608,11 +608,11 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
     </header>
 
     <section className={"growth-partner-card "+(growthPartnerUnlocked?"is-unlocked":"")}>
-      <div className="growth-partner-card-top"><span><Users size={16}/> GROWTH PARTNER</span><b>{growthPartnerUnlocked?"UNLOCKED":"3 QUALIFIED FRENDS"}</b></div>
+      <div className="growth-partner-card-top"><span><Users size={16}/> GROWTH PARTNER</span><b>{growthPartnerUnlocked?"UNLOCKED":"10 QUALIFIED FRENDS"}</b></div>
       <h2>{growthPartnerUnlocked?"Your GRAM referrals are active":"Unlock GRAM on your referrals"}</h2>
-      <p>{growthPartnerUnlocked?"Your Growth Partner GRAM rewards are now active.":"Bring 3 FRENDS who each complete 2 verified earning actions to unlock your Growth Partner GRAM rewards."}</p>
-      <div className="growth-partner-progress"><i style={{width:(growthProgress/3*100)+"%"}}/></div>
-      <div className="growth-partner-foot"><span>{growthProgress} / 3 qualified FRENDS</span><strong>{growthPartnerUnlocked?"0.08 GRAM / FREND":"LOCKED"}</strong></div>
+      <p>{growthPartnerUnlocked?"Your Growth Partner GRAM rewards are now active.":"Bring 10 FRENDS who each complete 2 verified earning actions to unlock your Growth Partner GRAM rewards."}</p>
+      <div className="growth-partner-progress"><i style={{width:(growthProgress/10*100)+"%"}}/></div>
+      <div className="growth-partner-foot"><span>{growthProgress} / 10 qualified FRENDS</span><strong>{growthPartnerUnlocked?"0.08 GRAM / FREND":"LOCKED"}</strong></div>
     </section>
 
     <section className="gifting-share-panel">
