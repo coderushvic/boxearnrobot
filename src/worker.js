@@ -321,7 +321,7 @@ async function api(request, env) {
   const uid = String(user.id);
 
   if (path === "/api/ads/session" && request.method === "POST") {
-    const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
+    const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
     if ((daily?.total||0)>=3) return fail("You have reached the limit of 3 rewarded ads today.",429,"ad_daily_limit");
     const ymid = "be_" + uid + "_" + randomHex(16);
     const created = await env.DB.prepare(`INSERT INTO ad_sessions (ymid, telegram_id, expires_at)
@@ -339,17 +339,19 @@ async function api(request, env) {
     return json({ ok: true, ymid });
   }
   if (path === "/api/ads/stats" && request.method === "GET") {
-    const [stats, lastSession, daily] = await Promise.all([
+    const [stats, lastSession, dailyAds, dailyViews] = await Promise.all([
       env.DB.prepare("SELECT verified_ad_views FROM users WHERE telegram_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT MAX(created_at) AS created_at FROM ad_sessions WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first(),
       env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first()
     ]);
     const views = stats?.verified_ad_views || 0;
     const remaining = lastSession?.created_at
       ? Math.max(0, Math.ceil((Date.parse(lastSession.created_at) + 120000 - Date.now()) / 1000))
       : 0;
-    const dailyViews=daily?.total||0;
-    return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, dailyViews, dailyLimit:3, remainingAds:Math.max(0,3-dailyViews), cooldownRemainingSeconds: remaining } });
+    const dailyAdsUsed=dailyAds?.total||0;
+    const verifiedToday=dailyViews?.total||0;
+    return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, dailyViews:verifiedToday, dailyAdsUsed, dailyLimit:3, remainingAds:Math.max(0,3-dailyAdsUsed), cooldownRemainingSeconds: remaining } });
   }
   if (path === "/api/me" && request.method === "GET") {
     const [fresh,onboarding,welcomeGift] = await Promise.all([

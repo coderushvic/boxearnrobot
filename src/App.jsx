@@ -222,11 +222,11 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         <div className="action-task-copy">
           <div className="action-task-title"><b>Watch an ad</b><span className="coming-soon-pill">3 PER DAY</span></div>
           <p>Earn 30 BEX and 1 mystery box for every verified ad.</p>
-          <small className="ad-cooldown-label">Today: {Math.min(adStats?.dailyViews||0,3)} / 3 ads completed</small>
+          <small className="ad-cooldown-label">Today: {Math.min(adStats?.dailyAdsUsed||0,3)} / 3 ads used</small>
           {adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}
           <span className="task-box-reward"><Coins size={14}/> 30 BEX <i>·</i> <Gift size={13}/> 1 mystery box</span>
         </div>
-        <button className="action-task-button withdraw-button task-cta" disabled={watchingAd||(adStats?.dailyViews||0)>=3} onClick={onWatchAd}>{watchingAd?"Loading…":(adStats?.dailyViews||0)>=3?"Daily limit reached":adCooldown>0?"Wait":"Watch ad"}</button>
+        <button className="action-task-button withdraw-button task-cta" disabled={watchingAd||(adStats?.dailyAdsUsed||0)>=3} onClick={onWatchAd}>{watchingAd?"Loading…":(adStats?.dailyAdsUsed||0)>=3?"Daily limit reached":adCooldown>0?"Wait":"Watch ad"}</button>
       </article>
       {[
         {label:"Follow us on Facebook",detail:"Follow BOX EARN on Facebook.",Icon:Facebook,platform:"facebook",bex:30},
@@ -877,7 +877,7 @@ export default function App() {
   }
   async function watchAd() {
     if (watchingAd) return;
-    if ((adStats?.dailyViews||0)>=3) { setNotice("You have reached your limit of 3 rewarded ads today. Come back tomorrow."); return; }
+    if ((adStats?.dailyAdsUsed||0)>=3) { setNotice("You have reached your limit of 3 ads today. Come back tomorrow."); return; }
     if (!hasMonetagZone) { setNotice("Rewarded ads are being configured. Please try again soon."); return; }
     if (adCooldown>0) { setNotice("Your next ad is available in "+Math.floor(adCooldown/60)+":"+String(adCooldown%60).padStart(2,"0")+"."); return; }
     setWatchingAd(true); setNotice("");
