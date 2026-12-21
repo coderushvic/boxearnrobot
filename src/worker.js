@@ -185,7 +185,7 @@ async function answerTelegramInlineQuery(inlineQuery, env) {
     if (!emptyResponse.ok || !emptyResult?.ok) throw new Error(emptyResult?.description || "Telegram could not answer the inline invitation query.");
     return json({ ok: true, noAccount: true });
   }
-  const firstName = String(sender.first_name || "Your friend").trim().split(/\s+/)[0].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const firstName = String(inlineQuery.from?.first_name || sender.first_name || "Your friend").trim().split(/\s+/)[0].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const caption = "<b>🎁 " + firstName + " saved a gift for you! 💚</b>\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn <b>BEX &amp; GRAM</b>, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀";
   const animationUrl = "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif";
   const resultItem = { type: "gif", id: "boxearn-gift-" + String(sender.telegram_id), gif_url: animationUrl, thumbnail_url: animationUrl, title: "A personalised BOX EARN gift", caption, parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "🎁 Open BOX EARN", url: "https://t.me/boxearnbot?start=ref_" + encodeURIComponent(String(sender.telegram_id)) }]] } };
