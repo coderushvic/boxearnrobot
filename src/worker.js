@@ -92,6 +92,27 @@ async function authUser(request, env) {
   if (!user) throw Object.assign(new Error("Account not found. Please reopen the Mini App."), { status: 401, code: "account_not_found" });
   return { ...verified, account: user };
 }
+async function getAirdropChannelStatus(env, telegramId) {
+  const channelId = env.AIRDROP_CHANNEL_ID || "@boxearnofficial";
+  const channelUrl = env.AIRDROP_CHANNEL_URL || "https://t.me/boxearnofficial";
+  let channelJoined = false;
+  if (env.TELEGRAM_BOT_TOKEN) {
+    try {
+      const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: channelId, user_id: String(telegramId) })
+      });
+      const data = await response.json();
+      const member = data?.result;
+      channelJoined = Boolean(data?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member === true)));
+    } catch {
+      channelJoined = false;
+    }
+  }
+  return { channelJoined, channelConfigured: Boolean(channelId && channelUrl), channelUrl };
+}
+
 async function readJson(request) {
   try { return await request.json(); } catch { throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 }); }
 }
@@ -589,23 +610,15 @@ async function api(request, env) {
       env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT telegram_shared_at,social_shared_at FROM airdrop_share_confirmations WHERE telegram_id = ?").bind(uid).first()
     ]);
-    let channelJoined = false;
-    if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
-      try {
-        const memberUrl = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(env.AIRDROP_CHANNEL_ID) + "&user_id=" + encodeURIComponent(uid);
-        const memberResponse = await fetch(memberUrl);
-        const memberData = await memberResponse.json();
-        const member = memberData?.result;
-        channelJoined = Boolean(memberData?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member)));
-      } catch { channelJoined = false; }
-    }
+    const channelStatus = await getAirdropChannelStatus(env, uid);
+    const { channelJoined } = channelStatus;
     const profileName = [account.first_name, account.last_name].filter(Boolean).join(" ").toLowerCase();
     const airdrop = {
       tonWallet: participant?.ton_wallet || "",
       walletSubmitted: Boolean(participant?.ton_wallet),
       channelJoined,
-      channelConfigured: Boolean(env.AIRDROP_CHANNEL_ID && env.AIRDROP_CHANNEL_URL),
-      channelUrl: env.AIRDROP_CHANNEL_URL || null,
+      channelConfigured: channelStatus.channelConfigured,
+      channelUrl: channelStatus.channelUrl,
       profileNameValid: profileName.includes("box earn"),
       profileName,
       referralCount: referralTotal?.total || 0,
@@ -686,16 +699,8 @@ async function api(request, env) {
       env.DB.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT telegram_shared_at,social_shared_at FROM airdrop_share_confirmations WHERE telegram_id = ?").bind(uid).first()
     ]);
-    let channelJoined = false;
-    if (env.AIRDROP_CHANNEL_ID && env.TELEGRAM_BOT_TOKEN) {
-      try {
-        const memberUrl = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(env.AIRDROP_CHANNEL_ID) + "&user_id=" + encodeURIComponent(uid);
-        const memberResponse = await fetch(memberUrl);
-        const memberData = await memberResponse.json();
-        const member = memberData?.result;
-        channelJoined = Boolean(memberData?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member)));
-      } catch { channelJoined = false; }
-    }
+    const channelStatus = await getAirdropChannelStatus(env, uid);
+    const { channelJoined } = channelStatus;
     const profileName = [account.first_name, account.last_name].filter(Boolean).join(" ").toLowerCase();
     const airdrop = {
       tonWallet: participant?.ton_wallet || "",
