@@ -143,7 +143,8 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   const [shareBusy,setShareBusy]=useState("");
   const [shareError,setShareError]=useState("");
   const referralLink=user?.referralLink||"";
-  const referralShareText="🎁 I've saved a gift for you! Join me on BOX EARN and let's earn BEX & GRAM, open mystery boxes and spin for prizes together. Come share the gifts with me! 💚";
+  const referralFirstName=String(user?.firstName||user?.first_name||"Your friend").trim().split(/\s+/)[0];
+  const referralShareText=`🎁 ${referralFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 30 DEC 2026\n\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
   const telegramShareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(referralShareText);
   function launchTelegramShare(){
     if(!referralLink)return;
