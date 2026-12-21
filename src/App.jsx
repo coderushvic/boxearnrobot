@@ -329,18 +329,24 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
     {shareOpen&&createPortal(<div className="referral-share-backdrop" role="presentation" onClick={()=>{if(!shareBusy)setShareOpen(false);}}>
       <section className="referral-share-dialog" role="dialog" aria-modal="true" aria-labelledby="referral-share-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="referral-share-close" aria-label="Close sharing options" onClick={()=>setShareOpen(false)} disabled={Boolean(shareBusy)}><X size={19}/></button>
-        <span className="eyebrow">BOX EARN</span>
-        <h2 id="referral-share-title">Share with friends</h2>
+        <div className="referral-share-heading">
+          <span className="referral-share-emblem"><Gift size={23}/></span>
+          <span className="eyebrow">GIVE A GIFT. EARN TOGETHER.</span>
+          <h2 id="referral-share-title">Share with your <em>FRENDS</em></h2>
+          <p>Send a BOX EARN invitation and let your FRENDS join the rewards.</p>
+        </div>
+        <div className="referral-share-options-label">CHOOSE WHERE TO SHARE</div>
         <button type="button" className="referral-share-option telegram" onClick={launchTelegramShare} disabled={Boolean(shareBusy)}>
           <span className="referral-share-option-icon"><Send size={21}/></span>
-          <span>Share with friends on Telegram</span>
-          {shareBusy==="telegram"?<span className="referral-share-option-status">Preparing…</span>:<ArrowUpRight size={17}/>}
+          <span className="referral-share-option-copy"><b>Share with FRENDS on Telegram</b><small>Send your personal gift invitation</small></span>
+          {shareBusy==="telegram"?<span className="referral-share-option-status">Preparing…</span>:<span className="referral-share-option-arrow"><ArrowUpRight size={17}/></span>}
         </button>
         <button type="button" className="referral-share-option x" onClick={launchXShare} disabled={Boolean(shareBusy)}>
-          <span className="referral-share-option-icon"><ArrowUpRight size={21}/></span>
-          <span>Share with friends on X</span>
-          <ArrowUpRight size={17}/>
+          <span className="referral-share-option-icon"><span className="referral-share-x-mark">𝕏</span></span>
+          <span className="referral-share-option-copy"><b>Share with FRENDS on X</b><small>Post your invitation on X</small></span>
+          <span className="referral-share-option-arrow"><ArrowUpRight size={17}/></span>
         </button>
+        <div className="referral-share-footnote"><Gift size={14}/><span>Your invitation includes your personal referral link.</span></div>
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
