@@ -90,7 +90,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
       <span className="home-spin-reminder-copy"><b>{getAvailableDailySpins(spinInfo)>0?"You have "+getAvailableDailySpins(spinInfo)+" Daily Spin"+(getAvailableDailySpins(spinInfo)===1?"":"s")+" left!":"No Daily Spins left right now"}</b><small>{getAvailableDailySpins(spinInfo)>0?"Tap here to play and see what you win.":"Come back when your next spin becomes available."}</small></span>
       <span className="home-spin-reminder-action">{getAvailableDailySpins(spinInfo)>0?"SPIN NOW":"VIEW"}<ArrowRight size={15}/></span>
     </button>
-    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 29 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
+    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 30 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
     <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span></div><div className="balance-orb" /></section>
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
       <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"DAY 5, 10, 15…"}</b></span></div>
@@ -186,7 +186,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn BEX.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 29 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Your 560 BEX + 3 mystery boxes bonus has been credited.":"Complete all four checkpoints to qualify for this reward."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 30 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Your 560 BEX + 3 mystery boxes bonus has been credited.":"Complete all four checkpoints to qualify for this reward."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
@@ -580,7 +580,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
     const timer=window.setInterval(()=>setNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
   },[]);
-  const snapshotAt=Date.parse("2026-12-29T00:00:00+01:00");
+  const snapshotAt=Date.parse("2026-12-30T00:00:00+01:00");
   const total=Math.max(0,snapshotAt-now);
   const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
   const requirements=[
@@ -596,7 +596,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="snapshot-feature-top"><span className="snapshot-live-indicator"><i/> UPCOMING MILESTONE</span><span className="snapshot-season">2026 / 2027</span></div>
       <div className="snapshot-feature-main">
         <div className="snapshot-feature-copy"><span className="snapshot-overline">THE BEX AIRDROP SNAPSHOT</span><h2>Be ready<br/>when it counts.</h2><p>Your eligibility is checked on snapshot day.</p></div>
-        <div className="snapshot-date-lockup"><strong>29</strong><span>DECEMBER</span><small>2026</small></div>
+        <div className="snapshot-date-lockup"><strong>30</strong><span>DECEMBER</span><small>2026</small></div>
       </div>
       <div className="snapshot-countdown-block"><div className="snapshot-countdown-label"><span>TIME UNTIL SNAPSHOT</span><span>AFRICA / LAGOS</span></div><div className="snapshot-countdown-values">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
       <button className="snapshot-jump-button" type="button" onClick={()=>document.getElementById("bex-eligibility")?.scrollIntoView({behavior:"smooth",block:"start"})}>Review eligibility requirements <ArrowDownToLine size={16}/></button>
@@ -624,7 +624,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="distribution-footer"><span className="ton-mini-logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span><span><b>TON ecosystem</b><small>Planned listing network for BEX</small></span></div>
     </section>
     <section className="eligibility-redesign" id="bex-eligibility">
-      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 before 29 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
+      <div className="eligibility-redesign-head"><div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Qualify for the snapshot</h2><p>Complete all 4 before 30 December 2026.</p></div><div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div></div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
       <div className="eligibility-redesign-list">{requirements.map(item=>{
         const done=item.key==="referralRequirement"?(airdrop?.referralCount||0)>=2:Boolean(airdrop?.[item.key]);
