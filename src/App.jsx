@@ -175,6 +175,27 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
       if(error?.name!=="AbortError")setShareError(error?.message||"Could not open the social sharing options. Please try again.");
     }
   }
+  function launchSocialPlatform(platform){
+    if(!referralLink)return;
+    const text=referralShareText+"\\n\\n"+referralLink;
+    const encodedText=encodeURIComponent(text);
+    const encodedLink=encodeURIComponent(referralLink);
+    const targets={
+      whatsapp:"https://wa.me/?text="+encodedText,
+      facebook:"https://www.facebook.com/sharer/sharer.php?u="+encodedLink,
+      x:"https://twitter.com/intent/tweet?text="+encodeURIComponent(referralShareText)+"&url="+encodedLink,
+      telegram:"https://t.me/share/url?url="+encodedLink+"&text="+encodeURIComponent(referralShareText)
+    };
+    if(platform==="instagram"){
+      launchSocialShare();
+      return;
+    }
+    const target=targets[platform];
+    if(!target)return;
+    setShareError("");
+    window.open(target,"_blank","noopener,noreferrer");
+    setShareLaunch("social");
+  }
   async function confirmShare(platform){
     if(shareBusy)return;
     setShareBusy(platform);setShareError("");
@@ -330,6 +351,16 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
           {airdrop?.socialShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchSocialShare}>Choose app <ArrowUpRight size={14}/></button>}
           {!airdrop?.socialShared&&shareLaunch==="social"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="social"} onClick={()=>confirmShare("social")}>{shareBusy==="social"?"Saving…":"I've shared"}</button>}
         </div>
+        {!airdrop?.socialShared&&<div className="referral-social-shortcuts" aria-label="Other social apps">
+          <span>OR SHARE DIRECTLY</span>
+          <div>
+            <button type="button" onClick={()=>launchSocialPlatform("whatsapp")}>WhatsApp</button>
+            <button type="button" onClick={()=>launchSocialPlatform("facebook")}>Facebook</button>
+            <button type="button" onClick={()=>launchSocialPlatform("instagram")}>Instagram</button>
+            <button type="button" onClick={()=>launchSocialPlatform("x")}>X</button>
+            <button type="button" onClick={()=>launchSocialPlatform("telegram")}>Telegram</button>
+          </div>
+        </div>}
         <div className="referral-share-progress"><Users size={16}/><span><b>{Math.min(airdrop?.referralCount||0,2)} / 2 friends joined</b><small>Friends must open BOX EARN through your referral link.</small></span></div>
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
         <button type="button" className="referral-share-done" onClick={()=>setShareOpen(false)}>Done</button>
