@@ -507,7 +507,8 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
   }
   const count = boxCountOverride ?? (user?.boxes ?? 0);
   const busy = opening || revealing;
-  return <div className="page-content subpage boxes-page">
+  return <div className={"page-content subpage boxes-page"+(spinGameOpen?" is-daily-spin":"")}>
+    {!spinGameOpen&&<>
     <div className="boxes-heading"><span className="eyebrow">A GIFT, JUST FOR YOU</span><h1>The Mystery Box<span className="green-dot">.</span></h1><p className="muted">Open your mystery boxes.</p></div>
     <section className={"boxes-hero premium-box-hero" + (busy ? " is-opening" : "") + (count ? " has-boxes" : " is-empty")}>
       <div className="gift-halo" aria-hidden="true"></div>
@@ -532,6 +533,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <button className="daily-spin-card-cta" type="button" onClick={()=>setSpinGameOpen(true)} disabled={campaignEnded}>Spin <ArrowRight size={15}/></button>
       </div>
     </section>
+    </>}
 
     {spinGameOpen&&<div className="daily-spin-page">
       <section ref={spinDialogRef} className="daily-spin-page-panel" aria-labelledby="daily-spin-title">
