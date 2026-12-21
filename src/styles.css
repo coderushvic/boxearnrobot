@@ -2538,3 +2538,25 @@
 .box-onboarding-referral-rewards svg,.box-onboarding-referral-rewards img{width:23px;height:23px;object-fit:contain;color:#e6cc8d;}
 .box-onboarding-referral-rewards b{color:#f2d995;font-size:14px;font-weight:950;}
 .box-onboarding-referral-rewards small{max-width:150px;color:#a9b9ad;font-size:8px;line-height:1.35;text-align:center;}
+
+
+/* Distinct onboarding scenes use the existing BOX EARN GIF/WebP, Lucide icons and Framer Motion. */
+.box-onboarding-invitation-art{height:clamp(190px,35vh,285px);width:min(100%,370px);}
+.box-onboarding-invitation-art img{object-fit:contain;border-radius:18px;}
+.box-onboarding-gift-art{height:clamp(165px,30vh,235px);width:min(100%,315px);}
+.box-onboarding-activity-art,.box-onboarding-sharing-art,.box-onboarding-snapshot-art{height:clamp(165px,29vh,225px);width:min(100%,330px);}
+.onboarding-activity-main{width:142px;height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid #d9b66f78;border-radius:38px;background:radial-gradient(circle at 50% 25%,#276a46,#112c1e 72%);color:#f0d28f;box-shadow:0 20px 50px #0006,inset 0 1px #ffffff24;}
+.onboarding-activity-main b{font-size:9px;letter-spacing:1.3px;}
+.onboarding-activity-float{position:absolute;display:flex;align-items:center;gap:7px;padding:11px 13px;border:1px solid #d9b66f66;border-radius:13px;background:linear-gradient(145deg,#1a3b29,#0c2117);color:#e9d095;box-shadow:0 12px 25px #0005;}
+.onboarding-activity-float span{font-size:9px;font-weight:950;letter-spacing:1px;}
+.activity-checkin{top:13%;left:3%;}
+.activity-spin{right:2%;bottom:12%;}
+.onboarding-share-node{position:absolute;display:grid;place-items:center;border:1px solid #e0c17d75;border-radius:23px;background:linear-gradient(145deg,#24563a,#0d281a);color:#f1d28c;box-shadow:0 15px 34px #0005;}
+.share-friends{width:76px;height:76px;left:12%;top:19%;}
+.share-gift{width:100px;height:100px;left:calc(50% - 50px);top:24%;border-radius:30px;background:linear-gradient(145deg,#3b8154,#173c28);color:#f6d994;}
+.share-coins{width:72px;height:72px;right:11%;bottom:12%;border-radius:22px;}
+.onboarding-snapshot-calendar{position:relative;width:170px;height:165px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #d9b66f75;border-radius:24px;background:linear-gradient(150deg,#23583a,#0e2a1c);color:#f0d28f;box-shadow:0 20px 45px #0006,inset 0 1px #ffffff20;}
+.onboarding-snapshot-calendar b{font-size:49px;font-weight:950;line-height:1;color:#fff4d2;}
+.onboarding-snapshot-calendar span{font-size:9px;font-weight:950;letter-spacing:1.3px;color:#d5c18d;}
+.onboarding-snapshot-check{position:absolute;right:calc(50% - 103px);top:10%;width:48px;height:48px;display:grid;place-items:center;border:1px solid #e3c77e;border-radius:16px;background:#c7f0d4;color:#126039;box-shadow:0 9px 25px #0005;}
+@media(max-height:700px){.box-onboarding-invitation-art{height:clamp(145px,28vh,200px)}.box-onboarding-gift-art,.box-onboarding-activity-art,.box-onboarding-sharing-art,.box-onboarding-snapshot-art{height:clamp(130px,23vh,170px)}.onboarding-activity-main{width:120px;height:120px}.onboarding-snapshot-calendar{width:145px;height:140px}.onboarding-snapshot-calendar b{font-size:41px}}
