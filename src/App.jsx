@@ -591,8 +591,6 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const link=user?.referralLink||"";
   const qualified=stats?.qualified||0;
   const eligible=qualified>=10;
-  const growthPartnerUnlocked=Boolean(stats?.growthPartnerUnlocked);
-  const growthProgress=Math.min(qualified,10);
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
@@ -606,14 +604,6 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <h1>Share a gift.<br/><em>Grow together.</em></h1>
       <p>Bring your FRENDS into BOX EARN.</p>
     </header>
-
-    <section className={"growth-partner-card "+(growthPartnerUnlocked?"is-unlocked":"")}>
-      <div className="growth-partner-card-top"><span><Users size={16}/> GROWTH PARTNER</span><b>{growthPartnerUnlocked?"UNLOCKED":"10 QUALIFIED FRENDS"}</b></div>
-      <h2>{growthPartnerUnlocked?"Your GRAM referrals are active":"Unlock GRAM on your referrals"}</h2>
-      <p>{growthPartnerUnlocked?"Your Growth Partner GRAM rewards are now active.":"Bring 10 FRENDS who each complete 2 verified earning actions to unlock your Growth Partner GRAM rewards."}</p>
-      <div className="growth-partner-progress"><i style={{width:(growthProgress/10*100)+"%"}}/></div>
-      <div className="growth-partner-foot"><span>{growthProgress} / 10 qualified FRENDS</span><strong>{growthPartnerUnlocked?"0.08 GRAM / FREND":"LOCKED"}</strong></div>
-    </section>
 
     <section className="gifting-share-panel">
       <div className="gifting-panel-top"><span>YOUR GIFT INVITATION</span><span className="gifting-live"><i/> READY TO SHARE</span></div>
@@ -664,14 +654,19 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <section className="legend-info-dialog" role="dialog" aria-modal="true" aria-labelledby="legend-info-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="legend-info-close" aria-label="Close explanation" onClick={()=>setShowLegendInfo(false)}><X size={20}/></button>
         <span className="legend-info-eyebrow"><Gift size={15}/> BOX EARN COMMUNITY REWARDS</span>
-        <h2 id="legend-info-title">Become a BOX EARN <em>Legend</em></h2>
-        <div className="legend-info-pool"><GramIcon size={38}/><strong>{allocation}</strong><span>GRAM</span><small>Community reward pool</small></div>
-        <p>BOX EARN Legends is a community referral campaign. Invite FRENDS to BOX EARN and help grow the community.</p>
-        <div className="legend-info-steps">
-          <div><span>01</span><p><b>Invite your FRENDS</b>Share your personal invitation link with them.</p></div>
-          <div><span>02</span><p><b>Build your qualified count</b>A FREND counts once they complete two verified earning actions.</p></div>
-          <div><span>03</span><p><b>Unlock at 10</b>When 10 FRENDS qualify, your Legend referral rewards and earning details become available.</p></div>
-        </div>
+        <h2 id="legend-info-title">{eligible?<>Welcome to BOX EARN <em>Legend</em></>:<>Unlock BOX EARN <em>Legend</em></>}</h2>
+        {!eligible?<>
+          <div className="legend-info-locked"><LockKeyhole size={23}/><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong><span>{Math.max(0,10-qualified)} more to unlock access</span><i><b style={{width:progress+"%"}}/></i></div>
+          <p>Invite 10 FRENDS. Each FREND becomes qualified after completing two verified earning actions. Once you reach 10, your BOX EARN Legend programme and rewards become available.</p>
+        </>:<>
+          <div className="legend-info-pool"><GramIcon size={38}/><strong>{allocation}</strong><span>GRAM</span><small>Community reward pool</small></div>
+          <p>You’ve unlocked access to BOX EARN Legend. Keep growing the community to reach the available referral milestones.</p>
+          <div className="legend-info-steps">
+            <div><span>01</span><p><b>Invite your FRENDS</b>Share your personal invitation link.</p></div>
+            <div><span>02</span><p><b>Build your qualified count</b>Each FREND qualifies after two verified earning actions.</p></div>
+            <div><span>03</span><p><b>Reach the milestones</b>Earn the listed GRAM bonuses as your community grows.</p></div>
+          </div>
+        </>}
         <div className="legend-info-progress"><span>Your progress</span><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong></div>
         <button type="button" className="legend-info-done" onClick={()=>setShowLegendInfo(false)}>Got it</button>
       </section>
