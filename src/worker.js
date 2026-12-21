@@ -216,7 +216,8 @@ async function telegramWebhook(request, env) {
     const payload = {
       chat_id: message.chat.id,
       animation: "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif",
-      caption: "🎁 Welcome to BOX EARN! 💚\n\n🔥 Your season of rewards starts here! Earn BEX & GRAM, unlock mystery boxes and spin daily for exciting prizes! 🎰\n\n👥 Invite your FRENDS, earn together and share the gifts! 🎁\n\n📸 SNAPSHOT: 30 DEC 2026\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM is up for grabs in our 🏆 referral rewards campaign!\n\n🎄 Earn more, share more, and let the gifts keep coming! 🚀",
+      caption: "<b>🎁 Welcome to BOX EARN! 💚</b>\n\n🔥 Your season of rewards starts here! Earn <b>BEX &amp; GRAM</b>, unlock mystery boxes and spin daily for exciting prizes! 🎰\n\n👥 Invite your <b>FRENDS</b>, earn together and share the gifts! 🎁\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎄 Earn more, share more, and let the gifts keep coming! 🚀",
+      parse_mode: "HTML",
       reply_markup: {
         inline_keyboard: [[{
           text: "🎁 Open BOX EARN",
