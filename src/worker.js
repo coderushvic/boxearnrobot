@@ -173,12 +173,8 @@ async function monetagPostback(request, env) {
 
 async function telegramWebhook(request, env) {
   if (!env.DB) return fail("Database is not configured.", 503, "database_not_configured");
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
-    return fail("Telegram bot webhook secrets are not configured.", 503, "telegram_webhook_not_configured");
-  }
-  const suppliedSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
-  if (!safeEqual(suppliedSecret, env.TELEGRAM_WEBHOOK_SECRET)) {
-    return fail("Invalid Telegram webhook secret.", 403, "telegram_webhook_unauthorized");
+  if (!env.TELEGRAM_BOT_TOKEN) {
+    return fail("Telegram bot token is not configured.", 503, "telegram_not_configured");
   }
   let update;
   try { update = await request.json(); }
