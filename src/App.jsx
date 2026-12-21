@@ -105,7 +105,6 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const localHour=new Date().getHours();
   const timeGreeting=localHour>=5&&localHour<12?"morning":localHour>=12&&localHour<17?"afternoon":"evening";
   const displayName=String(user?.firstName||"").trim().split(/\\s+/)[0];
-  const availableSpins=getAvailableDailySpins(spinInfo);
   return <div className="page-content home-page">
     <div className="welcome-row"><div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
     <section className="balance-card" aria-label="Your token balances">
