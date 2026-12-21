@@ -763,6 +763,16 @@ async function adminApi(request, env, path) {
     ]);
     return json({ ok: true, dashboard: { users: users?.total || 0, pendingTasks: pendingTasks?.total || 0, pendingWithdrawals: pendingWithdrawals?.total || 0, balanceMicro: balances?.total_micro || 0, boxesOutstanding: balances?.total_boxes || 0 } });
   }
+  if (path === "/api/admin/tasks/status" && request.method === "POST") {
+    const body = await readJson(request);
+    const id = String(body.id || "").trim();
+    const allowed = new Set(["facebook-follow", "youtube-subscribe", "instagram-follow"]);
+    if (!allowed.has(id) || typeof body.active !== "boolean") return fail("Choose a supported social task and a valid status.");
+    const result = await env.DB.prepare("UPDATE tasks SET active=? WHERE id=? AND task_type IN ('facebook','youtube','instagram')").bind(body.active ? 1 : 0, id).run();
+    if (!result.meta?.changes) return fail("Task not found.", 404, "task_not_found");
+    const task = await env.DB.prepare("SELECT id,title,description,reward_bex,task_type,active FROM tasks WHERE id=?").bind(id).first();
+    return json({ ok: true, task });
+  }
   if (path === "/api/admin/tasks" && request.method === "GET") {
     const rows = await env.DB.prepare("SELECT id,title,description,reward_bex,task_type,active,created_at FROM tasks ORDER BY created_at DESC").all();
     return json({ ok: true, tasks: rows.results || [] });
