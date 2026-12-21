@@ -536,7 +536,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     </>}
 
     {spinGameOpen&&<div className="daily-spin-page">
-      <section ref={spinDialogRef} className="daily-spin-page-panel" aria-labelledby="daily-spin-title">
+      <section ref={spinDialogRef} className="daily-spin-page-panel" aria-label="Daily Spin game" aria-labelledby="daily-spin-title">
         <header className="daily-spin-page-header"><button type="button" className="daily-spin-page-back" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}} disabled={slotSpinning||spinning}><ArrowRight size={17}/><span>BACK TO BOXES</span></button><div><span className="eyebrow">BOX EARN · LUCKY REELS</span><h1>Daily Spin<span className="green-dot">.</span></h1></div><span className="daily-spin-page-mark"><Gift size={20}/></span></header>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><div className={"daily-spin-dialog-availability "+(spinsRemaining?"is-ready":"is-used")}><Gift size={15}/><b>{spinsRemaining}</b><span>{spinsRemaining===1?"SPIN LEFT TODAY":"SPINS LEFT TODAY"}</span></div></div>
         <div className="daily-spin-machine-frame">
