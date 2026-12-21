@@ -102,14 +102,24 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const bexReward=day=>25+(day-1)*5;
   const boxReward=day=>day%5===0?day/5:0;
   const todayBoxes=boxReward(nextDay);
+  const localHour=new Date().getHours();
+  const timeGreeting=localHour>=5&&localHour<12?"morning":localHour>=12&&localHour<17?"afternoon":"evening";
+  const displayName=String(user?.firstName||"").trim().split(/\\s+/)[0];
+  const availableSpins=getAvailableDailySpins(spinInfo);
   return <div className="page-content home-page">
-    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
-    <button className={"home-spin-reminder "+(getAvailableDailySpins(spinInfo)>0?"is-ready":"is-used")} type="button" onClick={()=>onNavigate("boxes")}>
-      <span className="home-spin-reminder-icon"><Gift size={19}/></span>
-      <span className="home-spin-reminder-copy"><b>{getAvailableDailySpins(spinInfo)>0?"You have "+getAvailableDailySpins(spinInfo)+" Daily Spin"+(getAvailableDailySpins(spinInfo)===1?"":"s")+" left!":"No Daily Spins left right now"}</b><small>{getAvailableDailySpins(spinInfo)>0?"Tap here to play and see what you win.":"Come back when your next spin becomes available."}</small></span>
-      <span className="home-spin-reminder-action">{getAvailableDailySpins(spinInfo)>0?"SPIN NOW":"VIEW"}<ArrowRight size={15}/></span>
-    </button>
-    <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 30 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
+    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
+    <div className="home-notification-stack" aria-label="Your rewards and reminders">
+      <button className={"home-notice-row home-spin-reminder "+(availableSpins>0?"is-ready":"is-used")} type="button" onClick={()=>onNavigate("boxes")}>
+        <span className="home-notice-icon home-spin-reminder-icon"><Gift size={18}/></span>
+        <span className="home-notice-copy home-spin-reminder-copy"><small>DAILY SPIN</small><b>{availableSpins>0?availableSpins+" "+(availableSpins===1?"spin":"spins")+" ready to play":"Your daily spin is used"}</b><em>{availableSpins>0?"Try your luck and win rewards.":"Your next chance arrives tomorrow."}</em></span>
+        <span className="home-notice-action home-spin-reminder-action">{availableSpins>0?"PLAY":"VIEW"}<ArrowRight size={15}/></span>
+      </button>
+      <button className="home-notice-row home-airdrop-banner" onClick={()=>onNavigate("tasks")} type="button">
+        <span className="home-notice-icon home-airdrop-symbol"><AirdropIcon size={22}/></span>
+        <span className="home-notice-copy home-airdrop-copy"><small>SNAPSHOT · 30 DEC 2026</small><b>Complete your 4 requirements</b><em>560 BEX + 3 mystery boxes.</em></span>
+        <span className="home-notice-action"><ArrowRight size={16}/></span>
+      </button>
+    </div>
     <section className="balance-card" aria-label="Your token balances">
       <div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> YOUR TOKEN BALANCES</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div>
       <div className="balance-assets">
