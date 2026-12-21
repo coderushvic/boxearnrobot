@@ -350,7 +350,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
-    {walletModalOpen&&<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>{if(!savingWallet)setWalletModalOpen(false);}}>
+    {walletModalOpen&&createPortal(<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>{if(!savingWallet)setWalletModalOpen(false);}}>
       <form className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-wallet-title" onSubmit={submitSnapshotWallet} onClick={e=>e.stopPropagation()}>
         <button type="button" className="snapshot-wallet-close" aria-label="Close wallet submission" onClick={()=>setWalletModalOpen(false)} disabled={savingWallet}><X size={18}/></button>
         <div className="snapshot-wallet-brand"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg><span>TON NETWORK</span></div>
@@ -361,8 +361,8 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         {walletMessage&&<p className="snapshot-wallet-error" role="alert">{walletMessage}</p>}
         <button className="snapshot-wallet-submit" type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Submitting…":"Submit wallet"} <ArrowRight size={16}/></button>
       </form>
-    </div>}
-    {profileModalOpen&&<div className="modal-backdrop snapshot-profile-backdrop" role="presentation" onClick={()=>setProfileModalOpen(false)}>
+    </div>,document.body)}
+    {profileModalOpen&&createPortal(<div className="modal-backdrop snapshot-profile-backdrop" role="presentation" onClick={()=>setProfileModalOpen(false)}>
       <section className="snapshot-profile-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-profile-title" onClick={e=>e.stopPropagation()}>
         <button type="button" className="snapshot-wallet-close" aria-label="Close profile name instructions" onClick={()=>setProfileModalOpen(false)}><X size={18}/></button>
         <span className="snapshot-profile-icon"><UserRound size={23}/></span>
@@ -375,7 +375,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         {profileMessage&&<p className="snapshot-profile-message" role="status">{profileMessage}</p>}
         <button className="snapshot-wallet-submit snapshot-profile-verify" type="button" onClick={refreshAirdrop} disabled={profileVerifying}>{profileVerifying?"Checking…":"Verify profile name"} <Check size={16}/></button>
       </section>
-    </div>}
+    </div>,document.body)}
   </div>;
 }
 function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward, onRevealComplete, rewardModalOpen, onClaimReward, claimSuccessOpen, onDismissReward, soundOn, onToggleSound, spinInfo, spinResult, spinning, onSpin, onSpinComplete }) {
@@ -533,9 +533,9 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </div>
     </section>
 
-    {spinGameOpen&&<div className="daily-spin-backdrop" role="presentation" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}}>
-      <section ref={spinDialogRef} className="daily-spin-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-spin-title" onClick={event=>event.stopPropagation()}>
-        <button className="daily-spin-close" type="button" aria-label="Close Daily Spin" disabled={slotSpinning||spinning} onClick={()=>setSpinGameOpen(false)}><X size={18}/></button>
+    {spinGameOpen&&<div className="daily-spin-page">
+      <section ref={spinDialogRef} className="daily-spin-page-panel" aria-labelledby="daily-spin-title">
+        <header className="daily-spin-page-header"><button type="button" className="daily-spin-page-back" onClick={()=>{if(!slotSpinning&&!spinning)setSpinGameOpen(false);}} disabled={slotSpinning||spinning}><ArrowRight size={17}/><span>BACK TO BOXES</span></button><div><span className="eyebrow">BOX EARN · LUCKY REELS</span><h1>Daily Spin<span className="green-dot">.</span></h1></div><span className="daily-spin-page-mark"><Gift size={20}/></span></header>
         <div className="daily-spin-dialog-head"><span className="daily-spin-tag">DAILY SPIN</span><h2 id="daily-spin-title">Your chance to win.</h2><div className={"daily-spin-dialog-availability "+(spinsRemaining?"is-ready":"is-used")}><Gift size={15}/><b>{spinsRemaining}</b><span>{spinsRemaining===1?"SPIN LEFT TODAY":"SPINS LEFT TODAY"}</span></div></div>
         <div className="daily-spin-machine-frame">
           <div className="daily-spin-cabinet-head"><span className="daily-spin-cabinet-brand"><i/> BOX EARN <b>LUCKY REELS</b></span><span className="daily-spin-cabinet-live">DAILY PLAY</span></div>
@@ -551,7 +551,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
           <strong><SlotPrizeSymbol symbol={visibleSpinSymbol} result/>{visibleSpinResult.rewardType!=="none"&&<b>+{visibleSpinAmount} {visibleSpinResult.rewardType==="gram"?"GRAM":visibleSpinResult.rewardType==="bex"?"BEX":"BOX"+(visibleSpinAmount===1?"":"ES")}</b>}</strong>
           <p>{visibleSpinResult.rewardType==="none"?"Your next free play is available tomorrow.":"Your reward has been credited to your BOX EARN balance."}</p>
         </div>}
-        {spinRevealOpen&&localSpinResult&&<div className="spin-win-backdrop" role="presentation" onClick={()=>setSpinRevealOpen(false)}>
+        {spinRevealOpen&&localSpinResult&&createPortal(<div className="spin-win-backdrop" role="presentation" onClick={()=>setSpinRevealOpen(false)}>
           <section className={"spin-win-popup "+(localSpinResult.rewardType==="none"?"is-empty":"is-winner")} role="dialog" aria-modal="true" aria-labelledby="spin-win-title" onClick={event=>event.stopPropagation()}>
             <button type="button" className="spin-win-close" aria-label="Close reward" onClick={()=>setSpinRevealOpen(false)}><X size={19}/></button>
             <div className="spin-win-orbit" aria-hidden="true"/>
@@ -563,7 +563,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
             <p className="spin-win-credit">{localSpinResult.rewardType==="none"?"Your next free play is available tomorrow.":"Your reward has been credited to your BOX EARN balance."}</p>
             <button type="button" className="spin-win-continue" onClick={()=>setSpinRevealOpen(false)}>Continue</button>
           </section>
-        </div>}
+        </div>,document.body)}
         <button className="daily-spin-action" type="button" onClick={startDailySpin} disabled={slotSpinning||spinning||!spinInfo?.canSpin||campaignEnded}>
           {slotSpinning||spinning?"Reels spinning…":campaignEnded?"Campaign ended":spinInfo?.canSpin?"SPIN":"Today's spin used"}
         </button>
@@ -572,7 +572,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
       </section>
     </div>}
     
-    {rewardModalOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
+    {rewardModalOpen && createPortal(<div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Your mystery box reward">
       <div className="reward-popup">
         <div className="reward-popup-glow"></div><span className="reward-kicker"><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</span>
         <div className="reward-gift-mark"><Gift size={30}/></div><h2>You found a reward!</h2><p>Your mystery gift contained</p>
@@ -580,8 +580,8 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
         <span className="reward-added"><CheckCircle2 size={14}/> Added to your balance</span>
         <button className="primary-button" onClick={onClaimReward}>Claim my gift <Sparkles size={15}/></button>
       </div>
-    </div>}
-    {claimSuccessOpen && <div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Gift successfully claimed"><div className="reward-popup"><div className="reward-popup-glow"></div><span className="reward-kicker"><CheckCircle2 size={13}/> GIFT SUCCESSFULLY CLAIMED</span><div className="reward-gift-mark"><Gift size={30}/></div><h2>Congratulations!</h2><p>You successfully claimed your mystery gift</p><strong className="reward-amount">+{reward?.value||"—"} <small>{reward?.type==="gram"?<><GramIcon size={15}/> GRAM</>:"BEX"}</small></strong><span className="reward-added"><CheckCircle2 size={14}/> Reward credited successfully</span><button className="primary-button" onClick={onDismissReward}>OK</button></div></div>}
+    </div>,document.body)}
+    {claimSuccessOpen && createPortal(<div className="reward-backdrop" role="dialog" aria-modal="true" aria-label="Gift successfully claimed"><div className="reward-popup"><div className="reward-popup-glow"></div><span className="reward-kicker"><CheckCircle2 size={13}/> GIFT SUCCESSFULLY CLAIMED</span><div className="reward-gift-mark"><Gift size={30}/></div><h2>Congratulations!</h2><p>You successfully claimed your mystery gift</p><strong className="reward-amount">+{reward?.value||"—"} <small>{reward?.type==="gram"?<><GramIcon size={15}/> GRAM</>:"BEX"}</small></strong><span className="reward-added"><CheckCircle2 size={14}/> Reward credited successfully</span><button className="primary-button" onClick={onDismissReward}>OK</button></div></div>,document.body)}
   </div>;
 }
 
@@ -682,7 +682,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         </button>
       </div>
     </section>
-    {showLegendInfo&&<div className="legend-info-backdrop" role="presentation" onClick={()=>setShowLegendInfo(false)}>
+    {showLegendInfo&&createPortal(<div className="legend-info-backdrop" role="presentation" onClick={()=>setShowLegendInfo(false)}>
       <section className="legend-info-dialog" role="dialog" aria-modal="true" aria-labelledby="legend-info-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="legend-info-close" aria-label="Close explanation" onClick={()=>setShowLegendInfo(false)}><X size={20}/></button>
         <span className="legend-info-eyebrow"><Gift size={15}/> BOX EARN COMMUNITY REWARDS</span>
@@ -702,7 +702,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         <div className="legend-info-progress"><span>Your progress</span><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong></div>
         <button type="button" className="legend-info-done" onClick={()=>setShowLegendInfo(false)}>Got it</button>
       </section>
-    </div>}
+    </div>,document.body)}
 
     {eligible&&<section className="gifting-milestones">
       <div className="gifting-section-head"><div><span className="eyebrow">KEEP GROWING</span><h2>Referral milestones</h2></div><span>ONE-TIME BONUSES</span></div>
@@ -1050,6 +1050,6 @@ export default function App() {
     {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
-    {withdrawOpen&&<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>}
+    {withdrawOpen&&createPortal(<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>,document.body)}
   </div>;
 }
