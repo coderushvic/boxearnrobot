@@ -115,6 +115,12 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   const [walletInput,setWalletInput]=useState(airdrop?.tonWallet||"");
   const [savingWallet,setSavingWallet]=useState(false);
   const [walletMessage,setWalletMessage]=useState("");
+  const [profileModalOpen,setProfileModalOpen]=useState(false);
+  const [profileCopied,setProfileCopied]=useState(false);
+  const [profileVerifying,setProfileVerifying]=useState(false);
+  const [profileMessage,setProfileMessage]=useState("");
+  const profileNameDraft=[user?.firstName,user?.lastName].filter(Boolean).join(" ").trim();
+  const suggestedProfileName=(profileNameDraft && !/box\\s*earn/i.test(profileNameDraft)) ? profileNameDraft+" BOX EARN" : (profileNameDraft || "BOX EARN");
   useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
   useEffect(()=>{
     if(!walletModalOpen)return;
@@ -144,7 +150,39 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
   const communityTaskIds=communityItems.map(item=>item.task?.id).filter(Boolean);
   const generalTasks=visibleTasks.filter(task=>!communityTaskIds.includes(task.id));
   const completionButton=(task,actionLabel)=><button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
-  const refreshAirdrop=async()=>{try{const result=await apiRequest("/api/airdrop");onAirdropUpdate?.(result.airdrop);}catch(error){window.alert(error.message||"Could not refresh eligibility.");}};
+  async function copyProfileName(){
+    try{
+      if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(suggestedProfileName);
+      else {
+        const field=document.createElement("textarea");
+        field.value=suggestedProfileName;field.setAttribute("readonly","");
+        field.style.position="fixed";field.style.opacity="0";
+        document.body.appendChild(field);field.select();
+        const copied=document.execCommand("copy");document.body.removeChild(field);
+        if(!copied)throw new Error("Clipboard access is unavailable.");
+      }
+      setProfileCopied(true);
+      setProfileMessage("Copied. Paste this name into your Telegram profile.");
+    }catch{
+      setProfileCopied(false);
+      setProfileMessage("Copy is unavailable here. Select the name above and copy it manually.");
+    }
+  }
+  const refreshAirdrop=async()=>{
+    if(profileVerifying)return;
+    setProfileVerifying(true);setProfileMessage("");
+    try{
+      const result=await apiRequest("/api/airdrop");
+      onAirdropUpdate?.(result.airdrop);
+      if(result.airdrop?.profileNameValid){
+        setProfileMessage("Your Telegram name has been verified.");
+        setProfileModalOpen(false);
+      }else{
+        setProfileMessage("Not verified yet. Make sure BOX EARN is in your Telegram first or last name, then close and reopen the Mini App and tap Verify again.");
+      }
+    }catch(error){setProfileMessage(error.message||"Could not verify your Telegram name.");}
+    finally{setProfileVerifying(false);}
+  };
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn BEX.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
@@ -158,12 +196,12 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
         <article className={"action-task community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
           <span className="action-task-icon"><UserRound size={19}/></span>
           <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Add BOX EARN to your Telegram name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={refreshAirdrop}>{airdrop?.profileNameValid?"Verified":"Verify"}</button>
+          {airdrop?.profileNameValid?<span className="snapshot-status-pill"><Check size={12}/> Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setProfileMessage("");setProfileCopied(false);setProfileModalOpen(true);}}>Add</button>}
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon ton-task-mark"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span>
           <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Your airdrop destination wallet has been submitted.":"Add the TON wallet address where you want to receive your BEX airdrop."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>{airdrop?.walletSubmitted?"Edit":"Submit"}</button>
+          {airdrop?.walletSubmitted?<span className="snapshot-status-pill"><Check size={12}/> Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>Submit</button>}
         </article>
         <article className={"action-task snapshot-referral-task "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon snapshot-gift-icon"><Gift size={19}/></span>
@@ -201,13 +239,27 @@ function TasksPage({ tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd,
       <form className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-wallet-title" onSubmit={submitSnapshotWallet} onClick={e=>e.stopPropagation()}>
         <button type="button" className="snapshot-wallet-close" aria-label="Close wallet submission" onClick={()=>setWalletModalOpen(false)} disabled={savingWallet}><X size={18}/></button>
         <div className="snapshot-wallet-brand"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg><span>TON NETWORK</span></div>
-        <span className="eyebrow">BEX SNAPSHOT · WALLET DETAILS</span><h2 id="snapshot-wallet-title">{airdrop?.walletSubmitted?"Update your TON wallet":"Submit your TON wallet"}</h2><p className="snapshot-wallet-intro">Enter the TON address you control. This is where your eligible BEX airdrop will be assigned.</p>
+        <span className="eyebrow">BEX SNAPSHOT · WALLET DETAILS</span><h2 id="snapshot-wallet-title">{airdrop?.walletSubmitted?"Update your TON wallet":"Submit your TON wallet"}</h2><p className="snapshot-wallet-intro">Enter a TON wallet address you control. Your eligible BEX airdrop will be sent to this wallet.</p>
         <label className="snapshot-wallet-label" htmlFor="snapshot-ton-address">TON wallet address</label>
         <div className="snapshot-wallet-input-wrap"><Wallet size={17}/><input id="snapshot-ton-address" type="text" value={walletInput} onChange={e=>setWalletInput(e.target.value)} placeholder="Paste your TON wallet address" autoComplete="off" autoCapitalize="none" spellCheck="false" required/></div>
         <div className="snapshot-wallet-security"><ShieldCheck size={15}/><span>Double-check your address before submitting. Only submit a wallet you control.</span></div>
         {walletMessage&&<p className="snapshot-wallet-error" role="alert">{walletMessage}</p>}
         <button className="snapshot-wallet-submit" type="submit" disabled={savingWallet||!walletInput.trim()}>{savingWallet?"Submitting…":"Submit wallet"} <ArrowRight size={16}/></button>
       </form>
+    </div>}
+    {profileModalOpen&&<div className="modal-backdrop snapshot-profile-backdrop" role="presentation" onClick={()=>setProfileModalOpen(false)}>
+      <section className="snapshot-profile-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-profile-title" onClick={e=>e.stopPropagation()}>
+        <button type="button" className="snapshot-wallet-close" aria-label="Close profile name instructions" onClick={()=>setProfileModalOpen(false)}><X size={18}/></button>
+        <span className="snapshot-profile-icon"><UserRound size={23}/></span>
+        <span className="eyebrow">BEX SNAPSHOT · PROFILE NAME</span>
+        <h2 id="snapshot-profile-title">Add BOX EARN to your Telegram name</h2>
+        <p className="snapshot-profile-intro">Copy the name below, open your Telegram profile, and add BOX EARN to your first or last name.</p>
+        <label className="snapshot-profile-label">Your Telegram profile name</label>
+        <div className="snapshot-profile-copy-row"><strong>{suggestedProfileName}</strong><button type="button" onClick={copyProfileName}><Copy size={15}/>{profileCopied?"Copied":"Copy"}</button></div>
+        <p className="snapshot-profile-hint">Return here after saving the change. Keep this window open and tap Verify below. If you closed the Mini App, open it again, tap Add, then Verify.</p>
+        {profileMessage&&<p className="snapshot-profile-message" role="status">{profileMessage}</p>}
+        <button className="snapshot-wallet-submit snapshot-profile-verify" type="button" onClick={refreshAirdrop} disabled={profileVerifying}>{profileVerifying?"Checking…":"Verify profile name"} <Check size={16}/></button>
+      </section>
     </div>}
   </div>;
 }
