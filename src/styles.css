@@ -3801,3 +3801,52 @@
   .boxes-page.is-daily-spin .daily-spin-reel-track-cell .slot-prize-symbol svg,
   .boxes-page.is-daily-spin .daily-spin-reel-track-cell .slot-prize-symbol img{width:25px;height:25px;}
 }
+
+
+/* TON brand mark: keep the official symbol centered inside the same task-icon tile as the other checkpoints. */
+.action-task-icon.ton-task-mark{
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #31d28a30;
+  border-radius:12px;
+  background:linear-gradient(145deg,#123b36,#102923);
+  color:inherit;
+}
+.action-task-icon.ton-task-mark svg{
+  display:block;
+  flex:none;
+  width:25px;
+  height:25px;
+  max-width:100%;
+  max-height:100%;
+}
+.tasks-page .snapshot-unified-list .snapshot-checkpoint-row .action-task-icon.ton-task-mark{
+  flex-basis:34px;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+}
+.tasks-page .snapshot-unified-list .snapshot-checkpoint-row .action-task-icon.ton-task-mark svg{
+  width:23px;
+  height:23px;
+}
+@media(max-width:390px){
+  .tasks-page .snapshot-unified-list .snapshot-checkpoint-row .action-task-icon.ton-task-mark{
+    flex-basis:31px;
+    width:31px;
+    height:31px;
+    border-radius:9px;
+  }
+  .tasks-page .snapshot-unified-list .snapshot-checkpoint-row .action-task-icon.ton-task-mark svg{
+    width:21px;
+    height:21px;
+  }
+}
