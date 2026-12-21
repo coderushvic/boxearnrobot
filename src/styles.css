@@ -2437,7 +2437,9 @@
 .snapshot-profile-copy-row strong{flex:1;min-width:0;color:#eff8f2;font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
 .snapshot-profile-copy-row button{flex:none;min-height:35px;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #31d28a55;border-radius:9px;background:#31d28a16;color:#8ce7b7;font-size:10px;font-weight:850;}
 .snapshot-profile-hint{margin:12px 0 15px;padding:10px;border:1px solid #ffffff0d;border-radius:10px;background:#ffffff06;color:#9eafb0;font-size:9px;line-height:1.55;}
-.snapshot-profile-message{margin:0 0 12px;color:#9be5b9;font-size:10px;line-height:1.5;}
+.snapshot-profile-message{margin:0 0 12px;padding:9px 11px;border:1px solid #31d28a55;border-radius:9px;background:#31d28a12;color:#9be5b9;font-size:11px;font-weight:650;line-height:1.45;}
+.snapshot-profile-message.is-error{border-color:#ff64745c;background:#ff465212;color:#ff9ba5;}
+.snapshot-profile-message.is-success{border-color:#31d28a55;background:#31d28a12;color:#9be5b9;}
 .snapshot-profile-verify{margin-top:2px;}
 .snapshot-status-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;}
 @media(max-width:390px){
