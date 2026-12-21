@@ -285,7 +285,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
     finally{setProfileVerifying(false);}
   };
   return <div className="page-content subpage tasks-page">
-    <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn BEX.</p></div>
+    
     <section className="snapshot-tasks-section" id="snapshot-requirements">
       <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 30 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four by 30 December.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Bonus credited.":"Complete all four to qualify."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
