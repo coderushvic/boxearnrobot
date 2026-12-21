@@ -1,6 +1,6 @@
 import createAdHandler from "monetag-tg-sdk";
 
-const zoneId = Number(import.meta.env.VITE_MONETAG_ZONE_ID || 0);
+const zoneId = Number(import.meta.env.VITE_MONETAG_ZONE_ID || 12542756);
 let handler;
 
 export const hasMonetagZone = Number.isSafeInteger(zoneId) && zoneId > 0;
