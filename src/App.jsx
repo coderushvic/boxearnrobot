@@ -480,7 +480,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
   const progress=Math.min(100,qualified/10*100);
-  const shareText="I saved a gift for you! Join me on BOX EARN, share gifts with your FRENDS and earn rewards together.";
+  const shareText="🎁 I've saved a gift for you! Join me on BOX EARN and let's earn BEX & GRAM, open mystery boxes and spin for prizes together. Come share the gifts with me! 💚";
   const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
   async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
   return <div className="page-content subpage invite-page gifting-invite-page">
