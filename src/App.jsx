@@ -602,8 +602,9 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
     if(shareBusy)return;
     setShareBusy(platform);setShareError("");
     try{
-      const result=await apiRequest("/api/airdrop/share-confirmation",{method:"POST",body:JSON.stringify({platform})});
-      onAirdropUpdate?.(previous=>({...previous,...(result.shareStatus||{}),eligible:Boolean(result.eligible),referralCount:result.referralCount??previous?.referralCount??0}));
+      await apiRequest("/api/airdrop/share-confirmation",{method:"POST",body:JSON.stringify({platform})});
+      const refreshed=await apiRequest("/api/airdrop");
+      onAirdropUpdate?.(refreshed.airdrop);
       setShareLaunch("");
     }catch(error){setShareError(error.message||"Could not save your share confirmation.");}
     finally{setShareBusy("");}
