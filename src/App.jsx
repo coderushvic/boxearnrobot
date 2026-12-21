@@ -203,14 +203,14 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
           <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Your airdrop destination wallet has been submitted.":"Add the TON wallet address where you want to receive your BEX airdrop."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
           {airdrop?.walletSubmitted?<span className="snapshot-status-pill"><Check size={12}/> Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>Submit</button>}
         </article>
-        <article className={"action-task snapshot-referral-task "+((airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
+        <article className={"action-task snapshot-referral-task "+(airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon snapshot-gift-icon"><Gift size={19}/></span>
           <div className="action-task-copy snapshot-referral-copy">
-            <div className="action-task-title"><b>Share a gift</b>{(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
-            <p>{(airdrop?.referralCount||0)>=2?"Your friends are part of BOX EARN.":"Invite 2 friends to join BOX EARN."}</p>
+            <div className="action-task-title"><b>Share a gift</b>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
+            <p>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"Both shares are confirmed and 2 friends have joined.":"Share on Telegram and another social app, then invite 2 friends."}</p>
             <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</span></div>
           </div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("invite")}>{(airdrop?.referralCount||0)>=2?"View":"Share"}</button>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("airdrop")}>Share</button>
         </article>
       </div>
     </section>
