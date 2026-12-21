@@ -78,7 +78,7 @@ function presentUser(user) {
   return {
     id: user.telegram_id, username: user.username, firstName: user.first_name, lastName: user.last_name,
     photoUrl: user.photo_url, referralCode: user.referral_code,
-    referralLink: `https://t.me/boxearnrobot?start=ref_${user.referral_code}`,
+    referralLink: `https://t.me/boxearnbot?start=ref_${user.referral_code}`,
     balanceUsdt: (user.balance_micro / MICRO).toFixed(6), balanceMicro: user.balance_micro,
     balanceBex: user.balance_bex || 0,
     balanceGram: ((user.balance_gram_micro || 0) / MICRO).toFixed(6),
@@ -168,6 +168,57 @@ async function monetagPostback(request, env) {
   }
   const referralQualification=await qualifyReferral(env.DB,telegramId);
   return json({ok:true,accepted:true,referralQualified:referralQualification.qualified});
+}
+
+
+async function telegramWebhook(request, env) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
+    return fail("Telegram bot webhook secrets are not configured.", 503, "telegram_webhook_not_configured");
+  }
+  const suppliedSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (!safeEqual(suppliedSecret, env.TELEGRAM_WEBHOOK_SECRET)) {
+    return fail("Invalid Telegram webhook secret.", 403, "telegram_webhook_unauthorized");
+  }
+  let update;
+  try { update = await request.json(); }
+  catch { return fail("Invalid Telegram update payload.", 400, "invalid_telegram_update"); }
+  const message = update?.message;
+  const text = typeof message?.text === "string" ? message.text.trim() : "";
+  const startMatch = text.match(/^\/start(?:@boxearnbot)?(?:\s+([A-Za-z0-9_-]{1,64}))?$/i);
+  if (!startMatch || !message?.chat?.id || !Number.isSafeInteger(update?.update_id)) return json({ ok: true, ignored: true });
+
+  const updateId = String(update.update_id);
+  const claimed = await env.DB.prepare("INSERT OR IGNORE INTO telegram_webhook_updates (update_id) VALUES (?)").bind(updateId).run();
+  if (!claimed.meta?.changes) return json({ ok: true, duplicate: true });
+
+  const rawStart = startMatch[1] || "";
+  const referralParam = /^ref_[a-f0-9]{16}$/i.test(rawStart) ? rawStart : "";
+  const appLink = "https://t.me/boxearnbot?startapp" + (referralParam ? "=" + encodeURIComponent(referralParam) : "");
+  const animationUrl = "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif";
+  const payload = {
+    chat_id: message.chat.id,
+    animation: animationUrl,
+    caption: "🎁 Welcome to BOX EARN!\n\nDiscover rewards, earn BEX, open mystery boxes and share gifts with your FRENDS.",
+    reply_markup: {
+      inline_keyboard: [[{ text: "Open BOX EARN", url: appLink }]]
+    }
+  };
+  try {
+    const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendAnimation", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const telegramResult = await telegramResponse.json();
+    if (!telegramResponse.ok || !telegramResult?.ok) {
+      throw new Error(telegramResult?.description || "Telegram could not send the welcome message.");
+    }
+    await env.DB.prepare("UPDATE telegram_webhook_updates SET processed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE update_id=?").bind(updateId).run();
+    return json({ ok: true, sent: true });
+  } catch (error) {
+    await env.DB.prepare("DELETE FROM telegram_webhook_updates WHERE update_id=?").bind(updateId).run();
+    throw error;
+  }
 }
 
 async function awardSnapshotReward(db, telegramId, eligible) {
@@ -543,6 +594,10 @@ async function adminApi(request, env, path) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/webhooks/telegram" && request.method === "POST") {
+      try { return await telegramWebhook(request, env); }
+      catch (error) { return fail(error.message || "Telegram webhook failed.", 500, "telegram_webhook_error"); }
+    }
     if (url.pathname.startsWith("/api/admin/")) {
       if (!env.DB) return fail("Database is not configured.", 503, "database_not_configured");
       try { return await adminApi(request, env, url.pathname); }
