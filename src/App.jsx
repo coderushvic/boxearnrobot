@@ -154,47 +154,18 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         webApp.switchInlineQuery("gift",["users","groups"]);
         setShareLaunch("telegram");
       }else{
-        setShareError("Telegram's contact picker is unavailable in this app version. Open BOX EARN in the latest Telegram app and try again.");
+        setShareError("Telegram's chat picker is unavailable. Open BOX EARN inside the latest Telegram app and try again.");
       }
-    }catch(error){setShareError(error?.message||"Telegram could not open the contact picker.");}
+    }catch(error){setShareError(error?.message||"Telegram could not open the chat picker.");}
   }
-  async function launchSocialShare(){
+  function launchXShare(){
     if(!referralLink)return;
-    setShareError("");setShareLaunch("");
-    const shareText=referralShareText+"\\n\\n"+referralLink;
-    try{
-      if(typeof navigator.share==="function"){
-        await navigator.share({title:"A gift from BOX EARN",text:shareText});
-        setShareLaunch("social");
-        return;
-      }
-      const whatsappUrl="https://wa.me/?text="+encodeURIComponent(shareText);
-      window.open(whatsappUrl,"_blank","noopener,noreferrer");
-      setShareLaunch("social");
-    }catch(error){
-      if(error?.name!=="AbortError")setShareError(error?.message||"Could not open the social sharing options. Please try again.");
-    }
-  }
-  function launchSocialPlatform(platform){
-    if(!referralLink)return;
-    const text=referralShareText+"\\n\\n"+referralLink;
-    const encodedText=encodeURIComponent(text);
-    const encodedLink=encodeURIComponent(referralLink);
-    const targets={
-      whatsapp:"https://wa.me/?text="+encodedText,
-      facebook:"https://www.facebook.com/sharer/sharer.php?u="+encodedLink,
-      x:"https://twitter.com/intent/tweet?text="+encodeURIComponent(referralShareText)+"&url="+encodedLink,
-      telegram:"https://t.me/share/url?url="+encodedLink+"&text="+encodeURIComponent(referralShareText)
-    };
-    if(platform==="instagram"){
-      launchSocialShare();
-      return;
-    }
-    const target=targets[platform];
-    if(!target)return;
     setShareError("");
-    window.open(target,"_blank","noopener,noreferrer");
-    setShareLaunch("social");
+    const postText=referralShareText+"\n\n"+referralLink;
+    const target="https://twitter.com/intent/tweet?text="+encodeURIComponent(postText);
+    const popup=window.open(target,"_blank","noopener,noreferrer");
+    if(!popup)setShareError("X could not be opened. Please allow pop-ups and try again.");
+    else setShareLaunch("x");
   }
   async function confirmShare(platform){
     if(shareBusy)return;
@@ -339,28 +310,34 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
       <section className="referral-share-dialog" role="dialog" aria-modal="true" aria-labelledby="referral-share-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="referral-share-close" aria-label="Close sharing steps" onClick={()=>setShareOpen(false)} disabled={Boolean(shareBusy)}><X size={19}/></button>
         <span className="eyebrow">YOUR SNAPSHOT REFERRAL TASK</span>
-        <h2 id="referral-share-title">Share the gift twice.</h2>
-        <p className="referral-share-intro">Complete both sharing steps, then invite at least 2 friends to join BOX EARN using your personal link.</p>
+        <h2 id="referral-share-title">Share your BOX EARN gift</h2>
+        <p className="referral-share-intro">Send your personalised invitation to friends on Telegram or share it as a post on X.</p>
+        <div className="referral-message-preview">
+          <div className="referral-message-via">via @boxearnbot</div>
+          <img src="/assets/boxearn/boxearn-welcome.gif" alt="BOX EARN welcome gift animation" />
+          <div className="referral-message-caption">
+            <b>🎁 {referralFirstName} saved a gift for you! 💚</b>
+            <p>Hey! Your friend invites you to join BOX EARN!</p>
+            <p>Earn BEX &amp; GRAM, open mystery boxes and spin for exciting rewards. 🎰</p>
+            <p>📸 SNAPSHOT: 30 DEC 2026</p>
+            <p>💎 TON LISTING: 14 JAN 2027</p>
+            <p>💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆</p>
+            <p>🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀</p>
+          </div>
+          <div className="referral-message-button">🎁 Open BOX EARN</div>
+        </div>
         <div className={"referral-share-step "+(airdrop?.telegramShared?"is-done":"")}>
-          <div className="referral-share-step-icon"><Send size={19}/></div><div className="referral-share-step-copy"><b>Share with Telegram friends</b><small>{airdrop?.telegramShared?"Telegram share confirmed":"Choose a chat, then tap the BOX EARN gift result to send the animated card as @boxearnbot."}</small></div>
-          {airdrop?.telegramShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchTelegramShare}>Choose friend <ArrowUpRight size={14}/></button>}
+          <div className="referral-share-step-icon"><Send size={19}/></div>
+          <div className="referral-share-step-copy"><b>Share on Telegram</b><small>{airdrop?.telegramShared?"Telegram share confirmed":"Choose a friend or group. Select the BOX EARN gift result to send the GIF, caption and Open BOX EARN button as @boxearnbot."}</small></div>
+          {airdrop?.telegramShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchTelegramShare}>Share on Telegram <ArrowUpRight size={14}/></button>}
           {!airdrop?.telegramShared&&shareLaunch==="telegram"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="telegram"} onClick={()=>confirmShare("telegram")}>{shareBusy==="telegram"?"Saving…":"I've shared"}</button>}
         </div>
         <div className={"referral-share-step "+(airdrop?.socialShared?"is-done":"")}>
-          <div className="referral-share-step-icon social"><Megaphone size={19}/></div><div className="referral-share-step-copy"><b>Share on another social app</b><small>{airdrop?.socialShared?"Social share confirmed":"Open your phone’s share sheet to choose WhatsApp, Facebook, Instagram, X and more."}</small></div>
-          {airdrop?.socialShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchSocialShare}>Choose app <ArrowUpRight size={14}/></button>}
-          {!airdrop?.socialShared&&shareLaunch==="social"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="social"} onClick={()=>confirmShare("social")}>{shareBusy==="social"?"Saving…":"I've shared"}</button>}
+          <div className="referral-share-step-icon social"><ArrowUpRight size={19}/></div>
+          <div className="referral-share-step-copy"><b>Share on X</b><small>{airdrop?.socialShared?"X share confirmed":"Open the X post composer with your invitation and personal referral link ready."}</small></div>
+          {airdrop?.socialShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchXShare}>Share on X <ArrowUpRight size={14}/></button>}
+          {!airdrop?.socialShared&&shareLaunch==="x"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="social"} onClick={()=>confirmShare("social")}>{shareBusy==="social"?"Saving…":"I've shared"}</button>}
         </div>
-        {!airdrop?.socialShared&&<div className="referral-social-shortcuts" aria-label="Other social apps">
-          <span>OR SHARE DIRECTLY</span>
-          <div>
-            <button type="button" onClick={()=>launchSocialPlatform("whatsapp")}>WhatsApp</button>
-            <button type="button" onClick={()=>launchSocialPlatform("facebook")}>Facebook</button>
-            <button type="button" onClick={()=>launchSocialPlatform("instagram")}>Instagram</button>
-            <button type="button" onClick={()=>launchSocialPlatform("x")}>X</button>
-            <button type="button" onClick={()=>launchSocialPlatform("telegram")}>Telegram</button>
-          </div>
-        </div>}
         <div className="referral-share-progress"><Users size={16}/><span><b>{Math.min(airdrop?.referralCount||0,2)} / 2 friends joined</b><small>Friends must open BOX EARN through your referral link.</small></span></div>
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
         <button type="button" className="referral-share-done" onClick={()=>setShareOpen(false)}>Done</button>
