@@ -60,6 +60,23 @@ const navItems = [
 function Brand() {
   return <div className="brand" aria-label="BOX EARN"><img src="/assets/boxearn/310112-removebg-preview.png" alt="BOX EARN" /></div>;
 }
+function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, loading }) {
+  return <div className="notification-center">
+    <button className={"topbar-notification-button"+(unreadCount?" has-unread":"")} type="button" aria-label={"Notifications"+(unreadCount?", "+unreadCount+" unread":"")} aria-expanded={open} onClick={onToggle}>
+      <Bell size={21}/>{unreadCount>0&&<span className="notification-count">{unreadCount>99?"99+":unreadCount}</span>}
+    </button>
+    {open&&<div className="notification-panel" role="dialog" aria-label="Notifications">
+      <div className="notification-panel-head"><div><span className="eyebrow">BOX EARN UPDATES</span><h2>Notifications</h2></div><button type="button" aria-label="Close notifications" onClick={onToggle}><X size={17}/></button></div>
+      <div className="notification-list">
+        {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><button type="button" key={item.id} className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>!item.readAt&&onRead(item.id)}>
+          <span className="notification-item-icon">{item.type==="boxes"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span><small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
+        </button>)}
+      </div>
+    </div>}
+  </div>;
+}
+
+
 function BoxArtwork({ revealing = false, onRevealComplete, inactive = false, boxCount }) {
   return <div className={"box-stage original-box-artwork custom-gift-art" + (revealing ? " revealing" : "") + (inactive ? " inactive" : "")} role="img" aria-label={revealing ? "BOX EARN mystery gift opening" : "Original BOX EARN emerald and gold mystery gift"} onAnimationEnd={revealing ? onRevealComplete : undefined}>
     <span className="box-art-glow" aria-hidden="true" />
@@ -85,7 +102,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const boxReward=day=>day%5===0?day/5:0;
   const todayBoxes=boxReward(nextDay);
   return <div className="page-content home-page">
-    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i /></button></div>
+    <div className="welcome-row"><div><div className="eyebrow">YOUR BOX EARN DASHBOARD</div><h1>Good morning<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
     <button className={"home-spin-reminder "+(getAvailableDailySpins(spinInfo)>0?"is-ready":"is-used")} type="button" onClick={()=>onNavigate("boxes")}>
       <span className="home-spin-reminder-icon"><Gift size={19}/></span>
       <span className="home-spin-reminder-copy"><b>{getAvailableDailySpins(spinInfo)>0?"You have "+getAvailableDailySpins(spinInfo)+" Daily Spin"+(getAvailableDailySpins(spinInfo)===1?"":"s")+" left!":"No Daily Spins left right now"}</b><small>{getAvailableDailySpins(spinInfo)>0?"Tap here to play and see what you win.":"Come back when your next spin becomes available."}</small></span>
@@ -740,6 +757,9 @@ export default function App() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [notifications,setNotifications]=useState([]);
+  const [notificationsOpen,setNotificationsOpen]=useState(false);
+  const [notificationsLoading,setNotificationsLoading]=useState(false);
   const [checkingIn,setCheckingIn]=useState(false);
   const [submitting,setSubmitting]=useState("");
   const [opening,setOpening]=useState(false);
@@ -759,8 +779,9 @@ export default function App() {
   const current=useMemo(()=>navItems.find(n=>n.id===active),[active]);
 
   async function refreshData() {
-    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop"),apiRequest("/api/spin")]);
+    const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop"),apiRequest("/api/spin"),apiRequest("/api/notifications")]);
     setUser(results[0].user); setOnboardingOpen(!results[0].onboardingCompleted); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); setActivity(results[4].activity||[]); setActivityStats(results[4].stats||null); setAirdrop(results[5].airdrop||null);
+    setNotifications(results[7]?.notifications||[]);
   }
   useEffect(()=>{
     let live=true;
@@ -775,6 +796,28 @@ export default function App() {
       finally { if(live)setLoading(false); }
     })();
     return ()=>{live=false;};
+  },[]);
+
+  async function loadNotifications() {
+    setNotificationsLoading(true);
+    try { const result=await apiRequest("/api/notifications"); setNotifications(result.notifications||[]); }
+    catch(e) { setNotice(e.message||"Notifications could not be loaded."); }
+    finally { setNotificationsLoading(false); }
+  }
+  async function markNotificationRead(id) {
+    try {
+      await apiRequest("/api/notifications/read",{method:"POST",body:JSON.stringify({id})});
+      setNotifications(items=>items.map(item=>item.id===id?{...item,readAt:new Date().toISOString()}:item));
+    } catch(e) { setNotice(e.message||"Could not update notification."); }
+  }
+  function toggleNotifications() {
+    const next=!notificationsOpen;
+    setNotificationsOpen(next);
+    if(next) loadNotifications();
+  }
+  useEffect(()=>{
+    const timer=window.setInterval(()=>apiRequest("/api/notifications").then(result=>setNotifications(result.notifications||[])).catch(()=>{}),30000);
+    return ()=>window.clearInterval(timer);
   },[]);
 
   useEffect(()=>{
@@ -929,7 +972,7 @@ export default function App() {
     <div className="loading-logo-pulse"><Brand/><span className="loading-heartbeat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div className="loading-copy"><b>BOX EARN</b><span>Connecting securely</span><div className="loading-progress"><i></i></div></div>
   </div>;
-  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
+  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} loading={notificationsLoading}/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
 
   return <div className="app-shell">
     <header className="topbar"><Brand/></header>
