@@ -240,14 +240,16 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
     }catch(error){setWalletMessage(error.message||"Could not submit your TON wallet.");}
     finally{setSavingWallet(false);}
   }
-  const communityItems = [
-    { label: "Follow us on Facebook", detail: "Follow BOX EARN on Facebook.", Icon: Facebook, platform:"facebook" },
-    { label: "Join our Telegram", detail: "Join BOX EARN on Telegram.", Icon: Send, platform:"telegram" },
-    { label: "Follow us on YouTube", detail: "Follow BOX EARN on YouTube.", Icon: Youtube, platform:"youtube" },
-    { label: "Follow us on Instagram", detail: "Follow BOX EARN on Instagram.", Icon: Instagram, platform:"instagram" }
-  ].map(item => ({...item,task:visibleTasks.find(task=>String(task.id).toLowerCase().includes(item.platform)||String(task.task_type).toLowerCase()===item.platform)}));
-  const communityTaskIds=communityItems.map(item=>item.task?.id).filter(Boolean);
-  const generalTasks=visibleTasks.filter(task=>!communityTaskIds.includes(task.id));
+  const socialTaskMeta = {
+    facebook: { Icon: Facebook, action: "Follow" },
+    youtube: { Icon: Youtube, action: "Subscribe" },
+    instagram: { Icon: Instagram, action: "Follow" }
+  };
+  const communityTaskTypes = ["facebook", "telegram", "youtube", "instagram"];
+  const communityTasks = visibleTasks.filter(task => communityTaskTypes.includes(String(task.task_type || "").toLowerCase()));
+  const socialTasks = communityTasks.filter(task => Object.prototype.hasOwnProperty.call(socialTaskMeta, task.task_type));
+  const communityTaskIds = communityTasks.map(task => task.id);
+  const generalTasks = visibleTasks.filter(task => !communityTaskIds.includes(task.id));
   const completionButton=(task,actionLabel)=><button type="button" className="action-task-button withdraw-button task-cta" disabled={submitting===task.id} onClick={()=>onSubmit(task.id)}>{submitting===task.id?"Sending…":actionLabel}</button>;
   async function copyProfileName(){
     try{
@@ -285,28 +287,28 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   return <div className="page-content subpage tasks-page">
     <div className="page-intro"><span className="eyebrow">YOUR EARNING HUB</span><h1>Tasks<span className="green-dot">.</span></h1><p className="muted">Complete tasks. Earn BEX.</p></div>
     <section className="snapshot-tasks-section" id="snapshot-requirements">
-      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 30 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four before snapshot day.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Your 560 BEX + 3 mystery boxes bonus has been credited.":"Complete all four checkpoints to qualify for this reward."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
+      <div className="snapshot-tasks-heading"><span className="eyebrow">BEX AIRDROP · SNAPSHOT 30 DECEMBER 2026</span><h2>Snapshot requirements</h2><p>Complete all four by 30 December.</p></div><div className="tasks-snapshot-reward"><div><span className="eyebrow">YOUR SNAPSHOT BONUS</span><strong><Coins size={18} className="bex-reward-coin"/>560 BEX <i>·</i> 3 mystery boxes</strong><p>{airdrop?.snapshotRewardAwarded?"Bonus credited.":"Complete all four to qualify."}</p></div><span className="snapshot-reward-gift"><Gift size={22}/></span></div>
       <div className="action-task-list">
         <article className={"action-task community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
           <span className="action-task-icon community-icon telegram-icon"><Send size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join the official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join our official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel membership verified":"Required for BEX snapshot"}</span></div>
           {airdrop?.channelJoined?<span className="snapshot-status-pill">Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{if(airdrop?.channelUrl)window.open(airdrop.channelUrl,"_blank","noopener,noreferrer");else window.alert("The official BOX EARN channel link will be connected here.");}}>Join</button>}
         </article>
         <article className={"action-task community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
           <span className="action-task-icon"><UserRound size={19}/></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Add BOX EARN to your Telegram name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>Add BOX EARN to your name</b></div><p>Add BOX EARN to your name.</p><span className="task-box-reward">{airdrop?.profileNameValid?"✓ Name requirement met":"Required for BEX snapshot"}</span></div>
           {airdrop?.profileNameValid?<span className="snapshot-status-pill"><Check size={12}/> Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setProfileMessage("");setProfileCopied(false);setProfileModalOpen(true);}}>Add</button>}
         </article>
         <article className={"action-task community-action snapshot-wallet-action "+(airdrop?.walletSubmitted?"snapshot-done":"")}>
           <span className="action-task-icon ton-task-mark"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span>
-          <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Your airdrop destination wallet has been submitted.":"Add the TON wallet address where you want to receive your BEX airdrop."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
+          <div className="action-task-copy"><div className="action-task-title"><b>TON wallet</b>{airdrop?.walletSubmitted&&<span className="snapshot-inline-complete"><Check size={11}/> SUBMITTED</span>}</div><p>{airdrop?.walletSubmitted?"Wallet saved.":"Submit your TON wallet."}</p><span className="task-box-reward">{airdrop?.walletSubmitted?"Wallet details saved":"Required for BEX snapshot"}</span></div>
           {airdrop?.walletSubmitted?<span className="snapshot-status-pill"><Check size={12}/> Completed</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setWalletInput(airdrop?.tonWallet||"");setWalletMessage("");setWalletModalOpen(true);}}>Submit</button>}
         </article>
         <article className={"action-task snapshot-referral-task "+(airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"snapshot-done":"")}>
           <span className="action-task-icon snapshot-gift-icon"><Gift size={19}/></span>
           <div className="action-task-copy snapshot-referral-copy">
             <div className="action-task-title"><b>Share a gift</b>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2&&<span className="snapshot-inline-complete"><Check size={11}/> COMPLETE</span>}</div>
-            <p>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"Both shares are confirmed and 2 friends have joined.":"Share on Telegram and another social app, then invite 2 friends."}</p>
+            <p>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"Requirement complete.":"Share on Telegram and invite 2 FRENDS."}</p>
             <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</span></div>
           </div>
           <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{setShareError("");setShareLaunch("");setShareOpen(true);}}>Share</button>
@@ -319,27 +321,27 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         <span className="action-task-icon"><PlayCircle size={19}/></span>
         <div className="action-task-copy">
           <div className="action-task-title"><b>Watch an ad</b><span className="coming-soon-pill">3 PER DAY</span></div>
-          <p>Earn 30 BEX and 1 mystery box for every verified ad.</p>
+          <p>Earn 30 BEX + 1 box per ad.</p>
           <small className="ad-cooldown-label">Today: {Math.min(adStats?.dailyAdsUsed||0,3)} / 3 ads used</small>
           {adCooldown>0&&<small className="ad-cooldown-label">Next ad available in {Math.floor(adCooldown/60)}:{String(adCooldown%60).padStart(2,"0")}</small>}
           <span className="task-box-reward"><Coins size={14}/> 30 BEX <i>·</i> <Gift size={13}/> 1 mystery box</span>
         </div>
         <button className="action-task-button withdraw-button task-cta" disabled={watchingAd||(adStats?.dailyAdsUsed||0)>=3} onClick={onWatchAd}>{watchingAd?"Loading…":(adStats?.dailyAdsUsed||0)>=3?"Daily limit reached":adCooldown>0?"Wait":"Watch ad"}</button>
       </article>
-      {[
-        {label:"Follow us on Facebook",detail:"Follow BOX EARN on Facebook.",Icon:Facebook,platform:"facebook",bex:30},
-        {label:"Follow us on YouTube",detail:"Follow BOX EARN on YouTube.",Icon:Youtube,platform:"youtube",bex:37},
-        {label:"Follow us on Instagram",detail:"Follow BOX EARN on Instagram.",Icon:Instagram,platform:"instagram",bex:25}
-      ].map(({label,detail,Icon,platform,bex})=><article className={"action-task community-action community-"+platform+" task-coming-soon"} key={platform}>
-        <span className={"action-task-icon community-icon "+platform+"-icon"}><Icon size={19}/></span>
-        <div className="action-task-copy"><div className="action-task-title"><b>{label}</b><span className="coming-soon-pill">COMING SOON</span></div><p>{detail}</p><span className="task-box-reward"><Coins size={14}/> {bex} BEX</span></div>
-        <button type="button" className="action-task-button withdraw-button task-cta" disabled>Coming soon</button>
-      </article>)}
+      {socialTasks.map(task => {
+        const meta = socialTaskMeta[task.task_type];
+        const Icon = meta.Icon;
+        return <article className={"action-task community-action community-" + task.task_type} key={task.id}>
+          <span className={"action-task-icon community-icon " + task.task_type + "-icon"}><Icon size={19}/></span>
+          <div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Coins size={14}/> {task.reward_bex || 0} BEX</span></div>
+          {completionButton(task, "Submit")}
+        </article>;
+      })}
       {generalTasks.map(task=><article className="action-task" key={task.id}>
         <span className="action-task-icon"><Target size={19}/></span><div className="action-task-copy"><div className="action-task-title"><b>{task.title}</b></div><p>{task.description}</p><span className="task-box-reward"><Coins size={14}/> {task.reward_bex||0} BEX</span></div>{completionButton(task)}
       </article>)}
     </div>
-    <div className="notice-card"><ShieldCheck size={18}/><p>Submit completed tasks for review.</p></div>
+    <div className="notice-card"><ShieldCheck size={18}/><p>Tasks are reviewed before rewards are added.</p></div>
     {shareOpen&&createPortal(<div className="referral-share-backdrop" role="presentation" onClick={()=>{if(!shareBusy)setShareOpen(false);}}>
       <section className="referral-share-dialog" role="dialog" aria-modal="true" aria-labelledby="referral-share-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="referral-share-close" aria-label="Close sharing options" onClick={()=>setShareOpen(false)} disabled={Boolean(shareBusy)}><X size={19}/></button>
