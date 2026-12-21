@@ -2852,3 +2852,118 @@
 @media(max-height:720px) {
   .boxes-page.is-daily-spin .daily-spin-page {padding-top:6px!important;padding-bottom:5px!important}
 }
+
+
+/* Modal overlays: retain the dialog, remove the dark screen-covering wash. */
+.modal-backdrop,.reward-backdrop,.snapshot-wallet-backdrop,.snapshot-profile-backdrop,.legend-info-backdrop,.gifting-modal-backdrop,.daily-spin-backdrop,.spin-win-backdrop,.referral-share-backdrop {
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Daily Spin: unified premium emerald-and-gold cabinet and reel styling. */
+.daily-spin-page {padding:clamp(8px,1.8vh,14px) clamp(12px,3.5vw,20px) 10px;}
+.daily-spin-page-panel {gap:clamp(7px,1.35vh,12px);}
+.daily-spin-page-header {min-height:52px;}
+.daily-spin-page-header h1 {font-size:clamp(23px,6vw,29px);letter-spacing:-1.05px;}
+.daily-spin-page-back {
+  min-height:36px;padding:8px 11px;border-color:#d9bd7b38;border-radius:11px;
+  background:linear-gradient(145deg,#17251e,#101713);color:#dce8dd;
+  box-shadow:inset 0 1px #ffffff0b,0 4px 12px #0003;
+}
+.daily-spin-page-mark {
+  width:39px;height:39px;border-color:#d9bd7b80;border-radius:13px;
+  background:linear-gradient(145deg,#244a34,#101b16);
+  box-shadow:inset 0 1px #ffffff24,0 5px 14px #0004;
+}
+.daily-spin-page-panel .daily-spin-dialog-head {padding:0 18px;}
+.daily-spin-page-panel .daily-spin-dialog-head h2 {
+  margin-top:3px;color:#fff5dc;font-size:clamp(18px,4.7vw,22px)!important;letter-spacing:-.45px;
+}
+.daily-spin-page-panel .daily-spin-dialog-availability {
+  min-height:30px;border:1px solid #d9bd7b42;border-radius:999px;
+  background:linear-gradient(100deg,#182b20,#15221c);box-shadow:inset 0 1px #ffffff0b;
+}
+.daily-spin-page-panel .daily-spin-machine-frame {
+  position:relative;width:min(100%,440px);max-height:min(44vh,340px);
+  padding:12px!important;border:1px solid #d9bd7bb0;border-radius:19px;
+  background:radial-gradient(ellipse at 50% 0%,#d9bd7b18,transparent 45%),linear-gradient(145deg,#253b2c 0%,#14231a 43%,#0c1511 100%);
+  box-shadow:inset 0 1px 0 #fff3,inset 0 -12px 25px #0008,0 15px 34px #0007,0 0 0 3px #d9bd7b0b;
+}
+.daily-spin-page-panel .daily-spin-cabinet-head {
+  min-height:29px;margin:0 2px 10px;padding:0 3px 8px;border-bottom-color:#d9bd7b55;
+}
+.daily-spin-page-panel .daily-spin-cabinet-brand {gap:7px;color:#fff0c8;font-size:9px;letter-spacing:1.2px;}
+.daily-spin-page-panel .daily-spin-cabinet-brand>b {
+  padding:4px 7px;border-radius:5px;background:linear-gradient(120deg,#d9bd7b20,#ffffff08);color:#f0d99f;
+}
+.daily-spin-page-panel .daily-spin-cabinet-live {
+  padding:5px 8px;border-radius:6px;background:#0b2619;box-shadow:inset 0 1px #ffffff10;
+}
+.daily-spin-page-panel .daily-spin-reel-surround {
+  flex:1;min-height:0;padding:8px;border:1px solid #e5c77ba6;border-radius:14px;
+  background:linear-gradient(90deg,#070e0a,#1b2c20 50%,#070e0a);
+  box-shadow:inset 0 3px 13px #000d,inset 0 0 0 2px #d8b96f16,0 1px 0 #fff3;
+}
+.daily-spin-page-panel .daily-spin-reel-grid {
+  width:100%;height:100%;min-height:0;gap:5px;padding:6px;
+  border:1px solid #d9bd7b66;border-radius:10px;
+  background:linear-gradient(180deg,#080f0b,#1a2b20 50%,#080f0b);
+  box-shadow:inset 0 4px 14px #000d,0 1px #ffffff12;
+}
+.daily-spin-page-panel .daily-spin-reel-column-frame {
+  height:184px;min-height:184px;border:1px solid #a9c3a34d;border-radius:8px;
+  background:#08130d;box-shadow:inset 0 2px 10px #000d,0 1px 2px #ffffff12;
+}
+.daily-spin-page-panel .daily-spin-reel-track {gap:5px;}
+.daily-spin-page-panel .daily-spin-reel-track-cell {
+  height:58px;min-height:58px;flex-basis:58px;border:1px solid #ffffff0a;border-radius:6px;
+  background:linear-gradient(180deg,#1c3023,#0d1912 55%,#1b2d21);
+}
+.daily-spin-page-panel .daily-spin-reel-track-cell.is-winning-row {
+  border-color:#f1d58c;background:linear-gradient(180deg,#604b25 0%,#25402e 48%,#604b25 100%);
+  box-shadow:inset 0 1px #fff8d76b,inset 0 0 14px #e9c8783d,0 0 10px #d9b66f2b;
+}
+.daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol svg,
+.daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol img {width:27px;height:27px;}
+.daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-none {font-size:9px;letter-spacing:.45px;}
+.daily-spin-page-panel .daily-spin-payline {
+  left:8px;right:8px;height:2px;
+  background:linear-gradient(90deg,transparent,#e5c77b 10%,#fff2c9 50%,#e5c77b 90%,transparent);
+  box-shadow:0 0 8px #f5d994,0 0 15px #e5c77b70;
+}
+.daily-spin-page-panel .daily-spin-machine-caption {margin:9px 3px 0;color:#cbd8cc;font-size:8px;letter-spacing:1.15px;}
+.daily-spin-page-panel .daily-spin-cabinet-foot {margin-top:9px;padding-top:8px;border-top-color:#d9bd7b4a;}
+.daily-spin-page-panel .daily-spin-cabinet-foot>button {
+  min-height:29px;padding:0 10px;border-color:#d9bd7b6b;border-radius:8px;
+  background:linear-gradient(145deg,#263b2b,#101b15);
+}
+.daily-spin-page-panel .daily-spin-action {
+  min-height:48px!important;height:48px!important;border:1px solid #a7f0c4!important;
+  border-radius:14px!important;background:linear-gradient(105deg,#116b47 0%,#1c9c66 55%,#37bd7d 100%)!important;
+  box-shadow:inset 0 1px #ffffff35,0 8px 20px #0b9a5b35!important;
+  color:#f5fff7!important;font-size:13px!important;font-weight:950!important;letter-spacing:1px;
+}
+.daily-spin-page-panel .daily-spin-action:disabled {
+  border-color:#ffffff20!important;background:linear-gradient(105deg,#27342d,#1b2620)!important;
+  box-shadow:none!important;color:#a8b4aa!important;
+}
+.daily-spin-page-panel .daily-spin-dialog-countdown {color:#d7c58f;font-size:9px!important;font-weight:900;letter-spacing:1px;}
+.daily-spin-page-panel .daily-spin-footer {gap:22px!important;padding-bottom:2px;}
+.daily-spin-page-panel .daily-spin-footer span {color:#d7e4d8;font-size:10px!important;}
+@media(max-height:720px) {
+  .daily-spin-page-panel {gap:6px;}
+  .daily-spin-page-panel .daily-spin-machine-frame {max-height:39vh;padding:8px!important;}
+  .daily-spin-page-panel .daily-spin-cabinet-head {margin-bottom:6px;padding-bottom:5px;}
+  .daily-spin-page-panel .daily-spin-reel-surround {padding:5px;}
+  .daily-spin-page-panel .daily-spin-action {min-height:40px!important;height:40px!important;}
+}
+@media(max-width:390px) {
+  .daily-spin-page-panel .daily-spin-machine-frame {padding:9px!important;}
+  .daily-spin-page-panel .daily-spin-reel-surround {padding:5px;}
+  .daily-spin-page-panel .daily-spin-reel-grid {gap:4px;padding:5px;}
+  .daily-spin-page-panel .daily-spin-reel-track {gap:5px;}
+  .daily-spin-page-panel .daily-spin-cabinet-brand {font-size:8px;letter-spacing:.75px;}
+  .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol svg,
+  .daily-spin-page-panel .daily-spin-reel-track-cell .slot-prize-symbol img {width:24px;height:24px;}
+}
