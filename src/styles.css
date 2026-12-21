@@ -2700,6 +2700,8 @@
   overflow-x:hidden!important;
   overscroll-behavior:contain!important;
   box-sizing:border-box!important;
+  transform:none!important;
+  left:0!important;right:0!important;
 }
 .modal-backdrop>form,
 .reward-backdrop>.reward-popup,
