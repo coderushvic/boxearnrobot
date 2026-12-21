@@ -2628,3 +2628,65 @@
 .referral-share-error{margin:13px 1px 0;padding:10px 11px;border:1px solid #e9857050;border-radius:10px;background:#5c241d33;color:#ffc1b1;font-size:10px;line-height:1.45}
 @media(max-width:380px){.referral-share-backdrop{padding:12px}.referral-share-dialog{padding:23px 14px 16px;border-radius:21px}.referral-share-emblem{width:49px;height:49px;margin-bottom:12px}.referral-share-options-label{margin-top:19px}.referral-share-option{min-height:70px;grid-template-columns:40px minmax(0,1fr) 28px;gap:9px;padding:10px}.referral-share-option-icon{width:40px;height:40px}.referral-share-option-copy b{font-size:10px}.referral-share-option-copy small{font-size:8px}.referral-share-option-arrow{width:27px;height:27px}}
 @media(prefers-reduced-motion:reduce){.referral-share-backdrop,.referral-share-dialog{animation:none}.referral-share-option,.referral-share-close{transition:none}}
+
+
+/* Unified modal viewport: keep every dialog centred between the app header and bottom navigation. */
+.modal-backdrop,
+.reward-backdrop,
+.snapshot-wallet-backdrop,
+.snapshot-profile-backdrop,
+.legend-info-backdrop,
+.gifting-modal-backdrop,
+.referral-share-backdrop,
+.daily-spin-backdrop,
+.spin-win-backdrop{
+  position:fixed!important;
+  top:68px!important;
+  bottom:calc(75px + env(safe-area-inset-bottom,0px))!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:10px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+.modal-backdrop>form,
+.reward-backdrop>.reward-popup,
+.snapshot-wallet-backdrop>.snapshot-wallet-modal,
+.snapshot-profile-backdrop>.snapshot-profile-modal,
+.legend-info-backdrop>.legend-info-dialog,
+.gifting-modal-backdrop>section,
+.referral-share-backdrop>.referral-share-dialog,
+.daily-spin-backdrop>.daily-spin-dialog,
+.spin-win-backdrop>.spin-win-popup{
+  max-height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  flex:0 1 auto!important;
+}
+.legend-info-dialog{max-height:100%!important;overflow:hidden!important;padding:17px 15px 14px!important;gap:0}
+.legend-info-dialog>p{margin:9px 1px!important;font-size:11px!important;line-height:1.4!important}
+.legend-info-steps{gap:7px}
+.legend-info-steps>div{padding:8px;gap:8px}
+.legend-info-progress{margin:9px 0;padding:8px}
+.legend-info-done{min-height:37px}
+.legend-info-locked{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:15px 12px;border:1px solid #d9bd7b55;border-radius:13px;
+  background:linear-gradient(145deg,#283322,#121d18);color:#e9d39b;text-align:center;
+}
+.legend-info-locked>strong{font:900 20px/1.1 Manrope,sans-serif}
+.legend-info-locked>span{color:#b8c8ba;font-size:10px}
+.legend-info-locked>i{display:block;width:100%;height:6px;overflow:hidden;border-radius:9px;background:#ffffff18}
+.legend-info-locked>i>b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#159b65,#e2c47f)}
+@media(max-height:740px){
+  .withdraw-modal,.snapshot-wallet-modal,.snapshot-profile-modal,.legend-info-dialog,
+  .referral-share-dialog,.reward-popup,.spin-win-popup{zoom:.92}
+}
+@media(max-height:650px){
+  .withdraw-modal,.snapshot-wallet-modal,.snapshot-profile-modal,.legend-info-dialog,
+  .referral-share-dialog,.reward-popup,.spin-win-popup{zoom:.84}
+  .daily-spin-dialog{zoom:.82!important}
+}
