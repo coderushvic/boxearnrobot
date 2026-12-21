@@ -149,6 +149,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   const [profileCopied,setProfileCopied]=useState(false);
   const [profileVerifying,setProfileVerifying]=useState(false);
   const [profileMessage,setProfileMessage]=useState("");
+  const [profileMessageType,setProfileMessageType]=useState("success");
   const [shareOpen,setShareOpen]=useState(false);
   const [shareLaunch,setShareLaunch]=useState("");
   const [shareBusy,setShareBusy]=useState("");
@@ -260,15 +261,17 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         if(!copied)throw new Error("Clipboard access is unavailable.");
       }
       setProfileCopied(true);
-      setProfileMessage("Copied. Paste this name into your Telegram profile.");
+      setProfileMessageType("success");
+      setProfileMessage("Copied. Add it to your Telegram name.");
     }catch{
       setProfileCopied(false);
-      setProfileMessage("Copy is unavailable here. Select the name above and copy it manually.");
+      setProfileMessageType("error");
+      setProfileMessage("Copy unavailable. Select and copy the name above.");
     }
   }
   const refreshAirdrop=async()=>{
     if(profileVerifying)return;
-    setProfileVerifying(true);setProfileMessage("");
+    setProfileVerifying(true);setProfileMessage("");setProfileMessageType("success");
     try{
       const result=await apiRequest("/api/airdrop");
       onAirdropUpdate?.(result.airdrop);
@@ -276,9 +279,10 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         setProfileMessage("Your Telegram name has been verified.");
         setProfileModalOpen(false);
       }else{
-        setProfileMessage("Not verified yet. Make sure BOX EARN is in your Telegram first or last name, then close and reopen the Mini App and tap Verify again.");
+        setProfileMessageType("error");
+        setProfileMessage("Add BOX EARN to your first or last name, then verify again.");
       }
-    }catch(error){setProfileMessage(error.message||"Could not verify your Telegram name.");}
+    }catch(error){setProfileMessageType("error");setProfileMessage("Could not verify. Please try again.");}
     finally{setProfileVerifying(false);}
   };
   return <div className="page-content subpage tasks-page">
@@ -391,7 +395,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         <label className="snapshot-profile-label">Your Telegram profile name</label>
         <div className="snapshot-profile-copy-row"><strong>{suggestedProfileName}</strong><button type="button" onClick={copyProfileName}><Copy size={15}/>{profileCopied?"Copied":"Copy"}</button></div>
         <p className="snapshot-profile-hint">Return here after saving the change. Keep this window open and tap Verify below. If you closed the Mini App, open it again, tap Add, then Verify.</p>
-        {profileMessage&&<p className="snapshot-profile-message" role="status">{profileMessage}</p>}
+        {profileMessage&&<p className={"snapshot-profile-message "+(profileMessageType==="error"?"is-error":"is-success")} role={profileMessageType==="error"?"alert":"status"}>{profileMessage}</p>}
         <button className="snapshot-wallet-submit snapshot-profile-verify" type="button" onClick={refreshAirdrop} disabled={profileVerifying}>{profileVerifying?"Checking…":"Verify profile name"} <Check size={16}/></button>
       </section>
     </div>,document.body)}
