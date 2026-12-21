@@ -3250,3 +3250,27 @@
   .balance-asset-value strong{font-size:17px;}
   .balance-asset-unit{font-size:6px;}
 }
+
+
+/* Box page: slightly smaller gift artwork to reveal more of the Daily Spin card */
+.boxes-page .boxes-heading{margin-bottom:2px;}
+.boxes-page .premium-box-hero{padding-top:5px;padding-bottom:9px;}
+.boxes-page .premium-box-stage{height:clamp(180px,48vw,225px);}
+.boxes-page .premium-box-stage .custom-gift{width:clamp(165px,47vw,205px);height:clamp(165px,47vw,205px);}
+.boxes-page .premium-box-stage .box-art-glow{width:210px;height:190px;}
+.boxes-page .premium-box-stage .custom-gift-shadow{width:150px;bottom:6px;}
+.boxes-page .box-invitation{margin-bottom:10px;}
+.boxes-page .box-invitation h2{font-size:19px;}
+.boxes-page .premium-open-button{min-height:48px;}
+.boxes-page .box-footnote{padding-top:7px;}
+.boxes-page .daily-spin-card{margin-top:8px;}
+@media(max-height:700px){
+  .boxes-page .premium-box-stage{height:clamp(155px,36vh,185px);}
+  .boxes-page .premium-box-stage .custom-gift{width:160px;height:160px;}
+  .boxes-page .box-invitation{margin-bottom:8px;}
+  .boxes-page .premium-open-button{min-height:45px;}
+}
+@media(max-width:390px){
+  .boxes-page .premium-box-stage{height:clamp(172px,48vw,205px);}
+  .boxes-page .premium-box-stage .custom-gift{width:clamp(158px,45vw,180px);height:clamp(158px,45vw,180px);}
+}
