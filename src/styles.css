@@ -3274,3 +3274,87 @@
   .boxes-page .premium-box-stage{height:clamp(172px,48vw,205px);}
   .boxes-page .premium-box-stage .custom-gift{width:clamp(158px,45vw,180px);height:clamp(158px,45vw,180px);}
 }
+
+
+/* Tasks page: refined compact cards with a subtle premium patterned finish */
+.tasks-page .action-task-list{gap:9px;}
+.tasks-page .action-task{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:78px;
+  padding:10px 11px;
+  gap:10px;
+  border:1px solid #6fc99a2b;
+  border-radius:15px;
+  background:
+    radial-gradient(ellipse at 92% 8%,#36c98b18,transparent 39%),
+    radial-gradient(ellipse at 4% 100%,#d6b66a0d,transparent 42%),
+    repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 12px),
+    linear-gradient(145deg,#17251f 0%,#121d1b 52%,#111a20 100%);
+  box-shadow:0 6px 16px #0003,inset 0 1px #ffffff0b;
+}
+.tasks-page .action-task:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 0%,#ffffff05 48%,transparent 72%);
+  opacity:.8;
+}
+.tasks-page .action-task:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  right:-28px;
+  top:-42px;
+  width:105px;
+  height:105px;
+  border:1px solid #d9c18412;
+  border-radius:50%;
+  box-shadow:0 0 0 12px #d9c18406,0 0 0 25px #d9c18404;
+  pointer-events:none;
+}
+.tasks-page .action-task-icon{
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  border-radius:11px;
+}
+.tasks-page .action-task-copy{position:relative;z-index:1;gap:4px;min-width:0;}
+.tasks-page .action-task-title b{font-size:11.5px;line-height:1.3;}
+.tasks-page .action-task-copy p{font-size:9.5px;line-height:1.4;}
+.tasks-page .task-box-reward{margin-top:1px;font-size:8.5px;line-height:1.25;}
+.tasks-page .action-task .action-task-button.withdraw-button.task-cta,
+.tasks-page .action-task .action-task-button.withdraw-button.task-cta:disabled{
+  position:relative;
+  z-index:2;
+  min-height:34px;
+  border-radius:9px;
+}
+.tasks-page .action-task.snapshot-done{
+  border-color:#48bd8860;
+  background:
+    radial-gradient(ellipse at 92% 8%,#36c98b20,transparent 42%),
+    repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 12px),
+    linear-gradient(145deg,#14291f,#111d1b 60%,#111a20);
+}
+.tasks-page .snapshot-referral-task{min-height:84px;}
+.tasks-page .snapshot-referral-task .action-task-copy{gap:4px;}
+.tasks-page .snapshot-referral-progress{margin-top:2px;}
+.tasks-page .ad-action-task{padding-block:10px;}
+.tasks-page .ad-action-task .action-task-copy{gap:3px;}
+.tasks-page .ad-action-task .ad-cooldown-label{font-size:8px;line-height:1.2;}
+.tasks-page .task-coming-soon{opacity:.9;}
+@media(max-width:390px){
+  .tasks-page .action-task-list{gap:8px;}
+  .tasks-page .action-task{min-height:76px;padding:9px 9px;gap:8px;border-radius:14px;}
+  .tasks-page .action-task-icon{width:34px;height:34px;flex-basis:34px;}
+  .tasks-page .action-task-title b{font-size:10.5px;}
+  .tasks-page .action-task-copy p{font-size:9px;line-height:1.35;}
+  .tasks-page .task-box-reward{font-size:8px;}
+  .tasks-page .action-task .action-task-button.withdraw-button.task-cta,
+  .tasks-page .action-task .action-task-button.withdraw-button.task-cta:disabled{min-height:32px;}
+  .tasks-page .snapshot-referral-task{min-height:82px;}
+}
