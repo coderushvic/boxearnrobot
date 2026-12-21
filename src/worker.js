@@ -356,6 +356,26 @@ async function api(request, env) {
   const { account, user } = await authUser(request, env);
   const uid = String(user.id);
 
+  if (path === "/api/notifications" && request.method === "GET") {
+    const freshUser = await env.DB.prepare("SELECT boxes FROM users WHERE telegram_id=?").bind(uid).first();
+    const boxCount = Math.max(0, Number(freshUser?.boxes || 0));
+    if (boxCount > 0) {
+      await env.DB.prepare(`INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key)
+        VALUES (lower(hex(randomblob(16))),?,'boxes','Mystery boxes ready','You have ' || ? || ' mystery box' || CASE WHEN ?=1 THEN '' ELSE 'es' END || ' waiting to be opened.','boxes_available')
+        ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL
+        DO UPDATE SET title=excluded.title,body=excluded.body,created_at=CASE WHEN notifications.body<>excluded.body THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE notifications.created_at END,
+          read_at=CASE WHEN notifications.body<>excluded.body THEN NULL ELSE notifications.read_at END`).bind(uid,boxCount,boxCount).run();
+    }
+    const rows=await env.DB.prepare("SELECT id,type,title,body,created_at,read_at FROM notifications WHERE telegram_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
+    return json({ok:true,notifications:(rows.results||[]).map(row=>({id:row.id,type:row.type,title:row.title,body:row.body,createdAt:row.created_at,readAt:row.read_at}))});
+  }
+  if (path === "/api/notifications/read" && request.method === "POST") {
+    const body=await readJson(request);
+    const result=await env.DB.prepare("UPDATE notifications SET read_at=COALESCE(read_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE id=? AND telegram_id=?").bind(String(body.id||""),uid).run();
+    if(!result.meta?.changes)return fail("Notification not found.",404,"notification_not_found");
+    return json({ok:true,read:true});
+  }
+
   if (path === "/api/ads/session" && request.method === "POST") {
     const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
     if ((daily?.total||0)>=3) return fail("You have reached the limit of 3 rewarded ads today.",429,"ad_daily_limit");
@@ -649,6 +669,19 @@ async function adminApi(request, env, path) {
   if (!env.ADMIN_SECRET) return fail("Admin actions are not configured.", 503, "admin_not_configured");
   const provided = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(provided, env.ADMIN_SECRET)) return fail("Not authorized.", 401, "admin_unauthorized");
+  if (path === "/api/admin/notifications" && request.method === "GET") {
+    const rows=await env.DB.prepare("SELECT id,title,body,created_at,(SELECT COUNT(*) FROM notifications n2 WHERE n2.dedupe_key IS NULL AND n2.title=n.title AND n2.body=n.body AND n2.created_at=n.created_at) AS recipients FROM notifications n WHERE n.type='announcement' AND n.telegram_id=(SELECT telegram_id FROM users ORDER BY created_at LIMIT 1) ORDER BY created_at DESC LIMIT 30").all();
+    return json({ok:true,announcements:rows.results||[]});
+  }
+  if (path === "/api/admin/notifications/send" && request.method === "POST") {
+    const body=await readJson(request);
+    const title=String(body.title||"").trim();
+    const message=String(body.body||"").trim();
+    if(!title||title.length>120||!message||message.length>1000)return fail("Enter a title (max 120 characters) and message (max 1,000 characters).");
+    const result=await env.DB.prepare(`INSERT INTO notifications (id,telegram_id,type,title,body)
+      SELECT lower(hex(randomblob(16))),telegram_id,'announcement',?,? FROM users`).bind(title,message).run();
+    return json({ok:true,sent:true,recipientCount:result.meta?.changes||0});
+  }
   if (path === "/api/admin/dashboard" && request.method === "GET") {
     const [users, pendingTasks, pendingWithdrawals, balances] = await Promise.all([
       env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
