@@ -145,11 +145,11 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   const referralLink=user?.referralLink||"";
   const referralFirstName=String(user?.firstName||user?.first_name||"Your friend").trim().split(/\s+/)[0];
   const referralShareText=`🎁 ${referralFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 30 DEC 2026\n\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
-  const telegramShareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(referralShareText);
+  const telegramGiftShareUrl="https://t.me/boxearnbot?start=share_gift";
   function launchTelegramShare(){
     if(!referralLink)return;
-    setShareError("");setShareLaunch("telegram");
-    try{if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(telegramShareUrl);else window.open(telegramShareUrl,"_blank","noopener,noreferrer");}
+    setShareError("");
+    try{if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(telegramGiftShareUrl);else window.open(telegramGiftShareUrl,"_blank","noopener,noreferrer");setShareLaunch("telegram");}
     catch{setShareError("Telegram could not be opened. Please try again.");}
   }
   async function launchSocialShare(){
@@ -307,8 +307,8 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         <h2 id="referral-share-title">Share the gift twice.</h2>
         <p className="referral-share-intro">Complete both sharing steps, then invite at least 2 friends to join BOX EARN using your personal link.</p>
         <div className={"referral-share-step "+(airdrop?.telegramShared?"is-done":"")}>
-          <div className="referral-share-step-icon"><Send size={19}/></div><div className="referral-share-step-copy"><b>Share with Telegram friends</b><small>{airdrop?.telegramShared?"Telegram share confirmed":"Choose Telegram contacts or channels."}</small></div>
-          {airdrop?.telegramShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchTelegramShare}>Share <ArrowUpRight size={14}/></button>}
+          <div className="referral-share-step-icon"><Send size={19}/></div><div className="referral-share-step-copy"><b>Share with Telegram friends</b><small>{airdrop?.telegramShared?"Telegram share confirmed":"Send your animated, personalised gift card to a friend or group."}</small></div>
+          {airdrop?.telegramShared?<span className="referral-share-check"><Check size={16}/></span>:<button type="button" onClick={launchTelegramShare}>Choose friend <ArrowUpRight size={14}/></button>}
           {!airdrop?.telegramShared&&shareLaunch==="telegram"&&<button type="button" className="referral-confirm-share" disabled={shareBusy==="telegram"} onClick={()=>confirmShare("telegram")}>{shareBusy==="telegram"?"Saving…":"I've shared"}</button>}
         </div>
         <div className={"referral-share-step "+(airdrop?.socialShared?"is-done":"")}>
