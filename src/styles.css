@@ -4021,3 +4021,56 @@
   color:#052719;
   stroke-width:3;
 }
+
+
+/* Consistent success state for irreversible, successfully completed actions. */
+.action-task.snapshot-done .action-task-icon,
+.snapshot-unified-list .snapshot-done .action-task-icon{
+  border-color:#55e6a0!important;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+  box-shadow:0 0 0 3px #31d28a18,0 3px 10px #31d28a22;
+}
+.snapshot-done .snapshot-status-pill{
+  border-color:#55e6a0!important;
+  background:#159b6130!important;
+  color:#8df0ba!important;
+}
+.day-reward.completed{
+  border-color:#42d99575!important;
+  background:linear-gradient(145deg,#123b2b,#10271f)!important;
+}
+.day-reward.completed>i{
+  display:grid;
+  place-items:center;
+  border:1px solid #55e6a0;
+  border-radius:50%;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+  box-shadow:0 0 0 2px #31d28a18;
+}
+.checkin-button.button-done{
+  border-color:#55e6a0!important;
+  background:linear-gradient(110deg,#145b3c,#187c50)!important;
+  color:#eafff2!important;
+}
+.gifting-milestone.claimed .gifting-milestone-gift,
+.growth-milestone-row.claimed .growth-milestone-icon{
+  border-color:#55e6a0!important;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+  box-shadow:0 0 0 3px #31d28a18;
+}
+.gifting-milestone.claimed{
+  border-color:#42d99575!important;
+  background:linear-gradient(110deg,#123b2b,#10271f)!important;
+}
+.gifting-milestone.claimed .gifting-milestone-main span,
+.gifting-milestone.claimed small{
+  color:#8df0ba!important;
+}
+.eligibility-item.is-complete .eligibility-check{
+  border-color:#55e6a0!important;
+  background:linear-gradient(145deg,#36d98f,#159b61)!important;
+  color:#052719!important;
+}
