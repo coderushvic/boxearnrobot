@@ -217,26 +217,62 @@ async function telegramWebhook(request, env) {
     const referralCaption = referralInviterName
       ? `<b>🎁 ${referralInviterName} saved a gift for you! 💚</b>\n\nHey ${String(message.from?.first_name || "there").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}, your friend wants you in on the BOX EARN fun! Earn <b>BEX &amp; GRAM</b>, unwrap mystery boxes and spin daily for exciting prizes. 🎰\n\n👥 Join your friend, invite your own FRENDS and share even more gifts together.\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎁 Your first gift is waiting. Tap below to open BOX EARN! 🚀`
       : "<b>🎁 Welcome to BOX EARN! 💚</b>\n\n🔥 Your season of rewards starts here! Earn <b>BEX &amp; GRAM</b>, unlock mystery boxes and spin daily for exciting prizes! 🎰\n\n👥 Invite your <b>FRENDS</b>, earn together and share the gifts! 🎁\n\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\n💎 <b>TON LISTING: 14 JAN 2027</b>\n\n💎 <b>18,000 GRAM</b> is up for grabs in our 🏆 <b>referral rewards campaign!</b>\n\n🎄 Earn more, share more, and let the gifts keep coming! 🚀";
-    const payload = {
-      chat_id: message.chat.id,
-      animation: "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif",
-      caption: referralCaption,
-      parse_mode: "HTML",
-      reply_markup: {
-        inline_keyboard: [[{
-          text: "🎁 Open BOX EARN",
-          web_app: { url: "https://boxearnrobot.switchgisty.workers.dev" }
-        }]]
-      }
+    const replyMarkup = {
+      inline_keyboard: [[{
+        text: "🎁 Open BOX EARN",
+        web_app: { url: "https://boxearnrobot.switchgisty.workers.dev" }
+      }]]
     };
-    const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendAnimation", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const telegramResult = await telegramResponse.json();
-    if (!telegramResponse.ok || !telegramResult?.ok) {
-      throw new Error(telegramResult?.description || "Telegram could not send the welcome message.");
+    const animationUrl = "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif";
+    let sentWithAnimation = false;
+    let animationError = "";
+
+    // Upload the GIF from this Worker’s own static asset binding. This avoids
+    // depending on Telegram being able to download the asset from its URL.
+    try {
+      const assetResponse = await env.ASSETS.fetch(new Request(animationUrl));
+      const contentType = assetResponse.headers.get("content-type") || "";
+      if (!assetResponse.ok || !contentType.toLowerCase().includes("image/gif")) {
+        throw new Error("Welcome GIF asset is unavailable (" + assetResponse.status + ", " + contentType + ").");
+      }
+      const form = new FormData();
+      form.append("chat_id", String(message.chat.id));
+      form.append("animation", await assetResponse.blob(), "boxearn-welcome.gif");
+      form.append("caption", referralCaption);
+      form.append("parse_mode", "HTML");
+      form.append("reply_markup", JSON.stringify(replyMarkup));
+      const animationResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendAnimation", {
+        method: "POST",
+        body: form
+      });
+      const animationResult = await animationResponse.json();
+      if (!animationResponse.ok || !animationResult?.ok) {
+        throw new Error(animationResult?.description || "Telegram rejected the welcome GIF.");
+      }
+      sentWithAnimation = true;
+    } catch (error) {
+      animationError = error?.message || "Welcome GIF delivery failed.";
+      console.error("BOX EARN welcome GIF failed; falling back to text message:", animationError);
+    }
+
+    // The welcome text and Open BOX EARN button must still arrive even if
+    // the GIF asset or Telegram animation endpoint has a problem.
+    if (!sentWithAnimation) {
+      const textResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          chat_id: message.chat.id,
+          text: referralCaption,
+          parse_mode: "HTML",
+          reply_markup: replyMarkup,
+          disable_web_page_preview: true
+        })
+      });
+      const textResult = await textResponse.json();
+      if (!textResponse.ok || !textResult?.ok) {
+        throw new Error(textResult?.description || "Telegram could not send the welcome text. " + animationError);
+      }
     }
     await env.DB.prepare("UPDATE telegram_webhook_updates SET processed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE update_id=?").bind(updateId).run();
     return json({ ok: true, sent: true, referralRecorded: Boolean(referralIdentifier || legacyReferralCode) });
@@ -681,6 +717,38 @@ async function adminApi(request, env, path) {
   }
   return fail("Admin route not found.", 404, "not_found");
 }
+async function ensureTelegramWebhook(env) {
+  if (!env.TELEGRAM_BOT_TOKEN) {
+    console.warn("BOX EARN Telegram webhook auto-registration skipped: bot token is not configured.");
+    return { ok: false, reason: "telegram_not_configured" };
+  }
+  const webhookUrl = "https://boxearnrobot.switchgisty.workers.dev/api/webhooks/telegram";
+  const apiBase = "https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/";
+  const infoResponse = await fetch(apiBase + "getWebhookInfo");
+  const info = await infoResponse.json();
+  if (!infoResponse.ok || !info?.ok) {
+    throw new Error(info?.description || "Telegram getWebhookInfo failed.");
+  }
+  if (info.result?.url === webhookUrl) {
+    return { ok: true, configured: true, changed: false, pendingUpdateCount: info.result.pending_update_count || 0 };
+  }
+  const setResponse = await fetch(apiBase + "setWebhook", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      url: webhookUrl,
+      allowed_updates: ["message"],
+      max_connections: 20
+    })
+  });
+  const setResult = await setResponse.json();
+  if (!setResponse.ok || !setResult?.ok) {
+    throw new Error(setResult?.description || "Telegram setWebhook failed.");
+  }
+  console.log("BOX EARN Telegram webhook registered:", webhookUrl);
+  return { ok: true, configured: true, changed: true };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -702,5 +770,10 @@ export default {
       }
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(ensureTelegramWebhook(env).catch((error) => {
+      console.error("BOX EARN Telegram webhook auto-registration failed:", error?.message || error);
+    }));
   }
 };
