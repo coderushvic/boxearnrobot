@@ -127,7 +127,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   </div>;
 }
 
-function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, adStats, onNavigate, airdrop, onAirdropUpdate }) {
+function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWatchAd, watchingAd, adCooldown, adStats, onNavigate, onOpenSnapshotShare, airdrop, onAirdropUpdate }) {
   const visibleTasks = tasks.filter(task => !hiddenTaskIds.includes(task.id));
   const [walletModalOpen,setWalletModalOpen]=useState(false);
   const [walletInput,setWalletInput]=useState(airdrop?.tonWallet||"");
@@ -228,7 +228,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
             <p>{airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2?"Both shares are confirmed and 2 friends have joined.":"Share on Telegram and another social app, then invite 2 friends."}</p>
             <div className="snapshot-referral-progress"><div className="snapshot-referral-progress-track"><i style={{width:(Math.min(airdrop?.referralCount||0,2)/2*100)+"%"}}/></div><span>{Math.min(airdrop?.referralCount||0,2)} of 2 friends</span></div>
           </div>
-          <button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>onNavigate("airdrop")}>Share</button>
+          <button type="button" className="action-task-button withdraw-button task-cta" onClick={onOpenSnapshotShare}>Share</button>
         </article>
       </div>
     </section>
@@ -608,12 +608,13 @@ function ProfilePage({ user, onWithdraw }) {
 }
 
 
-function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
+function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate, openShareRequest, onShareRequestHandled }) {
   const [now,setNow]=useState(Date.now());
   const [shareOpen,setShareOpen]=useState(false);
   const [shareLaunch,setShareLaunch]=useState("");
   const [shareBusy,setShareBusy]=useState("");
   const [shareError,setShareError]=useState("");
+  useEffect(()=>{if(openShareRequest){setShareError("");setShareLaunch("");setShareOpen(true);onShareRequestHandled?.();}},[openShareRequest,onShareRequestHandled]);
   const referralLink=user?.referralLink||"";
   const referralShareText="🎁 I've saved a gift for you! Join me on BOX EARN and let's earn BEX & GRAM, open mystery boxes and spin for prizes together. Come share the gifts with me! 💚";
   const telegramShareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(referralShareText);
@@ -739,6 +740,8 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
 
 export default function App() {
   const [active,setActive]=useState("home");
+  const [openAirdropShare,setOpenAirdropShare]=useState(false);
+  const requestSnapshotShare=()=>{setOpenAirdropShare(true);setActive("airdrop");};
   const [user,setUser]=useState(null);
   const [onboardingOpen,setOnboardingOpen]=useState(false);
   const [stats,setStats]=useState(null);
@@ -978,10 +981,10 @@ export default function App() {
     <header className="topbar"><Brand/></header>
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
-      {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
+      {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} onOpenSnapshotShare={requestSnapshotShare} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
-      {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
+      {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive} openShareRequest={openAirdropShare} onShareRequestHandled={()=>setOpenAirdropShare(false)}/>}
     </main>
     {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
