@@ -2594,18 +2594,37 @@
 .referral-social-shortcuts button:active{transform:scale(.97);background:#20553a}
 
 
-/* Simple two-choice BOX EARN share picker. Telegram renders the prepared invitation in its own native share sheet. */
-.referral-share-backdrop{position:fixed;z-index:1500;top:72px;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:14px;background:#020806e8;overflow-y:auto}
-.referral-share-dialog{position:relative;width:min(100%,390px);margin:auto;padding:25px 17px 18px;border:1px solid #d9b66f4c;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#d9b66f15,transparent 42%),linear-gradient(155deg,#19251f,#101817 70%,#101b18);box-shadow:0 25px 80px #000a}
-.referral-share-dialog>.eyebrow{color:#cbb77d;font-size:8px;font-weight:900;letter-spacing:1px}
-.referral-share-dialog h2{margin:8px 34px 18px 0;color:#f5f5ec;font:850 21px/1.15 Manrope,sans-serif}
-.referral-share-option{width:100%;min-height:64px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px;margin-top:10px;padding:10px 12px;border:1px solid #ffffff20;border-radius:13px;background:#081510;color:#f0f6f1;text-align:left;font-size:12px;font-weight:850}
-.referral-share-option.telegram{border-color:#279bd65c;background:linear-gradient(110deg,#102b39,#101d22)}
-.referral-share-option.x{border-color:#ffffff25;background:linear-gradient(110deg,#1b2420,#111a17)}
-.referral-share-option-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #279bd65c;border-radius:11px;background:#1599d51a;color:#91d8ff}
-.referral-share-option.x .referral-share-option-icon{border-color:#ffffff25;background:#ffffff0a;color:#f1f4f1}
-.referral-share-option>svg:last-child{color:#aebbb3}
-.referral-share-option-status{color:#e3c989;font-size:9px;white-space:nowrap}
-.referral-share-option:disabled{opacity:.6}
-.referral-share-error{margin:12px 1px 0;color:#ffb8a5;font-size:10px;line-height:1.45}
-@media(max-width:380px){.referral-share-dialog{padding:22px 13px 15px}.referral-share-option{grid-template-columns:37px minmax(0,1fr) auto;gap:8px;padding:9px}.referral-share-option-icon{width:36px;height:36px}.referral-share-option{font-size:11px}}
+/* Premium FRENDS sharing picker. Telegram renders the prepared invitation in its own native share sheet. */
+.referral-share-backdrop{position:fixed;z-index:1500;top:64px;bottom:calc(73px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;background:radial-gradient(ellipse at 50% 42%,#0c2b1dcc,#020806f2 76%);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);overflow-y:auto;overscroll-behavior:contain;animation:referral-share-backdrop-in .2s ease-out}
+@keyframes referral-share-backdrop-in{from{opacity:0}to{opacity:1}}
+.referral-share-dialog{position:relative;width:min(100%,400px);margin:auto;padding:27px 20px 19px;overflow:hidden;border:1px solid #d9b66f70;border-radius:25px;background:radial-gradient(ellipse at 50% -8%,#d9b66f25,transparent 42%),radial-gradient(ellipse at 100% 100%,#159b5b19,transparent 45%),linear-gradient(150deg,#1b2c23 0%,#101b18 57%,#0c1715 100%);box-shadow:0 30px 95px #000c,inset 0 1px #ffffff16;animation:referral-share-dialog-in .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes referral-share-dialog-in{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.referral-share-dialog:before{content:"";position:absolute;inset:0 22% auto;height:1px;background:linear-gradient(90deg,transparent,#f0d18caa,transparent);pointer-events:none}
+.referral-share-close{position:absolute;top:13px;right:13px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:11px;background:#ffffff09;color:#c8d5cb;transition:background .18s,border-color .18s,transform .18s}
+.referral-share-close:active{transform:scale(.94);background:#ffffff14}
+.referral-share-heading{display:flex;flex-direction:column;align-items:center;text-align:center}
+.referral-share-emblem{width:54px;height:54px;display:grid;place-items:center;margin:1px 0 14px;border:1px solid #e5c77c9c;border-radius:18px;background:linear-gradient(145deg,#28583a,#132b20);color:#f1d38f;box-shadow:0 8px 25px #d9b66f24,inset 0 1px #ffffff25}
+.referral-share-heading>.eyebrow{color:#d7c18a;font-size:8px;font-weight:950;letter-spacing:1.35px}
+.referral-share-heading h2{margin:8px 0 7px;color:#f7f7ee;font:850 clamp(21px,5.5vw,25px)/1.16 Manrope,sans-serif;letter-spacing:-.55px}
+.referral-share-heading h2 em{color:#e8ca83;font-style:normal;text-shadow:0 0 20px #d9b66f30}
+.referral-share-heading p{max-width:290px;margin:0;color:#aebfb3;font-size:11px;line-height:1.55}
+.referral-share-options-label{margin:23px 2px 9px;color:#83998b;font-size:8px;font-weight:950;letter-spacing:1.2px}
+.referral-share-option{position:relative;width:100%;min-height:76px;display:grid;grid-template-columns:44px minmax(0,1fr) 31px;align-items:center;gap:12px;margin-top:9px;padding:12px 13px;border:1px solid #ffffff1c;border-radius:16px;background:linear-gradient(120deg,#101b17,#111c19);color:#f0f6f1;text-align:left;cursor:pointer;box-shadow:inset 0 1px #ffffff0b,0 8px 20px #0002;transition:transform .18s,border-color .18s,filter .18s,box-shadow .18s}
+.referral-share-option:active{transform:scale(.985);filter:brightness(1.12)}
+.referral-share-option.telegram{border-color:#279bd65c;background:linear-gradient(115deg,#123246 0%,#102820 100%);box-shadow:inset 0 1px #ffffff12,0 8px 23px #008ac51c}
+.referral-share-option.x{border-color:#ffffff27;background:linear-gradient(115deg,#1a211f,#111a17)}
+.referral-share-option-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid #42b7ed68;border-radius:13px;background:linear-gradient(145deg,#167eb0aa,#0b567b55);color:#b9eaff;box-shadow:inset 0 1px #ffffff20}
+.referral-share-option.x .referral-share-option-icon{border-color:#ffffff35;background:linear-gradient(145deg,#303a36,#171e1b);color:#fff}
+.referral-share-x-mark{font-size:24px;font-weight:600;line-height:1}
+.referral-share-option-copy{min-width:0;display:grid;gap:5px}
+.referral-share-option-copy b{color:#f2f6f1;font-size:11px;font-weight:900;line-height:1.25}
+.referral-share-option-copy small{color:#9db1a5;font-size:9px;font-weight:550;line-height:1.35}
+.referral-share-option-arrow{width:30px;height:30px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:10px;background:#ffffff09;color:#d6e4db}
+.referral-share-option.telegram .referral-share-option-arrow{border-color:#4ab7e044;color:#aee5ff}
+.referral-share-option-status{color:#f0d38e;font-size:9px;font-weight:850;white-space:nowrap}
+.referral-share-option:disabled{opacity:.58;cursor:wait}
+.referral-share-footnote{display:flex;align-items:center;justify-content:center;gap:7px;margin:17px 2px 0;color:#91a397;font-size:9px;line-height:1.4;text-align:center}
+.referral-share-footnote svg{flex:none;color:#d9bd7c}
+.referral-share-error{margin:13px 1px 0;padding:10px 11px;border:1px solid #e9857050;border-radius:10px;background:#5c241d33;color:#ffc1b1;font-size:10px;line-height:1.45}
+@media(max-width:380px){.referral-share-backdrop{padding:12px}.referral-share-dialog{padding:23px 14px 16px;border-radius:21px}.referral-share-emblem{width:49px;height:49px;margin-bottom:12px}.referral-share-options-label{margin-top:19px}.referral-share-option{min-height:70px;grid-template-columns:40px minmax(0,1fr) 28px;gap:9px;padding:10px}.referral-share-option-icon{width:40px;height:40px}.referral-share-option-copy b{font-size:10px}.referral-share-option-copy small{font-size:8px}.referral-share-option-arrow{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.referral-share-backdrop,.referral-share-dialog{animation:none}.referral-share-option,.referral-share-close{transition:none}}
