@@ -2530,3 +2530,11 @@
 .growth-partner-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#31d28a,#e3bf78);transition:width .35s ease;}
 .growth-partner-foot span{color:#9eafa4;font-size:9px;font-weight:800;}
 .growth-partner-foot strong{color:#e6cf94;font-size:9px;font-weight:950;letter-spacing:.3px;}
+
+
+/* Make the referral reward promise tangible in the gift-sharing onboarding scene. */
+.box-onboarding-referral-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;margin:13px 0 0;}
+.box-onboarding-referral-rewards>div{min-height:87px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 8px;border:1px solid #d9b66f45;border-radius:13px;background:linear-gradient(150deg,#1a3325e8,#101b16ed);}
+.box-onboarding-referral-rewards svg,.box-onboarding-referral-rewards img{width:23px;height:23px;object-fit:contain;color:#e6cc8d;}
+.box-onboarding-referral-rewards b{color:#f2d995;font-size:14px;font-weight:950;}
+.box-onboarding-referral-rewards small{max-width:150px;color:#a9b9ad;font-size:8px;line-height:1.35;text-align:center;}

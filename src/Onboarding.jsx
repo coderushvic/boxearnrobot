@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Share2, Ticket, Users } from "lucide-react";
-import { apiRequest } from "./api.js";
 
 const scenes = [
-  { eyebrow: "MAKE EVERY MOVE COUNT", title: "Look what you've just unlocked!", caption: "Your BOX EARN adventure comes with BEX, free spins and a mystery box. Your welcome gifts are ready to be unwrapped!", action: "Open My Gift" },
+  { eyebrow: "YOUR WELCOME GIFT", title: "Look what you've just unlocked!", caption: "Your BOX EARN adventure comes with BEX, free spins and a mystery box. Your welcome gifts are ready to be unwrapped!", action: "Open My Gift" },
   { eyebrow: "MAKE EVERY MOVE COUNT", title: "Put your rewards to work", caption: "Check in today, complete an earning task and use your free spins. Start with one activity and build your rewards.", action: "Let's Keep Going" },
   { eyebrow: "PASS THE GOODNESS ON", title: "The best gifts are shared!", caption: "Invite your friends, complete activities and unlock more opportunities to earn. Share the BOX EARN experience and let the rewards keep going around!", action: "Continue" },
   { eyebrow: "YOUR NEXT MILESTONE", title: "Your BOX EARN snapshot journey starts here!", caption: "The snapshot is on 30 December 2026. Complete your snapshot requirements now to qualify for the airdrop.", action: "Complete Snapshot Tasks" }
@@ -46,6 +45,7 @@ export default function OnboardingFlow({ user, onComplete }) {
         {step===0&&<div className="box-onboarding-rewards">{referred?<><div><Coins/><b>55 BEX</b><small>Welcome balance</small></div><div><Ticket/><b>2 Spins</b><small>Ready to use</small></div><div><Gift/><b>1 Mystery Box</b><small>Yours to open</small></div></>:<div className="box-onboarding-generic-gift"><Gift/><b>Your welcome mystery boxes are ready.</b><small>Open them from the Boxes tab.</small></div>}</div>}
         {step===1&&<div className="box-onboarding-action-icons"><span><CalendarDays/><b>Daily check-in</b></span><span><PlayCircle/><b>Earn BEX</b></span><span><Ticket/><b>Use your spins</b></span></div>}
         {step===2&&<div className="box-onboarding-action-icons"><span><Users/><b>Invite FRENDS</b></span><span><Share2/><b>Share gifts</b></span><span><Coins/><b>Earn together</b></span></div>}
+        {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>0.08 GRAM</b><small>Per qualified FREND after 3 qualify</small></div></div>}
         {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
       </motion.section>}

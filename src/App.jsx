@@ -104,7 +104,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
     </section>
     <section className="earn-section"><SectionTitle eyebrow="KEEP YOUR MOMENTUM" title="Ways to earn" action="All tasks" onAction={() => onNavigate("tasks")}/>
       <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon"><Target size={19}/></span><div><b>Complete tasks</b><small>Complete tasks to earn BEX.</small></div><ArrowRight size={17}/></div>
-      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch rewarded ads</b><small>Earn 30 BEX per verified ad.</small></div><ArrowRight size={17}/></div>
+      <div className="earn-row" onClick={() => onNavigate("tasks")} role="button" tabIndex={0}><span className="earn-icon cyan-bg"><PlayCircle size={19}/></span><div><b>Watch an ad</b><small>Earn 30 BEX + 1 mystery box. Up to 3 daily.</small></div><ArrowRight size={17}/></div>
     </section>
 
   </div>;
