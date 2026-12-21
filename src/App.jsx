@@ -120,7 +120,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   const [profileVerifying,setProfileVerifying]=useState(false);
   const [profileMessage,setProfileMessage]=useState("");
   const profileNameDraft=[user?.firstName,user?.lastName].filter(Boolean).join(" ").trim();
-  const suggestedProfileName=(profileNameDraft && !/box\\s*earn/i.test(profileNameDraft)) ? profileNameDraft+" BOX EARN" : (profileNameDraft || "BOX EARN");
+  const suggestedProfileName=(profileNameDraft && !/box\s*earn/i.test(profileNameDraft)) ? profileNameDraft+" BOX EARN" : (profileNameDraft || "BOX EARN");
   useEffect(()=>{setWalletInput(airdrop?.tonWallet||"");},[airdrop?.tonWallet]);
   useEffect(()=>{
     if(!walletModalOpen)return;
