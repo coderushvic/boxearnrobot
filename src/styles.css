@@ -3979,3 +3979,5 @@
   .home-notice-copy em{font-size:8px;}
   .home-notice-action{font-size:6.5px;}
 }
+
+/* Keep the paired home notices and greeting styles in the same deploy revision. */
