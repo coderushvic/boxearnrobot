@@ -2455,7 +2455,7 @@
 .snapshot-referral-checks>div.is-done{border-color:#3bc58b45;background:#2cc58b0d}
 .snapshot-referral-checks>div.is-done>span{background:#2cc58b20;color:#91e6b8}
 .snapshot-referral-checks>div.is-done small{color:#91e6b8}
-.referral-share-backdrop{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100dvh;padding:18px 14px calc(18px + env(safe-area-inset-bottom));background:#020806e8;overflow-y:auto;overscroll-behavior:contain}
+.referral-share-backdrop{position:fixed;z-index:1500;top:72px;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:0;padding:14px;background:#020806e8;overflow-y:auto;overscroll-behavior:contain}
 .referral-share-dialog{position:relative;width:min(100%,430px);max-height:calc(100dvh - 36px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:24px 18px 17px;border:1px solid #d9b66f4c;border-radius:21px;background:radial-gradient(ellipse at 50% 0%,#d9b66f15,transparent 42%),linear-gradient(155deg,#19251f,#101817 70%,#101b18);box-shadow:0 25px 80px #000a}
 .referral-share-close{position:absolute;top:12px;right:12px;width:31px;height:31px;display:grid;place-items:center;border:1px solid #ffffff1c;border-radius:9px;background:#ffffff08;color:#d8e5dc}
 .referral-share-dialog>.eyebrow{color:#cbb77d;font-size:8px;letter-spacing:1px}
