@@ -2594,14 +2594,18 @@
 .referral-social-shortcuts button:active{transform:scale(.97);background:#20553a}
 
 
-/* Telegram-style prepared BOX EARN referral message preview. */
-.referral-message-preview{overflow:hidden;margin:0 0 13px;border:1px solid #ffffff20;border-radius:15px;background:#202d3a;box-shadow:0 12px 30px #0004}
-.referral-message-via{padding:10px 12px 8px;color:#75c6ff;font-size:12px;font-weight:800}
-.referral-message-preview>img{display:block;width:100%;max-height:210px;object-fit:cover;background:#07140d}
-.referral-message-caption{padding:11px 12px 8px;color:#edf4ef;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-.referral-message-caption>b{display:block;margin-bottom:7px;color:#fff;font-size:13px}
-.referral-message-caption p{margin:0 0 6px}
-.referral-message-button{display:flex;align-items:center;justify-content:center;min-height:39px;margin:0 9px 9px;border:1px solid #31d28a55;border-radius:9px;background:#173c2a;color:#f2d995;font-size:12px;font-weight:900}
-.referral-share-dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-bottom));}
-.referral-share-step>button{white-space:nowrap}
-@media(max-height:760px){.referral-message-preview>img{max-height:145px}.referral-message-caption{font-size:10px;line-height:1.38}.referral-message-caption p{margin-bottom:4px}}
+/* Simple two-choice BOX EARN share picker. Telegram renders the prepared invitation in its own native share sheet. */
+.referral-share-backdrop{position:fixed;z-index:1500;top:72px;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:14px;background:#020806e8;overflow-y:auto}
+.referral-share-dialog{position:relative;width:min(100%,390px);margin:auto;padding:25px 17px 18px;border:1px solid #d9b66f4c;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#d9b66f15,transparent 42%),linear-gradient(155deg,#19251f,#101817 70%,#101b18);box-shadow:0 25px 80px #000a}
+.referral-share-dialog>.eyebrow{color:#cbb77d;font-size:8px;font-weight:900;letter-spacing:1px}
+.referral-share-dialog h2{margin:8px 34px 18px 0;color:#f5f5ec;font:850 21px/1.15 Manrope,sans-serif}
+.referral-share-option{width:100%;min-height:64px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px;margin-top:10px;padding:10px 12px;border:1px solid #ffffff20;border-radius:13px;background:#081510;color:#f0f6f1;text-align:left;font-size:12px;font-weight:850}
+.referral-share-option.telegram{border-color:#279bd65c;background:linear-gradient(110deg,#102b39,#101d22)}
+.referral-share-option.x{border-color:#ffffff25;background:linear-gradient(110deg,#1b2420,#111a17)}
+.referral-share-option-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #279bd65c;border-radius:11px;background:#1599d51a;color:#91d8ff}
+.referral-share-option.x .referral-share-option-icon{border-color:#ffffff25;background:#ffffff0a;color:#f1f4f1}
+.referral-share-option>svg:last-child{color:#aebbb3}
+.referral-share-option-status{color:#e3c989;font-size:9px;white-space:nowrap}
+.referral-share-option:disabled{opacity:.6}
+.referral-share-error{margin:12px 1px 0;color:#ffb8a5;font-size:10px;line-height:1.45}
+@media(max-width:380px){.referral-share-dialog{padding:22px 13px 15px}.referral-share-option{grid-template-columns:37px minmax(0,1fr) auto;gap:8px;padding:9px}.referral-share-option-icon{width:36px;height:36px}.referral-share-option{font-size:11px}}
