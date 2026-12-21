@@ -174,6 +174,26 @@ async function monetagPostback(request, env) {
 }
 
 
+async function answerTelegramInlineQuery(inlineQuery, env) {
+  const queryId = inlineQuery?.id;
+  const senderId = inlineQuery?.from?.id;
+  if (!queryId || !senderId) return json({ ok: true, ignored: true });
+  const sender = await env.DB.prepare("SELECT telegram_id, first_name FROM users WHERE telegram_id = ?").bind(String(senderId)).first();
+  if (!sender) {
+    const emptyResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/answerInlineQuery", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ inline_query_id: queryId, results: [], cache_time: 0, is_personal: true }) });
+    const emptyResult = await emptyResponse.json();
+    if (!emptyResponse.ok || !emptyResult?.ok) throw new Error(emptyResult?.description || "Telegram could not answer the inline invitation query.");
+    return json({ ok: true, noAccount: true });
+  }
+  const firstName = String(sender.first_name || "Your friend").trim().split(/\\s+/)[0].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const caption = "<b>🎁 " + firstName + " saved a gift for you! 💚</b>\\n\\nHey! Your friend invites you to join BOX EARN!\\n\\nEarn <b>BEX &amp; GRAM</b>, open mystery boxes and spin for exciting rewards. 🎰\\n\\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\\n\\n💎 <b>TON LISTING: 14 JAN 2027</b>\\n\\n💎 <b>18,000 GRAM</b> up for grabs in our referral rewards campaign! 🏆\\n\\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀";
+  const animationUrl = "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif";
+  const resultItem = { type: "gif", id: "boxearn-gift-" + String(sender.telegram_id), gif_url: animationUrl, thumbnail_url: animationUrl, title: "A personalised BOX EARN gift", caption, parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "🎁 Open BOX EARN", url: "https://t.me/boxearnbot?start=ref_" + encodeURIComponent(String(sender.telegram_id)) }]] } };
+  const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/answerInlineQuery", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ inline_query_id: queryId, results: [resultItem], cache_time: 0, is_personal: true }) });
+  const result = await response.json();
+  if (!response.ok || !result?.ok) throw new Error(result?.description || "Telegram could not return the BOX EARN invitation.");
+  return json({ ok: true, inlineResult: true });
+}
 async function telegramWebhook(request, env) {
   if (!env.DB) return fail("Database is not configured.", 503, "database_not_configured");
   if (!env.TELEGRAM_BOT_TOKEN) {
@@ -182,6 +202,8 @@ async function telegramWebhook(request, env) {
   let update;
   try { update = await request.json(); }
   catch { return fail("Invalid Telegram update payload.", 400, "invalid_telegram_update"); }
+
+  if (update?.inline_query) return answerTelegramInlineQuery(update.inline_query, env);
 
   const message = update?.message;
   const text = typeof message?.text === "string" ? message.text.trim() : "";
@@ -197,6 +219,14 @@ async function telegramWebhook(request, env) {
   try {
     const inviteeId = String(message.from?.id || message.chat.id);
     const rawStart = startMatch[1] || "";
+    if (rawStart === "share_gift") {
+      const shareMarkup = { inline_keyboard: [[{ text: "👥 Choose a friend", switch_inline_query_chosen_chat: { query: "gift", allow_user_chats: true, allow_group_chats: true } }]] };
+      const shareResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: message.chat.id, text: "🎁 <b>Share a BOX EARN gift!</b>\\n\\nChoose a friend or group. Telegram will prepare your personalised BOX EARN invitation with the welcome animation and your own referral button.\\n\\nTap below to select who receives it.", parse_mode: "HTML", reply_markup: shareMarkup, disable_web_page_preview: true }) });
+      const shareResult = await shareResponse.json();
+      if (!shareResponse.ok || !shareResult?.ok) throw new Error(shareResult?.description || "Telegram could not open the gift-sharing step.");
+      await env.DB.prepare("UPDATE telegram_webhook_updates SET processed_at = CURRENT_TIMESTAMP WHERE update_id = ?").bind(updateId).run();
+      return json({ ok: true, sharePickerReady: true });
+    }
     const referralIdentifier = rawStart.match(/^ref_(\d{5,20})$/i)?.[1] || "";
     const legacyReferralCode = /^ref_[a-f0-9]{16}$/i.test(rawStart) ? rawStart.slice(4).toLowerCase() : "";
     let referralInviterName = "";
@@ -767,7 +797,7 @@ async function ensureTelegramWebhook(env) {
     throw new Error(info?.description || "Telegram getWebhookInfo failed.");
   }
   const allowedUpdates = info.result?.allowed_updates;
-  const receivesMessages = !Array.isArray(allowedUpdates) || allowedUpdates.includes("message");
+  const receivesMessages = !Array.isArray(allowedUpdates) || (allowedUpdates.includes("message") && allowedUpdates.includes("inline_query"));
   if (info.result?.url === webhookUrl && receivesMessages) {
     return { ok: true, configured: true, changed: false, pendingUpdateCount: info.result.pending_update_count || 0 };
   }
@@ -776,7 +806,7 @@ async function ensureTelegramWebhook(env) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       url: webhookUrl,
-      allowed_updates: ["message"],
+      allowed_updates: ["message", "inline_query"],
       max_connections: 20
     })
   });
