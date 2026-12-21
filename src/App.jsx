@@ -588,16 +588,37 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
 function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const [copied,setCopied]=useState(false);
   const [showLegendInfo,setShowLegendInfo]=useState(false);
+  const [shareOpen,setShareOpen]=useState(false);
+  const [shareBusy,setShareBusy]=useState("");
+  const [shareError,setShareError]=useState("");
   const link=user?.referralLink||"";
+  const senderFirstName=String(user?.firstName||[user?.firstName,user?.lastName].filter(Boolean).join(" ")||"Your friend").trim().split(/\s+/)[0];
+  const referralShareText=`🎁 ${senderFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 30 DEC 2026\n\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
+  async function launchTelegramShare(){
+    if(!link||shareBusy)return;const webApp=window.Telegram?.WebApp;setShareError("");
+    if(typeof webApp?.shareMessage!=="function"){setShareError("Telegram's prepared-message sharing is unavailable. Please update Telegram and reopen BOX EARN.");return;}
+    setShareBusy("telegram");
+    try{const prepared=await apiRequest("/api/airdrop/prepare-telegram-share",{method:"POST"});if(!prepared?.messageId)throw new Error("Telegram could not prepare your invitation. Please try again.");let handled=false;
+      webApp.shareMessage(prepared.messageId,async sent=>{if(handled)return;handled=true;setShareBusy("");if(!sent){setShareError("Sharing was cancelled. Choose a friend to send your BOX EARN gift.");return;}
+        try{await apiRequest("/api/airdrop/share-confirmation",{method:"POST",body:JSON.stringify({platform:"telegram"})});setShareOpen(false);}catch(error){setShareError(error.message||"Your invitation was sent, but BOX EARN could not update the share status.");}});
+    }catch(error){setShareBusy("");setShareError(error?.message||"Telegram could not open the recipient picker.");}
+  }
+  async function launchXShare(){
+    if(!link||shareBusy)return;setShareError("");const popup=window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(referralShareText+"\n\n"+link),"_blank","noopener,noreferrer");
+    if(!popup){setShareError("X could not be opened. Please allow pop-ups and try again.");return;}setShareBusy("social");
+    try{await apiRequest("/api/airdrop/share-confirmation",{method:"POST",body:JSON.stringify({platform:"social"})});setShareOpen(false);}catch(error){setShareError(error.message||"Could not save your share confirmation.");}finally{setShareBusy("");}
+  }
+  async function copyLink(){
+    if(!link)return;const copyText=referralShareText+"\n\n"+link;
+    try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(copyText);else{const field=document.createElement("textarea");field.value=copyText;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const ok=document.execCommand("copy");document.body.removeChild(field);if(!ok)throw new Error("Clipboard unavailable");}setCopied(true);window.setTimeout(()=>setCopied(false),2200);}catch{setCopied(false);}
+  }
+  useEffect(()=>{if(!shareOpen)return;const closeOnEscape=event=>{if(event.key==="Escape"&&!shareBusy)setShareOpen(false);};window.addEventListener("keydown",closeOnEscape);return()=>window.removeEventListener("keydown",closeOnEscape);},[shareOpen,shareBusy]);
   const qualified=stats?.qualified||0;
   const eligible=qualified>=10;
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
   const progress=Math.min(100,qualified/10*100);
-  const shareText="🎁 I've saved a gift for you! Join me on BOX EARN and let's earn BEX & GRAM, open mystery boxes and spin for prizes together. Come share the gifts with me! 💚";
-  const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText);
-  async function copyLink(){try{await navigator.clipboard.writeText(shareText+"\n\n"+link);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}}
   return <div className="page-content subpage invite-page gifting-invite-page">
     <header className="gifting-intro">
       <span className="gifting-eyebrow"><Gift size={15}/> THE JOY OF SHARING</span>
@@ -612,12 +633,23 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <p>Share your BOX EARN invite.</p>
       <div className="gifting-link-box"><Link2 size={17}/><span>{link||"Your invite link will appear here."}</span></div>
       <div className="gifting-share-buttons">
-        <button className="primary-button" disabled={!link} onClick={()=>onNavigate?.("airdrop")}><Gift size={17}/> Share a gift</button>
+        <button className="primary-button" disabled={!link} onClick={()=>{setShareError("");setShareOpen(true);}}><Gift size={17}/> Share a gift</button>
         <button className="gifting-telegram-button" disabled={!link} onClick={copyLink}>{copied?<><Check size={17}/> Copied</>:<><Copy size={17}/> Copy invite</>}</button>
       </div>
       <div className="gifting-promise"><Gift size={15}/> Your FRENDS can earn BEX and open mystery boxes.</div>
     </section>
 
+    {shareOpen&&createPortal(<div className="referral-share-backdrop" role="presentation" onClick={()=>{if(!shareBusy)setShareOpen(false);}}>
+      <section className="referral-share-dialog" role="dialog" aria-modal="true" aria-labelledby="invite-referral-share-title" onClick={event=>event.stopPropagation()}>
+        <button type="button" className="referral-share-close" aria-label="Close sharing options" onClick={()=>setShareOpen(false)} disabled={Boolean(shareBusy)}><X size={19}/></button>
+        <div className="referral-share-heading"><span className="referral-share-emblem"><Gift size={23}/></span><span className="eyebrow">GIVE A GIFT. EARN TOGETHER.</span><h2 id="invite-referral-share-title">Share with your <em>FRENDS</em></h2><p>Send a BOX EARN invitation and let your FRENDS join the rewards.</p></div>
+        <div className="referral-share-options-label">CHOOSE WHERE TO SHARE</div>
+        <button type="button" className="referral-share-option telegram" onClick={launchTelegramShare} disabled={Boolean(shareBusy)}><span className="referral-share-option-icon"><Send size={21}/></span><span className="referral-share-option-copy"><b>Share with FRENDS on Telegram</b><small>Send your personal gift invitation</small></span>{shareBusy==="telegram"?<span className="referral-share-option-status">Preparing…</span>:<span className="referral-share-option-arrow"><ArrowUpRight size={17}/></span>}</button>
+        <button type="button" className="referral-share-option x" onClick={launchXShare} disabled={Boolean(shareBusy)}><span className="referral-share-option-icon"><span className="referral-share-x-mark">𝕏</span></span><span className="referral-share-option-copy"><b>Share with FRENDS on X</b><small>Post your invitation on X</small></span>{shareBusy==="social"?<span className="referral-share-option-status">Opening…</span>:<span className="referral-share-option-arrow"><ArrowUpRight size={17}/></span>}</button>
+        <div className="referral-share-footnote"><Gift size={14}/><span>Your invitation includes your personal referral link.</span></div>
+        {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
+      </section>
+    </div>,document.body)}
     <section
       className={"legend-share-card "+(eligible?"is-unlocked":"")}
       aria-label="BOX EARN Community Rewards"
