@@ -620,6 +620,45 @@ async function api(request, env) {
     airdrop.referralCompletionRewardAwarded=referralRewardAwarded;
     return json({ok:true,airdrop});
   }
+  if (path === "/api/airdrop/prepare-telegram-share" && request.method === "POST") {
+    if (!env.TELEGRAM_BOT_TOKEN) return fail("Telegram bot is not configured.", 503, "telegram_not_configured");
+    const sender = await env.DB.prepare("SELECT telegram_id, first_name FROM users WHERE telegram_id = ?").bind(uid).first();
+    if (!sender) return fail("Your BOX EARN account could not be found.", 404, "user_not_found");
+    const firstName = String(sender.first_name || "Your friend").trim().split(/\\s+/)[0]
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const caption = "<b>🎁 " + firstName + " saved a gift for you! 💚</b>\\n\\nHey! Your friend invites you to join BOX EARN!\\n\\nEarn <b>BEX &amp; GRAM</b>, open mystery boxes and spin for exciting rewards. 🎰\\n\\n📸 <b>SNAPSHOT: 30 DEC 2026</b>\\n\\n💎 <b>TON LISTING: 14 JAN 2027</b>\\n\\n💎 <b>18,000 GRAM</b> up for grabs in our referral rewards campaign! 🏆\\n\\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀";
+    const animationUrl = "https://boxearnrobot.switchgisty.workers.dev/assets/boxearn/boxearn-welcome.gif";
+    const preparedResult = {
+      type: "gif",
+      id: "boxearn-gift-" + uid,
+      gif_url: animationUrl,
+      thumbnail_url: animationUrl,
+      title: "A personalised BOX EARN gift",
+      caption,
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [[{
+          text: "🎁 Open BOX EARN",
+          url: "https://t.me/boxearnbot?start=ref_" + encodeURIComponent(uid)
+        }]]
+      }
+    };
+    const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/savePreparedInlineMessage", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        user_id: Number(uid),
+        result: preparedResult,
+        allow_user_chats: true,
+        allow_group_chats: true
+      })
+    });
+    const telegramResult = await telegramResponse.json();
+    if (!telegramResponse.ok || !telegramResult?.ok || !telegramResult?.result?.id) {
+      return fail(telegramResult?.description || "Telegram could not prepare your invitation.", 502, "telegram_prepare_failed");
+    }
+    return json({ ok: true, messageId: telegramResult.result.id, expirationDate: telegramResult.result.expiration_date });
+  }
   if (path === "/api/airdrop/share-confirmation" && request.method === "POST") {
     const body = await readJson(request);
     const platform = String(body.platform || "");
