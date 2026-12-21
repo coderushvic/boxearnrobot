@@ -110,7 +110,21 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
       <span className="home-spin-reminder-action">{getAvailableDailySpins(spinInfo)>0?"SPIN NOW":"VIEW"}<ArrowRight size={15}/></span>
     </button>
     <button className="home-airdrop-banner" onClick={() => onNavigate("tasks")} type="button"><span className="home-airdrop-symbol"><AirdropIcon size={26} className="airdrop-tilt-icon"/></span><span className="home-airdrop-copy"><small>BEX AIRDROP · SNAPSHOT 30 DEC 2026</small><b>Complete your eligibility requirements</b><em>View requirements.</em></span><ArrowRight size={18}/></button>
-    <section className="balance-card"><div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> TOTAL BALANCE</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div><div className="balance-amount">{Number(user?.balanceBex || 0).toLocaleString()} <span>BEX</span></div><div className="balance-bottom"><span className="muted small">Your available earnings</span></div><div className="balance-orb" /></section>
+    <section className="balance-card" aria-label="Your token balances">
+      <div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> YOUR TOKEN BALANCES</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div>
+      <div className="balance-assets">
+        <div className="balance-asset balance-asset-bex">
+          <span className="balance-asset-label">BEX BALANCE</span>
+          <div className="balance-asset-value"><span className="balance-bex-icon"><Coins size={21} strokeWidth={2.1}/></span><strong>{Number(user?.balanceBex || 0).toLocaleString()}</strong><span className="balance-asset-unit">BEX</span></div>
+        </div>
+        <span className="balance-assets-divider" aria-hidden="true"/>
+        <div className="balance-asset balance-asset-gram">
+          <span className="balance-asset-label">GRAM BALANCE</span>
+          <div className="balance-asset-value"><GramIcon size={25}/><strong>{Number(user?.balanceGram || 0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3})}</strong><span className="balance-asset-unit">GRAM</span></div>
+        </div>
+      </div>
+      <div className="balance-orb" />
+    </section>
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
       <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"DAY 5, 10, 15…"}</b></span></div>
       <div className="checkin-days">{visibleDays.map(day=><div className={"day-reward "+(day===nextDay?"today ":"")+(checkedIn&&day===nextDay?"claimed":"")+(day<nextDay||(checkedIn&&day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{bexReward(day)}</strong><small>BEX</small>{boxReward(day)>0&&<em>+{boxReward(day)} BOX{boxReward(day)===1?"":"ES"}</em>}{(day<nextDay||(checkedIn&&day===nextDay))&&<i><Check size={11}/></i>}</div>)}</div>
