@@ -366,6 +366,9 @@ async function api(request, env) {
         DO UPDATE SET title=excluded.title,body=excluded.body,created_at=CASE WHEN notifications.body<>excluded.body THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE notifications.created_at END,
           read_at=CASE WHEN notifications.body<>excluded.body THEN NULL ELSE notifications.read_at END`).bind(uid,boxCount,boxCount).run();
     }
+    else {
+      await env.DB.prepare("UPDATE notifications SET title='Mystery boxes opened',body='You have no mystery boxes waiting right now.',read_at=COALESCE(read_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=? AND dedupe_key='boxes_available' AND body<>'You have no mystery boxes waiting right now.'").bind(uid).run();
+    }
     const rows=await env.DB.prepare("SELECT id,type,title,body,created_at,read_at FROM notifications WHERE telegram_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
     return json({ok:true,notifications:(rows.results||[]).map(row=>({id:row.id,type:row.type,title:row.title,body:row.body,createdAt:row.created_at,readAt:row.read_at}))});
   }
