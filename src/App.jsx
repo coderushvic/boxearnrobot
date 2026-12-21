@@ -483,6 +483,8 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const link=user?.referralLink||"";
   const qualified=stats?.qualified||0;
   const eligible=qualified>=10;
+  const growthPartnerUnlocked=Boolean(stats?.growthPartnerUnlocked);
+  const growthProgress=Math.min(qualified,3);
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
@@ -496,6 +498,14 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <h1>Share a gift.<br/><em>Grow together.</em></h1>
       <p>Bring your FRENDS into BOX EARN.</p>
     </header>
+
+    <section className={"growth-partner-card "+(growthPartnerUnlocked?"is-unlocked":"")}>
+      <div className="growth-partner-card-top"><span><Users size={16}/> GROWTH PARTNER</span><b>{growthPartnerUnlocked?"UNLOCKED":"3 QUALIFIED FRENDS"}</b></div>
+      <h2>{growthPartnerUnlocked?"Your GRAM referrals are active":"Unlock GRAM on your referrals"}</h2>
+      <p>{growthPartnerUnlocked?"You now earn 0.08 GRAM for every qualified FREND.":"Bring 3 FRENDS who each complete 2 verified earning actions to unlock 0.08 GRAM per qualified referral."}</p>
+      <div className="growth-partner-progress"><i style={{width:(growthProgress/3*100)+"%"}}/></div>
+      <div className="growth-partner-foot"><span>{growthProgress} / 3 qualified FRENDS</span><strong>{growthPartnerUnlocked?"0.08 GRAM / FREND":"LOCKED"}</strong></div>
+    </section>
 
     <section className="gifting-share-panel">
       <div className="gifting-panel-top"><span>YOUR GIFT INVITATION</span><span className="gifting-live"><i/> READY TO SHARE</span></div>
