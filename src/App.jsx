@@ -1031,7 +1031,7 @@ export default function App() {
     const viewsBefore=adStats?.verifiedViews||0;
     try {
       const session=await apiRequest("/api/ads/session",{method:"POST",body:"{}"});
-      setAdCooldown(120);
+      setAdCooldown(1500);
       await playRewardedAd(session.ymid);
       let verified=false;
       for(let attempt=0;attempt<12;attempt++){
@@ -1043,7 +1043,7 @@ export default function App() {
       setNotice(verified?"30 BEX and 1 mystery box have been added to your account!":"Your ad is awaiting confirmation. Your 30 BEX and mystery box will be credited automatically once the view is verified.");
     } catch(e) {
       if(e?.status===429 || e?.code==="ad_cooldown") {
-        const seconds=e.retryAfterSeconds||120;
+        const seconds=e.retryAfterSeconds||1500;
         setAdCooldown(seconds);
         setNotice("Please wait "+Math.ceil(seconds/60)+" minute(s) before watching another ad.");
       } else setNotice(e.message || "The ad could not be started. Please try again later.");
