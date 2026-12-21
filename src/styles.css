@@ -2586,3 +2586,9 @@
 .notification-empty svg{color:#d9bd7c;}
 .notification-empty b{color:#e6eee8;font-size:12px;}
 @media(max-width:390px){.topbar{padding-inline:16px;}.topbar-notification-button{width:40px;height:40px;flex-basis:40px;}.notification-panel{right:-2px;width:min(calc(100vw - 28px),370px);}}
+
+.referral-social-shortcuts{display:grid;gap:7px;margin-top:12px;padding:10px 11px;border:1px solid #d9b66f2b;border-radius:11px;background:#0b1411}
+.referral-social-shortcuts>span{color:#b9c8bd;font-size:8px;font-weight:900;letter-spacing:1px}
+.referral-social-shortcuts>div{display:flex;flex-wrap:wrap;gap:6px}
+.referral-social-shortcuts button{min-height:29px;padding:6px 9px;border:1px solid #ffffff20;border-radius:8px;background:#17251e;color:#e9f3eb;font-size:9px;font-weight:800}
+.referral-social-shortcuts button:active{transform:scale(.97);background:#20553a}
