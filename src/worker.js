@@ -670,7 +670,7 @@ async function adminApi(request, env, path) {
   const provided = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(provided, env.ADMIN_SECRET)) return fail("Not authorized.", 401, "admin_unauthorized");
   if (path === "/api/admin/notifications" && request.method === "GET") {
-    const rows=await env.DB.prepare("SELECT id,title,body,created_at,(SELECT COUNT(*) FROM notifications n2 WHERE n2.dedupe_key IS NULL AND n2.title=n.title AND n2.body=n.body AND n2.created_at=n.created_at) AS recipients FROM notifications n WHERE n.type='announcement' AND n.telegram_id=(SELECT telegram_id FROM users ORDER BY created_at LIMIT 1) ORDER BY created_at DESC LIMIT 30").all();
+    const rows=await env.DB.prepare("SELECT title,body,created_at,COUNT(*) AS recipients FROM notifications WHERE type='announcement' GROUP BY title,body,created_at ORDER BY created_at DESC LIMIT 30").all();
     return json({ok:true,announcements:rows.results||[]});
   }
   if (path === "/api/admin/notifications/send" && request.method === "POST") {
