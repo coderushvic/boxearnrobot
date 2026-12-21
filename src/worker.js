@@ -160,7 +160,7 @@ async function monetagPostback(request, env) {
     env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, amount_bex, boxes_delta, reference, metadata)
       SELECT ?, telegram_id, 'monetag_ads_reward', 30, 1, 'monetag:' || ?, ?
       FROM users WHERE telegram_id = ? AND changes() = 1`)
-      .bind(crypto.randomUUID(), ymid, JSON.stringify({ provider: "rewarded_ad", rewardRule: "30_bex_per_verified_ad" }), telegramId)
+      .bind(crypto.randomUUID(), ymid, JSON.stringify({ provider: "rewarded_ad", rewardRule: "30_bex_plus_1_mystery_box_per_verified_ad" }), telegramId)
   ]);
   if (!results[0]?.meta?.changes) {
     const session = await env.DB.prepare("SELECT ymid FROM ad_sessions WHERE ymid = ? AND telegram_id = ?").bind(ymid, telegramId).first();
