@@ -3,6 +3,9 @@
   "name": "boxearnrobot",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-20",
+  "triggers": {
+    "crons": ["*/1 * * * *"]
+  },
   "observability": {
     "enabled": true,
     "traces": { "enabled": true }
