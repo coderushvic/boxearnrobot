@@ -71,12 +71,12 @@ async function authenticate(request, env) {
   }
 }
 async function getUser(db, telegramId) {
-  return db.prepare("SELECT telegram_id, username, first_name, last_name, photo_url, referral_code, balance_micro, balance_bex, balance_gram_micro, referral_gram_started_at, boxes, checkin_cycle, checkin_day, checkin_progress_day, last_checkin_date, created_at FROM users WHERE telegram_id = ?").bind(String(telegramId)).first();
+  return db.prepare("SELECT u.telegram_id, u.username, u.first_name, u.last_name, u.photo_url, u.referral_code, u.balance_micro, u.balance_bex, u.balance_gram_micro, u.referral_gram_started_at, u.boxes, u.checkin_cycle, u.checkin_day, u.checkin_progress_day, u.last_checkin_date, u.created_at, (SELECT first_name FROM users inviter WHERE inviter.telegram_id=u.referred_by) AS inviter_first_name FROM users u WHERE u.telegram_id = ?").bind(String(telegramId)).first();
 }
 function presentUser(user) {
   if (!user) return null;
   return {
-    id: user.telegram_id, username: user.username, firstName: user.first_name, lastName: user.last_name,
+    id: user.telegram_id, username: user.username, firstName: user.first_name, lastName: user.last_name, inviterFirstName: user.inviter_first_name || "",
     photoUrl: user.photo_url, referralCode: user.referral_code,
     referralLink: `https://t.me/boxearnbot?start=ref_${user.telegram_id}`,
     balanceUsdt: (user.balance_micro / MICRO).toFixed(6), balanceMicro: user.balance_micro,
@@ -105,9 +105,9 @@ async function qualifyReferral(db, inviteeId) {
   const inviterId=referral.inviter_id;
   const totalRow=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(inviterId).first();
   const total=totalRow?.total||0;
-  if(total>=10)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
+  if(total>=3)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
   let awarded=0;
-  if(total>=10){
+  if(total>=3){
     const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
     const rewardCount=unpaid?.total||0;
     if(rewardCount>0){
@@ -365,8 +365,8 @@ async function api(request, env) {
     const roll=randomInt(10000);let rewardType,rewardBex=0,rewardGramMicro=0;
     if(roll<5500){rewardType="bex";rewardBex=randomInt(2)===0?25:50;}
     else if(roll<8000){rewardType="gram";rewardGramMicro=300000;}
-    else if(roll<9200){rewardType="gram";rewardGramMicro=300000+randomInt(36)*10000;}
-    else{rewardType="gram";rewardGramMicro=600000+randomInt(41)*10000;}
+    else if(roll<9980){rewardType="gram";rewardGramMicro=300000+randomInt(36)*10000;}
+    else{rewardType="gram";rewardGramMicro=660000+randomInt(285)*10000;}
     const results=await env.DB.batch([
       env.DB.prepare("UPDATE users SET boxes=boxes-1,balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND boxes>0").bind(rewardBex,rewardGramMicro,uid),
       env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'box_opened',?,?, -1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,crypto.randomUUID(),JSON.stringify({rewardType,rewardBex,rewardGramMicro}))
@@ -441,7 +441,8 @@ async function api(request, env) {
     ]);
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
     const eligible=qualified>=10;
-    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),...(eligible?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
+    const growthPartnerUnlocked=qualified>=3;
+    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),growthPartnerUnlocked,qualifiedUntilGrowthPartner:Math.max(0,3-qualified),...(eligible||growthPartnerUnlocked?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
