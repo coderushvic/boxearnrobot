@@ -442,6 +442,12 @@ async function api(request, env) {
     if(!result.meta?.changes)return fail("Notification not found.",404,"notification_not_found");
     return json({ok:true,read:true});
   }
+  if (path === "/api/notifications/dismiss" && request.method === "POST") {
+    const body=await readJson(request);
+    const result=await env.DB.prepare("DELETE FROM notifications WHERE id=? AND telegram_id=?").bind(String(body.id||""),uid).run();
+    if(!result.meta?.changes)return fail("Notification not found.",404,"notification_not_found");
+    return json({ok:true,dismissed:true});
+  }
 
   if (path === "/api/ads/session" && request.method === "POST") {
     const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
@@ -486,11 +492,12 @@ async function api(request, env) {
   }
   if (path === "/api/onboarding/claim-gift" && request.method === "POST") {
     const results = await env.DB.batch([
-      env.DB.prepare("INSERT OR IGNORE INTO welcome_gift_claims (telegram_id,status) SELECT ?, 'pending' WHERE EXISTS (SELECT 1 FROM users WHERE telegram_id=?) AND NOT EXISTS (SELECT 1 FROM ledger WHERE telegram_id=? AND event_type='welcome_gift')").bind(uid,uid,uid),
-      env.DB.prepare("UPDATE welcome_gift_claims SET status='claimed',claimed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND status='pending'").bind(uid),
-      env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,boxes=boxes+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(uid),
-      env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,2 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid),
-      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,boxes_delta,reference,metadata) SELECT ?,?,'welcome_gift',55,1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,"welcome-gift:"+uid,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1}))
+      env.DB.prepare("INSERT OR IGNORE INTO welcome_gift_claims (telegram_id,status,reward_bex,reward_spins,reward_boxes) SELECT ?, 'pending',55,1,2 WHERE EXISTS (SELECT 1 FROM users WHERE telegram_id=?) AND NOT EXISTS (SELECT 1 FROM ledger WHERE telegram_id=? AND event_type='welcome_gift')").bind(uid,uid,uid),
+      env.DB.prepare("UPDATE welcome_gift_claims SET status='claimed',claimed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND status='pending' AND NOT EXISTS (SELECT 1 FROM ledger WHERE telegram_id=? AND event_type='welcome_gift')").bind(uid,uid),
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,boxes_delta,spins_delta,reference,metadata) SELECT ?,?,'welcome_gift',55,2,1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,"welcome-gift:"+uid,JSON.stringify({rewardBex:55,rewardSpins:1,rewardBoxes:2})),
+      env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,boxes=boxes+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(uid),
+      env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,1 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid),
+      env.DB.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) SELECT lower(hex(randomblob(16))),?,'welcome_gift','Your welcome gift has arrived!','You received 55 BEX, 2 Mystery Boxes and 1 Daily Spin. Your rewards are now in your account.','welcome_gift' WHERE changes()=1 ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(uid)
     ]);
     if (!results[1]?.meta?.changes) {
       const existing = await env.DB.prepare("SELECT status FROM welcome_gift_claims WHERE telegram_id=?").bind(uid).first();
@@ -499,7 +506,7 @@ async function api(request, env) {
       if (priorReward) return json({ok:true,alreadyClaimed:true,user:presentUser(await getUser(env.DB,uid))});
       return fail("Your welcome gift could not be found. Please try again or contact support.",404,"welcome_gift_not_found");
     }
-    return json({ok:true,claimed:true,rewards:{bex:55,spins:2,boxes:1},user:presentUser(await getUser(env.DB,uid))});
+    return json({ok:true,claimed:true,rewards:{bex:55,spins:1,boxes:2},user:presentUser(await getUser(env.DB,uid))});
   }
   if (path === "/api/onboarding/complete" && request.method === "POST") {
     const gift = await env.DB.prepare("SELECT status FROM welcome_gift_claims WHERE telegram_id=?").bind(uid).first();
@@ -631,7 +638,7 @@ async function api(request, env) {
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
-      env.DB.prepare("SELECT event_type, amount_bex, amount_gram_micro, amount_micro, boxes_delta, reference, metadata, created_at FROM ledger WHERE telegram_id = ? ORDER BY created_at DESC LIMIT 50").bind(uid).all(),
+      env.DB.prepare("SELECT event_type, amount_bex, amount_gram_micro, amount_micro, boxes_delta, spins_delta, reference, metadata, created_at FROM ledger WHERE telegram_id = ? ORDER BY created_at DESC LIMIT 50").bind(uid).all(),
       env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN boxes_delta > 0 THEN boxes_delta ELSE 0 END), 0) AS boxes_earned, COUNT(CASE WHEN event_type = 'box_opened' THEN 1 END) AS boxes_opened FROM ledger WHERE telegram_id = ?").bind(uid).first()
     ]);
     return json({ ok: true, activity: rows.results || [], stats: { boxesEarned: totals?.boxes_earned || 0, boxesOpened: totals?.boxes_opened || 0 } });
