@@ -36,8 +36,10 @@ export default function OnboardingFlow({ user, onComplete }) {
   const [step,setStep]=useState(-1);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [giftOpened,setGiftOpened]=useState(false);
   const inviter=(user?.inviterFirstName||"").trim();
   const referred=Boolean(user?.referralWelcomeGift);
+  const giftBoxes=Math.max(0,Math.trunc(Number(user?.boxes ?? (referred?1:2))));
   const next=()=>{setError("");setStep(value=>Math.min(3,value+1));};
   async function finish(){
     if(busy)return;
@@ -51,12 +53,30 @@ export default function OnboardingFlow({ user, onComplete }) {
     <div className="box-onboarding-top"><img src="/assets/boxearn/boxearn-logo.webp" alt="BOX EARN"/><span>{step<0?"YOUR GIFT IS HERE":"STEP "+(step+1)+" OF 4"}</span></div>
     <div className="box-onboarding-progress" aria-hidden="true">{[0,1,2,3].map(item=><i key={item} className={step>=item?"is-active":""}/>)}</div>
     <AnimatePresence mode="wait">
-      {step===-1?<motion.section key="invitation" className="box-onboarding-scene invitation-scene" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.42,ease:"easeOut"}}>
-        <span className="box-onboarding-eyebrow">A PERSONAL INVITATION</span>
-        <div className="box-onboarding-art box-onboarding-invitation-art"><motion.img src="/assets/boxearn/boxearn-welcome.gif" alt="BOX EARN emerald gift boxes and gold rewards" initial={{scale:.9,opacity:0}} animate={{scale:1,opacity:1}} transition={{duration:.65,ease:[.16,1,.3,1]}}/><span className="box-onboarding-art-glow"/></div>
-        <h1>{inviter?inviter+" has a gift for you!":"A special gift is waiting for you!"}</h1>
-        <p>{inviter?inviter+" saved you a place in BOX EARN. Come unwrap your rewards!":"Come unwrap your BOX EARN welcome gifts, discover rewards and share the experience with your friends!"}</p>
-        <button className="box-onboarding-cta" onClick={next}>Accept My Gift <Gift size={18}/></button>
+      {step===-1?<motion.section key={giftOpened?"gift-opened":"invitation"} className={"box-onboarding-scene invitation-scene "+(giftOpened?"invitation-gift-opened":"")} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.42,ease:"easeOut"}}>
+        <span className="box-onboarding-eyebrow">{giftOpened?"YOUR GIFT HAS BEEN OPENED":"A PERSONAL GIFT INVITATION"}</span>
+        <div className="box-onboarding-gift-sender">
+          <span className="box-onboarding-sender-icon"><Gift size={16}/></span>
+          <span>GIFT FROM <b>{referred&&inviter?inviter:"BOX EARN TEAM"}</b></span>
+        </div>
+        <div className="box-onboarding-art box-onboarding-invitation-art">
+          {giftOpened
+            ? <motion.img key="opened-gift-animation" src="/assets/boxearn/boxearn-welcome.gif" alt="Your BOX EARN gift box opening and revealing rewards" initial={{scale:.78,opacity:0,y:18}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.7,ease:[.16,1,.3,1]}}/>
+            : <motion.img key="closed-gift-box" src="/assets/boxearn/box-sequence.webp" alt="BOX EARN emerald mystery gift box" initial={{scale:.86,opacity:0,y:14}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.65,ease:[.16,1,.3,1]}}/>}
+          <span className="box-onboarding-art-glow"/>
+        </div>
+        {!giftOpened?<><h1>{referred&&inviter?inviter+" sent you a gift!":"A welcome gift from BOX EARN!"}</h1>
+          <p>Your gift is ready. Accept it to open your BOX EARN rewards.</p>
+          <button className="box-onboarding-cta" onClick={()=>setGiftOpened(true)}>Accept My Gift <Gift size={18}/></button>
+        </>:<>
+          <h1>Your gifts are inside!</h1>
+          <p className="box-onboarding-gift-confirmation">These rewards have been added to your account.</p>
+          <div className={"box-onboarding-gift-contents "+(referred?"is-referral-gift":"")}>
+            {referred&&<><div><Coins/><b>55 BEX</b><small>Welcome balance</small></div><div><Ticket/><b>2 Spins</b><small>Ready to use</small></div></>}
+            <div><Gift/><b>{giftBoxes} {giftBoxes===1?"Mystery Box":"Mystery Boxes"}</b><small>Ready to open</small></div>
+          </div>
+          <button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button>
+        </>}
       </motion.section>:<motion.section key={"scene-"+step} className="box-onboarding-scene" initial={{opacity:0,y:20,scale:.985}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-16,scale:.99}} transition={{duration:.38,ease:"easeOut"}}>
         <span className="box-onboarding-eyebrow">{scene.eyebrow}</span>
         <SceneArtwork step={step}/>
