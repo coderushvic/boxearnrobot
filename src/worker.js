@@ -382,7 +382,7 @@ async function api(request, env) {
           (SELECT inviter_id FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?),
           (SELECT telegram_id FROM users WHERE referral_code = ? AND telegram_id <> ?)
         ), 1)`)
-        .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id, id, id),
+        .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id),
       env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, boxes_delta, reference, metadata)
         SELECT ?, ?, 'welcome_bonus', (SELECT boxes FROM users WHERE telegram_id=?), ?, '{"reason":"new_account"}' FROM users WHERE telegram_id=? AND changes() = 1`)
         .bind(crypto.randomUUID(), id, id, `welcome:${id}`, id)
