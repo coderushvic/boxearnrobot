@@ -381,7 +381,7 @@ async function api(request, env) {
         VALUES (?, ?, ?, ?, ?, ?, COALESCE(
           (SELECT inviter_id FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?),
           (SELECT telegram_id FROM users WHERE referral_code = ? AND telegram_id <> ?)
-        ), CASE WHEN EXISTS (SELECT 1 FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?) THEN 1 ELSE 2 END)`)
+        ), 1)`)
         .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id, id, id),
       env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, boxes_delta, reference, metadata)
         SELECT ?, ?, 'welcome_bonus', (SELECT boxes FROM users WHERE telegram_id=?), ?, '{"reason":"new_account"}' FROM users WHERE telegram_id=? AND changes() = 1`)
@@ -391,10 +391,10 @@ async function api(request, env) {
       SELECT telegram_id, referred_by FROM users WHERE telegram_id = ? AND referred_by IS NOT NULL`).bind(id).run();
     if (authInsertResults[0]?.meta?.changes) {
       await env.DB.batch([
-        env.DB.prepare("INSERT OR IGNORE INTO referral_welcome_gifts (invitee_id,inviter_id) SELECT telegram_id,referred_by FROM users WHERE telegram_id=? AND referred_by IS NOT NULL").bind(id),
-        env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(id),
-        env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) SELECT ?,?,'referral_welcome_gift',55,?,? WHERE changes()=1").bind(crypto.randomUUID(),id,"referral-welcome:"+id,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1})),
-        env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,2 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id)
+        env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=?").bind(id),
+        env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) VALUES (?,?,'welcome_gift',55,?,?)").bind(crypto.randomUUID(),id,"welcome-gift:"+id,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1})),
+        env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) VALUES (?,2) ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id),
+        env.DB.prepare("INSERT OR IGNORE INTO referral_welcome_gifts (invitee_id,inviter_id) SELECT telegram_id,referred_by FROM users WHERE telegram_id=? AND referred_by IS NOT NULL").bind(id)
       ]);
     }
     await env.DB.prepare("UPDATE users SET username = ?, first_name = ?, last_name = ?, photo_url = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id = ?")
