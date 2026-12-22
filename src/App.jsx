@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { apiRequest, authenticate } from "./api.js";
 import OnboardingFlow from "./Onboarding.jsx";
+import BoxArtwork from "./BoxArtwork.jsx";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
@@ -85,19 +86,6 @@ function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead
 }
 
 
-function BoxArtwork({ revealing = false, onRevealComplete, inactive = false, boxCount }) {
-  return <div className={"box-stage original-box-artwork custom-gift-art" + (revealing ? " revealing" : "") + (inactive ? " inactive" : "")} role="img" aria-label={revealing ? "BOX EARN mystery gift opening" : "Original BOX EARN emerald and gold mystery gift"} onAnimationEnd={revealing ? onRevealComplete : undefined}>
-    <span className="box-art-glow" aria-hidden="true" />
-    <span className="custom-gift-shadow" aria-hidden="true" />
-    <div className="custom-gift" aria-hidden="true">
-      <span className="custom-gift-side" />
-      <span className="custom-gift-body"><i className="custom-gift-ribbon" /><i className="custom-gift-emblem"><Gift size={23}/></i>{boxCount !== undefined && <span className="home-box-count" aria-label={boxCount + " boxes available"}>{boxCount}</span>}</span>
-      <span className="custom-gift-lid"><i className="custom-lid-ribbon" /></span>
-      <span className="custom-bow"><i /><i /><b /></span>
-      <span className="custom-gift-spark custom-spark-a">✦</span><span className="custom-gift-spark custom-spark-b">✧</span>
-    </div>
-  </div>;
-}
 function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action && <button className="text-action" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</div>;
 }
