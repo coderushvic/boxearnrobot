@@ -61,7 +61,14 @@ const navItems = [
 function Brand() {
   return <div className="brand" aria-label="BOX EARN"><img src="/assets/boxearn/310112-removebg-preview.png" alt="BOX EARN" /></div>;
 }
-function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, loading }) {
+function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, onNavigate, loading }) {
+  function activateNotification(item) {
+    if (!item.readAt) onRead(item.id);
+    if (item.type === "boxes") {
+      onToggle();
+      onNavigate("boxes");
+    }
+  }
   return <div className="notification-center">
     <button className={"topbar-notification-button"+(unreadCount?" has-unread":"")} type="button" aria-label={"Notifications"+(unreadCount?", "+unreadCount+" unread":"")} aria-expanded={open} onClick={onToggle}>
       <Bell size={21}/>{unreadCount>0&&<span className="notification-count">{unreadCount>99?"99+":unreadCount}</span>}
@@ -69,8 +76,8 @@ function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead
     {open&&<div className="notification-panel" role="dialog" aria-label="Notifications">
       <div className="notification-panel-head"><div><span className="eyebrow">BOX EARN UPDATES</span><h2>Notifications</h2></div><button type="button" aria-label="Close notifications" onClick={onToggle}><X size={17}/></button></div>
       <div className="notification-list">
-        {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><button type="button" key={item.id} className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>!item.readAt&&onRead(item.id)}>
-          <span className="notification-item-icon">{item.type==="boxes"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span><small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
+        {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><button type="button" key={item.id} className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>activateNotification(item)}>
+          <span className="notification-item-icon">{item.type==="boxes"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span>{item.type==="boxes"&&<strong className="notification-item-action">OPEN BOXES <ArrowRight size={13}/></strong>}<small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
         </button>)}
       </div>
     </div>}
@@ -100,7 +107,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const weekStart=Math.floor((nextDay-1)/7)*7+1;
   const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
   const bexReward=day=>25+(day-1)*5;
-  const boxReward=day=>day%5===0?day/5:0;
+  const boxReward=day=>day%5===0?1:0;
   const todayBoxes=boxReward(nextDay);
   const localHour=new Date().getHours();
   const timeGreeting=localHour>=5&&localHour<12?"morning":localHour>=12&&localHour<17?"afternoon":"evening";
@@ -123,7 +130,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
       <div className="balance-orb" />
     </section>
     <section className="checkin-card"><div className="checkin-head"><div className="checkin-icon"><CalendarCheck2 size={18}/></div><div><span className="eyebrow">DAILY REWARD</span><h3>Daily check-in</h3></div><span className="streak-pill">DAY {nextDay} OF 40</span></div>
-      <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"DAY 5, 10, 15…"}</b></span></div>
+      <div className="checkin-reward-summary"><span>DAILY BEX <b>+{bexReward(nextDay)} BEX</b></span><span>BOX MILESTONE <b>{todayBoxes?"+"+todayBoxes+" BOX"+(todayBoxes===1?"":"ES"):"1 BOX EVERY 5 DAYS"}</b></span></div>
       <div className="checkin-days">{visibleDays.map(day=><div className={"day-reward "+(day===nextDay?"today ":"")+(checkedIn&&day===nextDay?"claimed":"")+(day<nextDay||(checkedIn&&day===nextDay)?" completed":"")} key={day}><span>DAY {day}</span><strong>+{bexReward(day)}</strong><small>BEX</small>{boxReward(day)>0&&<em>+{boxReward(day)} BOX{boxReward(day)===1?"":"ES"}</em>}{(day<nextDay||(checkedIn&&day===nextDay))&&<i><Check size={11}/></i>}</div>)}</div>
       <button className={"primary-button checkin-button "+(checkedIn?"button-done":"")} onClick={onCheckIn} disabled={checkedIn||checkingIn}>{checkedIn?<><CheckCircle2 size={17}/> Checked in today</>:checkingIn?"Claiming reward…":<>Claim +{bexReward(nextDay)} BEX{todayBoxes>0?" + "+todayBoxes+" "+(todayBoxes===1?"box":"boxes"):""} <ArrowRight size={16}/></>}</button>
       <p className="fine-print">Keep your streak for 40 days. Box bonuses unlock every 5 days.</p>
@@ -1076,7 +1083,7 @@ export default function App() {
     <div className="loading-logo-pulse"><Brand/><span className="loading-heartbeat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div className="loading-copy"><b>BOX EARN</b><span>Connecting securely</span><div className="loading-progress"><i></i></div></div>
   </div>;
-  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} loading={notificationsLoading}/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
+  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onNavigate={setActive} loading={notificationsLoading}/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
 
   return <div className="app-shell">
     <header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} loading={notificationsLoading}/></header>
