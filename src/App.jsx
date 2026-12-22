@@ -294,7 +294,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
           <article className={"action-task snapshot-checkpoint-row community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
             <span className="action-task-icon community-icon telegram-icon"><Send size={18}/></span>
             <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join our official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel verified":(airdrop?.channelCheckError?"Verification unavailable · "+airdrop.channelCheckError:"Channel membership")}</span></div>
-            {airdrop?.channelJoined?<span className="snapshot-status-pill"><Check size={11}/> Done</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>window.open(airdrop?.channelUrl||"https://t.me/boxearnofficial","_blank","noopener,noreferrer")}>Join</button>}
+            {airdrop?.channelJoined?<span className="snapshot-status-pill"><Check size={11}/> Done</span>:<button type="button" className="action-task-button withdraw-button task-cta" disabled={channelVerifying} onClick={async()=>{if(!channelJoinStarted){setChannelJoinStarted(true);window.sessionStorage.setItem("boxearn_channel_join_started","1");window.open(airdrop?.channelUrl||"https://t.me/boxearnofficial","_blank","noopener,noreferrer");return;}setChannelVerifying(true);try{const result=await apiRequest("/api/airdrop");const status=result?.airdrop||null;setAirdrop(status);if(status?.channelJoined){window.sessionStorage.removeItem("boxearn_channel_join_started");setChannelJoinStarted(false);setChannelVerifyMessage("Your membership has been verified successfully.");}else{setChannelVerifyMessage(status?.channelCheckError?("Telegram could not verify your membership: "+status.channelCheckError):"You have not joined the official BOX EARN Telegram channel yet. Join the channel, then return here and tap Verify again.");}setChannelVerifyOpen(true);}catch(e){setChannelVerifyMessage(e?.message||"Membership verification failed. Please try again.");setChannelVerifyOpen(true);}finally{setChannelVerifying(false);}}}>{channelVerifying?"Checking…":channelJoinStarted?"Verify":"Join"}</button>}
           </article>
           <article className={"action-task snapshot-checkpoint-row community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
             <span className="action-task-icon"><UserRound size={18}/></span>
@@ -894,6 +894,10 @@ export default function App() {
   const [referrals,setReferrals]=useState([]);
   const [tasks,setTasks]=useState([]);
   const [airdrop,setAirdrop]=useState(null);
+  const [channelJoinStarted,setChannelJoinStarted]=useState(()=>Boolean(window.sessionStorage.getItem("boxearn_channel_join_started")));
+  const [channelVerifying,setChannelVerifying]=useState(false);
+  const [channelVerifyMessage,setChannelVerifyMessage]=useState("");
+  const [channelVerifyOpen,setChannelVerifyOpen]=useState(false);
   const [hiddenTaskIds,setHiddenTaskIds]=useState([]);
   const [adStats,setAdStats]=useState(null);
   const [adCooldown,setAdCooldown]=useState(0);
