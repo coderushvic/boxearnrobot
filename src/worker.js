@@ -475,15 +475,18 @@ async function api(request, env) {
   }
   if (path === "/api/onboarding/claim-gift" && request.method === "POST") {
     const results = await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO welcome_gift_claims (telegram_id,status) SELECT ?, 'pending' WHERE EXISTS (SELECT 1 FROM users WHERE telegram_id=?) AND NOT EXISTS (SELECT 1 FROM ledger WHERE telegram_id=? AND event_type='welcome_gift')").bind(uid,uid,uid),
       env.DB.prepare("UPDATE welcome_gift_claims SET status='claimed',claimed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND status='pending'").bind(uid),
       env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,boxes=boxes+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(uid),
       env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,2 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid),
       env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,boxes_delta,reference,metadata) SELECT ?,?,'welcome_gift',55,1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,"welcome-gift:"+uid,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1}))
     ]);
-    if (!results[0]?.meta?.changes) {
+    if (!results[1]?.meta?.changes) {
       const existing = await env.DB.prepare("SELECT status FROM welcome_gift_claims WHERE telegram_id=?").bind(uid).first();
-      if (!existing) return fail("Your welcome gift could not be found. Please contact support.",404,"welcome_gift_not_found");
-      return json({ok:true,alreadyClaimed:true,user:presentUser(await getUser(env.DB,uid))});
+      if (existing?.status === "claimed") return json({ok:true,alreadyClaimed:true,user:presentUser(await getUser(env.DB,uid))});
+      const priorReward = await env.DB.prepare("SELECT id FROM ledger WHERE telegram_id=? AND event_type='welcome_gift' LIMIT 1").bind(uid).first();
+      if (priorReward) return json({ok:true,alreadyClaimed:true,user:presentUser(await getUser(env.DB,uid))});
+      return fail("Your welcome gift could not be found. Please try again or contact support.",404,"welcome_gift_not_found");
     }
     return json({ok:true,claimed:true,rewards:{bex:55,spins:2,boxes:1},user:presentUser(await getUser(env.DB,uid))});
   }
