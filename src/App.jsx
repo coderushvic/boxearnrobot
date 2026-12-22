@@ -885,7 +885,9 @@ export default function App() {
   const [revealing,setRevealing]=useState(false);
   const [pendingReward,setPendingReward]=useState("");
   const [rewardModalOpen,setRewardModalOpen]=useState(false);
-  const [claimSuccessOpen,setClaimSuccessOpen]=useState(false);\n  const [earnedReward,setEarnedReward]=useState(null);\n  const [earnedRewardClaimed,setEarnedRewardClaimed]=useState(false);
+  const [claimSuccessOpen,setClaimSuccessOpen]=useState(false);
+  const [earnedReward,setEarnedReward]=useState(null);
+  const [earnedRewardClaimed,setEarnedRewardClaimed]=useState(false);
   const [boxCountOverride,setBoxCountOverride]=useState(null);
   const [soundOn,setSoundOn]=useState(true);
   const rewardAudio=useRef(null);
