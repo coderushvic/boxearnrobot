@@ -561,7 +561,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
           <div className="daily-spin-card-subtitle">BEX rewards <i/> Mystery boxes</div>
           <div className={"daily-spin-card-availability "+(spinsRemaining?"is-ready":"is-used")}><Bell size={13}/>{spinsRemaining?`${spinsRemaining} SPIN${spinsRemaining===1?"":"S"} AVAILABLE TODAY`:"NO SPINS LEFT TODAY"}</div>
         </div>
-        <button className="daily-spin-card-cta" type="button" onClick={()=>setSpinGameOpen(true)} disabled={campaignEnded}>Spin <ArrowRight size={15}/></button>
+        <button className="daily-spin-card-cta" type="button" onClick={()=>setSpinGameOpen(true)} disabled={campaignEnded} aria-label={spinsRemaining>0?`Spin, ${spinsRemaining} spins available today`:"Daily Spin"}>Spin <ArrowRight size={15}/>{spinsRemaining>0&&!campaignEnded&&<span className="daily-spin-notification-badge" aria-label={`${spinsRemaining} spins available`}>{spinsRemaining>99?"99+":spinsRemaining}</span>}</button>
       </div>
     </section>
     </>}
