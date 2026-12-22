@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Ticket, Users } from "lucide-react";
+import BoxArtwork from "./BoxArtwork.jsx";
 
 const scenes = [
   { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
@@ -61,9 +62,7 @@ export default function OnboardingFlow({ user, onComplete }) {
           <span>GIFT FROM <b>{referred?(inviter||"YOUR FRIEND"):"BOX EARN TEAM"}</b></span>
         </div>
         <div className="box-onboarding-art box-onboarding-invitation-art">
-          {giftOpened
-            ? <motion.img key="opened-gift-animation" src="/assets/boxearn/boxearn-welcome.gif" alt="Your BOX EARN gift box opening and revealing rewards" initial={{scale:.78,opacity:0,y:18}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.7,ease:[.16,1,.3,1]}}/>
-            : <motion.img key="closed-gift-box" src="/assets/boxearn/box-sequence.webp" alt="BOX EARN emerald mystery gift box" initial={{scale:.86,opacity:0,y:14}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.65,ease:[.16,1,.3,1]}}/>}
+          <BoxArtwork revealing={giftOpened} />
           <span className="box-onboarding-art-glow"/>
         </div>
         {!giftOpened?<><h1>{referred?(inviter?inviter+" sent you a gift!":"Your friend sent you a gift!"):"A welcome gift from BOX EARN!"}</h1>
