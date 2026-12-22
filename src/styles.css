@@ -4948,3 +4948,9 @@
   .box-onboarding-sharing-art .share-coins{width:65px;height:65px}
   .box-onboarding-referral-rewards>div{min-height:78px}
 }
+
+/* Notification rows support opening, reading and dismissing each item independently. */
+.notification-item-row{display:flex;align-items:stretch;border-bottom:1px solid #ffffff0e;}
+.notification-item-row .notification-item{flex:1;min-width:0;border-bottom:0;}
+.notification-dismiss{width:34px;flex:none;display:grid;place-items:center;align-self:flex-start;margin:9px 8px 0 0;border:1px solid #ffffff12;border-radius:9px;background:#ffffff06;color:#91a29a;}
+.notification-dismiss:active{background:#ffffff14;color:#f1e4c4;}
