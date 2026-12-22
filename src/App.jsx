@@ -692,14 +692,17 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       onClick={()=>setShowGrowthInfo(true)}
       onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setShowGrowthInfo(true);}}}
     >
-      <div className="growth-partner-card-heading">
+      <div className="growth-partner-card-topline">
         <span className="eyebrow">GROWTH PARTNER</span>
-        <span className="growth-partner-rate"><GramIcon size={25}/><b>0.08 GRAM</b><small>PER QUALIFIED FREND</small></span>
+        <span className="growth-partner-card-hint">REFERRAL REWARDS</span>
       </div>
-      <strong>{growthPartner?"Growth Partner active":"Unlock Growth Partner"}</strong>
-      <p>{growthPartner?"Keep inviting FRENDS and earn 0.08 GRAM automatically for each qualified referral.":"Invite 5 qualified FRENDS to unlock 0.08 GRAM for every qualified referral."}</p>
-      <div className="growth-partner-progress"><b>{Math.min(qualified,5)} / 5</b><i><span style={{width:partnerProgress+"%"}}/></i></div>
-      <span className="growth-partner-card-action">Tap to view rewards and requirements <ArrowRight size={14}/></span>
+      <div className="growth-partner-rate"><GramIcon size={25}/><b>0.08 GRAM</b><small>PER QUALIFIED FREND</small></div>
+      <strong>{growthPartner?"Growth Partner unlocked":"Unlock Growth Partner"}</strong>
+      <p>{growthPartner?"Keep inviting FRENDS to earn 0.08 GRAM per qualified referral.":"Invite 5 qualified FRENDS to earn 0.08 GRAM per referral."}</p>
+      <div className="growth-partner-bottom">
+        <div className="growth-partner-progress"><b>{Math.min(qualified,5)} / 5</b><i><span style={{width:partnerProgress+"%"}}/></i></div>
+        <span className="growth-partner-card-action">VIEW DETAILS <ArrowRight size={14}/></span>
+      </div>
     </section>
     {showGrowthInfo&&createPortal(<div className="growth-info-backdrop" role="presentation" onClick={()=>setShowGrowthInfo(false)}>
       <section className="growth-info-dialog" role="dialog" aria-modal="true" aria-labelledby="growth-info-title" onClick={event=>event.stopPropagation()}>
