@@ -4854,3 +4854,96 @@
   .box-onboarding-activity-art .onboarding-activity-main{width:128px;height:128px}
   .box-onboarding-activity-art .onboarding-activity-main-icon{width:53px;height:53px}
 }
+
+
+/* Step 3 sharing scene: compact, coordinated emerald-and-gold artwork and reward cards. */
+.box-onboarding-sharing-art{
+  position:relative;
+  width:min(100%,330px);
+  height:clamp(170px,29vh,218px);
+  margin:12px auto 10px;
+  isolation:isolate;
+}
+.box-onboarding-sharing-art:before{
+  content:"";
+  position:absolute;inset:14% 15% 4%;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(52,196,126,.2),rgba(225,190,111,.08) 48%,transparent 72%);
+  filter:blur(16px);z-index:-1;
+}
+.box-onboarding-sharing-art .onboarding-share-node{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  border:1px solid rgba(217,182,111,.66);
+  background:linear-gradient(145deg,#1a3b29 0%,#10291d 58%,#0c2117 100%);
+  color:#e9d095;
+  box-shadow:0 14px 30px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.1);
+}
+.box-onboarding-sharing-art .onboarding-share-node svg{
+  stroke-width:1.8;
+  filter:drop-shadow(0 3px 8px rgba(232,199,123,.16));
+}
+.box-onboarding-sharing-art .onboarding-share-node>b{
+  color:#f1dba7;
+  font-size:8px;font-weight:950;letter-spacing:.75px;white-space:nowrap;
+}
+.box-onboarding-sharing-art .share-friends{
+  width:82px;height:82px;left:8%;top:19%;border-radius:22px;
+}
+.box-onboarding-sharing-art .share-gift{
+  width:108px;height:108px;left:calc(50% - 54px);top:15%;
+  border-radius:27px;
+  background:linear-gradient(145deg,#24563a 0%,#153b28 60%,#0d281b 100%);
+  box-shadow:0 18px 38px rgba(0,0,0,.4),0 0 26px rgba(55,203,130,.13),inset 0 1px rgba(255,255,255,.13);
+}
+.box-onboarding-sharing-art .share-coins{
+  width:78px;height:78px;right:8%;bottom:8%;border-radius:21px;
+}
+.box-onboarding-referral-rewards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+  width:100%;margin:13px 0 0;
+}
+.box-onboarding-referral-rewards>div{
+  min-width:0;min-height:94px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 8px;
+  border:1px solid rgba(217,182,111,.48);border-radius:15px;
+  background:linear-gradient(150deg,#1a3828 0%,#10251a 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.22);
+}
+.box-onboarding-referral-rewards svg,
+.box-onboarding-referral-rewards img{
+  width:23px;height:23px;object-fit:contain;color:#e9d095;
+  filter:sepia(.55) saturate(.85) brightness(1.12);
+}
+.box-onboarding-referral-rewards b{
+  color:#f2d995;font-size:14px;font-weight:950;white-space:nowrap;
+}
+.box-onboarding-referral-rewards small{
+  max-width:145px;color:#a9b9ad;font-size:8px;line-height:1.35;text-align:center;
+}
+.box-onboarding-scene:has(.box-onboarding-sharing-art)>h1{
+  margin:8px 0 6px;font-size:clamp(25px,6.5vw,32px);
+}
+.box-onboarding-scene:has(.box-onboarding-sharing-art)>p{
+  max-width:310px;font-size:12px;line-height:1.45;
+}
+.box-onboarding-scene:has(.box-onboarding-sharing-art) .box-onboarding-cta{
+  margin-top:17px;
+}
+@media(max-width:380px){
+  .box-onboarding-sharing-art{height:clamp(158px,27vh,195px);margin:8px auto}
+  .box-onboarding-sharing-art .share-friends{width:73px;height:73px;left:6%;border-radius:20px}
+  .box-onboarding-sharing-art .share-gift{width:96px;height:96px;left:calc(50% - 48px);border-radius:24px}
+  .box-onboarding-sharing-art .share-coins{width:70px;height:70px;right:6%;border-radius:19px}
+  .box-onboarding-referral-rewards{gap:7px}
+  .box-onboarding-referral-rewards>div{min-height:88px;padding:8px 5px}
+  .box-onboarding-referral-rewards b{font-size:12px}
+  .box-onboarding-referral-rewards small{font-size:7px}
+}
+@media(max-height:700px){
+  .box-onboarding-sharing-art{height:clamp(145px,24vh,175px);margin:7px auto}
+  .box-onboarding-sharing-art .share-friends{width:68px;height:68px}
+  .box-onboarding-sharing-art .share-gift{width:88px;height:88px;left:calc(50% - 44px)}
+  .box-onboarding-sharing-art .share-coins{width:65px;height:65px}
+  .box-onboarding-referral-rewards>div{min-height:78px}
+}
