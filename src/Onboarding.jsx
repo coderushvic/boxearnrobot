@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Share2, Ticket, Users } from "lucide-react";
 
 const scenes = [
-  { eyebrow: "YOUR WELCOME GIFT", title: "Look what you've just unlocked!", caption: "Your BOX EARN adventure comes with BEX, free spins and a mystery box. Your welcome gifts are ready to be unwrapped!", action: "Explore My Rewards" },
+  { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
   { eyebrow: "MAKE EVERY MOVE COUNT", title: "Put your rewards to work", caption: "Check in today, complete an earning task and use your free spins. Start with one activity and build your rewards.", action: "Show Me How" },
   { eyebrow: "PASS THE GOODNESS ON", title: "The best gifts are shared!", caption: "Invite your friends, complete activities and unlock more opportunities to earn. Share the BOX EARN experience and let the rewards keep going around!", action: "Continue to Snapshot" },
   { eyebrow: "YOUR NEXT MILESTONE", title: "Your BOX EARN snapshot journey starts here!", caption: "The snapshot is on 30 December 2026. Complete your snapshot requirements now to qualify for the airdrop.", action: "Complete Snapshot Tasks" }
@@ -57,7 +57,7 @@ export default function OnboardingFlow({ user, onComplete }) {
         <span className="box-onboarding-eyebrow">{giftOpened?"YOUR GIFT HAS BEEN OPENED":"A PERSONAL GIFT INVITATION"}</span>
         <div className="box-onboarding-gift-sender">
           <span className="box-onboarding-sender-icon"><Gift size={16}/></span>
-          <span>GIFT FROM <b>{referred&&inviter?inviter:"BOX EARN TEAM"}</b></span>
+          <span>GIFT FROM <b>{referred?(inviter||"YOUR FRIEND"):"BOX EARN TEAM"}</b></span>
         </div>
         <div className="box-onboarding-art box-onboarding-invitation-art">
           {giftOpened
@@ -65,7 +65,7 @@ export default function OnboardingFlow({ user, onComplete }) {
             : <motion.img key="closed-gift-box" src="/assets/boxearn/box-sequence.webp" alt="BOX EARN emerald mystery gift box" initial={{scale:.86,opacity:0,y:14}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.65,ease:[.16,1,.3,1]}}/>}
           <span className="box-onboarding-art-glow"/>
         </div>
-        {!giftOpened?<><h1>{referred&&inviter?inviter+" sent you a gift!":"A welcome gift from BOX EARN!"}</h1>
+        {!giftOpened?<><h1>{referred?(inviter?inviter+" sent you a gift!":"Your friend sent you a gift!"):"A welcome gift from BOX EARN!"}</h1>
           <p>Your gift is ready. Accept it to open your BOX EARN rewards.</p>
           <button className="box-onboarding-cta" onClick={()=>setGiftOpened(true)}>Accept My Gift <Gift size={18}/></button>
         </>:<>
@@ -81,7 +81,6 @@ export default function OnboardingFlow({ user, onComplete }) {
         <span className="box-onboarding-eyebrow">{scene.eyebrow}</span>
         <SceneArtwork step={step}/>
         <h1>{scene.title}</h1><p>{scene.caption}</p>
-        {step===0&&<div className="box-onboarding-rewards">{referred?<><div><Coins/><b>55 BEX</b><small>Welcome balance</small></div><div><Ticket/><b>2 Spins</b><small>Ready to use</small></div><div><Gift/><b>1 Mystery Box</b><small>Yours to open</small></div></>:<div className="box-onboarding-generic-gift"><Gift/><b>Your welcome mystery boxes are ready.</b><small>Open them from the Boxes tab.</small></div>}</div>}
         {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>Growth Partner</b><small>Unlock GRAM referral rewards after 3 qualified FRENDS</small></div></div>}
         {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
