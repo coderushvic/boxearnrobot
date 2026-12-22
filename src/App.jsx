@@ -619,6 +619,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
 function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const [copied,setCopied]=useState(false);
   const [showLegendInfo,setShowLegendInfo]=useState(false);
+  const [showGrowthInfo,setShowGrowthInfo]=useState(false);
   const [shareOpen,setShareOpen]=useState(false);
   const [shareBusy,setShareBusy]=useState("");
   const [shareError,setShareError]=useState("");
@@ -683,10 +684,39 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
-    <section className="growth-partner-status-card">
-      <div><span className="eyebrow">STAGE 1 · GROWTH PARTNER</span><strong>{growthPartner?"Growth Partner active":"Unlock Growth Partner"}</strong><p>{growthPartner?"You now earn 0.08 GRAM for every qualified FREND.":"Reach 5 qualified FRENDS to activate automatic GRAM-per-referral earnings."}</p></div>
+    <section
+      className={"growth-partner-status-card "+(growthPartner?"is-active":"")}
+      role="button"
+      tabIndex={0}
+      aria-label="Growth Partner rewards and requirements"
+      onClick={()=>setShowGrowthInfo(true)}
+      onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setShowGrowthInfo(true);}}}
+    >
+      <div className="growth-partner-card-heading">
+        <span className="eyebrow">GROWTH PARTNER</span>
+        <span className="growth-partner-rate"><GramIcon size={25}/><b>0.08 GRAM</b><small>PER QUALIFIED FREND</small></span>
+      </div>
+      <strong>{growthPartner?"Growth Partner active":"Unlock Growth Partner"}</strong>
+      <p>{growthPartner?"Keep inviting FRENDS and earn 0.08 GRAM automatically for each qualified referral.":"Invite 5 qualified FRENDS to unlock 0.08 GRAM for every qualified referral."}</p>
       <div className="growth-partner-progress"><b>{Math.min(qualified,5)} / 5</b><i><span style={{width:partnerProgress+"%"}}/></i></div>
+      <span className="growth-partner-card-action">Tap to view rewards and requirements <ArrowRight size={14}/></span>
     </section>
+    {showGrowthInfo&&createPortal(<div className="growth-info-backdrop" role="presentation" onClick={()=>setShowGrowthInfo(false)}>
+      <section className="growth-info-dialog" role="dialog" aria-modal="true" aria-labelledby="growth-info-title" onClick={event=>event.stopPropagation()}>
+        <button type="button" className="growth-info-close" aria-label="Close Growth Partner details" onClick={()=>setShowGrowthInfo(false)}><X size={20}/></button>
+        <span className="growth-info-eyebrow"><Users size={15}/> BOX EARN REFERRAL REWARDS</span>
+        <h2 id="growth-info-title">{growthPartner?"You’re a Growth Partner":"Become a Growth Partner"}</h2>
+        <div className="growth-info-rate"><GramIcon size={42}/><strong>0.08</strong><span>GRAM<br/>PER QUALIFIED FREND</span></div>
+        <p>{growthPartner?"Your Growth Partner reward is active. Keep inviting FRENDS to earn 0.08 GRAM automatically for every qualified referral.":"Invite 5 qualified FRENDS to unlock automatic earnings of 0.08 GRAM for every qualified referral. This reward is separate from the BOX EARN Legend community reward pool and its milestones."}</p>
+        <div className="growth-info-steps">
+          <div><span>01</span><p><b>Share your invite</b>Send your personal BOX EARN invitation to your FRENDS.</p></div>
+          <div><span>02</span><p><b>Help 5 FRENDS get started</b>Each FREND counts after completing two verified earning actions.</p></div>
+          <div><span>03</span><p><b>Earn GRAM automatically</b>Once you reach 5 qualified FRENDS, receive 0.08 GRAM for each qualified referral.</p></div>
+        </div>
+        <div className="growth-info-progress"><span>Your progress</span><strong>{Math.min(qualified,5)} / 5 qualified FRENDS</strong></div>
+        <button className="growth-info-done" type="button" onClick={()=>setShowGrowthInfo(false)}>Got it</button>
+      </section>
+    </div>,document.body)}
 
     <section
       className={"legend-share-card "+(legendEligible?"is-unlocked":"")}
