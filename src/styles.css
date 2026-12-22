@@ -4076,3 +4076,10 @@
   background:linear-gradient(145deg,#36d98f,#159b61)!important;
   color:#052719!important;
 }
+
+
+/* Shared reward celebration: support multiple credited reward types in one popup. */
+.earned-reward-items{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 14px;margin:10px 0 8px}
+.earned-reward-items .reward-amount{margin:5px 0;color:#f0d18c;font-size:clamp(27px,7vw,38px);line-height:1.15}
+.earned-reward-items .reward-amount small{display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.2px}
+.earned-reward-items .reward-amount small img{width:16px;height:16px;object-fit:contain}
