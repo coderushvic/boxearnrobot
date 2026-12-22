@@ -4381,3 +4381,82 @@
   .invitation-gift-opened .box-onboarding-invitation-art{height:clamp(110px,19vh,145px)}
   .box-onboarding-gift-contents>div{min-height:65px}
 }
+
+
+/* Reward reveal: staged, premium gift tiles after the box-opening animation */
+.box-onboarding-gift-reveal{
+  width:min(100%,370px);margin:14px auto 0;padding:12px;
+  border:1px solid rgba(226,195,125,.42);border-radius:18px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(61,184,117,.16),transparent 62%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 13px),
+    linear-gradient(145deg,rgba(25,57,38,.96),rgba(9,25,17,.98));
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 14px 32px rgba(0,0,0,.24);
+}
+.box-onboarding-gift-reveal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.box-onboarding-gift-reveal-heading span{color:#e6d19b;font-size:8px;font-weight:950;letter-spacing:1.05px}
+.box-onboarding-gift-reveal-heading b{color:#8ee3b3;font-size:9px;font-weight:900}
+.box-onboarding-gift-reveal .box-onboarding-gift-contents{margin:0;gap:7px}
+.box-onboarding-gift-reveal .box-onboarding-gift-contents>div{
+  min-height:89px;gap:5px;padding:9px 4px;border-color:rgba(222,193,129,.32);
+  background:linear-gradient(155deg,rgba(40,83,54,.94),rgba(13,31,21,.98));
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 7px 15px rgba(0,0,0,.16);
+}
+.onboarding-reward-icon{
+  width:31px;height:31px;display:grid;place-items:center;border-radius:10px;
+  border:1px solid rgba(237,211,151,.32);
+  background:linear-gradient(145deg,rgba(227,194,119,.19),rgba(255,255,255,.035));
+}
+.onboarding-reward-icon svg{width:18px;height:18px;color:#f0d28f}
+.box-onboarding-gift-reveal .box-onboarding-gift-contents b{font-size:13px;color:#fff0c9}
+.box-onboarding-gift-reveal .box-onboarding-gift-contents small{font-size:8px;color:#b5c9b8}
+.box-onboarding-gift-reveal-note{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;
+  color:#8fe0b5;font-size:9px;font-weight:750;text-align:center;
+}
+.box-onboarding-gift-reveal-note svg{flex:none;color:#8fe0b5}
+.box-onboarding-first-goal{
+  width:100%;margin:17px 0 0;padding:13px;
+  border:1px solid rgba(220,192,126,.25);border-radius:17px;
+  background:linear-gradient(145deg,rgba(25,54,38,.72),rgba(10,25,18,.82));
+  text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.05);
+}
+.box-onboarding-question-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.box-onboarding-question-heading span{color:#e2c581;font-size:8px;font-weight:950;letter-spacing:1.15px}
+.box-onboarding-question-heading b{color:#f2f5ec;font-size:13px;font-weight:900}
+.box-onboarding-question-heading small{color:#9fb5a6;font-size:9px;line-height:1.35}
+.box-onboarding-goal-options{display:grid;gap:7px}
+.box-onboarding-goal-options button{
+  width:100%;min-height:49px;display:flex;align-items:center;gap:10px;padding:8px 10px;
+  border:1px solid rgba(255,255,255,.1);border-radius:11px;
+  background:rgba(255,255,255,.035);color:#e7eee7;text-align:left;
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.box-onboarding-goal-options button:active{transform:scale(.99)}
+.box-onboarding-goal-options button.is-selected{
+  border-color:rgba(75,216,145,.72);background:linear-gradient(100deg,rgba(44,155,97,.2),rgba(219,188,115,.08));
+  box-shadow:inset 0 0 0 1px rgba(75,216,145,.1);
+}
+.box-onboarding-goal-options button>svg{width:20px;height:20px;flex:none;color:#e5c982}
+.box-onboarding-goal-options button>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.box-onboarding-goal-options button>span b{color:#edf2e9;font-size:10px;font-weight:900}
+.box-onboarding-goal-options button>span small{color:#9eb2a4;font-size:8px;line-height:1.25}
+.box-onboarding-goal-options button>i{
+  width:18px;height:18px;flex:none;display:grid;place-items:center;border:1px solid #ffffff24;
+  border-radius:50%;color:#0d2417;font-size:11px;font-style:normal;font-weight:950;
+}
+.box-onboarding-goal-options button.is-selected>i{border-color:#7de4a9;background:#7de4a9}
+.box-onboarding-goal-feedback{margin:9px 0 0!important;color:#8fe0b5!important;font-size:9px!important;line-height:1.35!important}
+@media(max-height:700px){
+ .box-onboarding-gift-reveal{margin-top:10px;padding:9px}
+ .box-onboarding-gift-reveal .box-onboarding-gift-contents>div{min-height:76px}
+ .box-onboarding-first-goal{margin-top:11px;padding:10px}
+ .box-onboarding-goal-options{gap:5px}
+ .box-onboarding-goal-options button{min-height:44px;padding:6px 9px}
+}
+@media(max-width:360px){
+ .box-onboarding-gift-reveal{padding:9px}
+ .box-onboarding-gift-reveal .box-onboarding-gift-contents{gap:5px}
+ .box-onboarding-gift-reveal .box-onboarding-gift-contents b{font-size:11px}
+ .box-onboarding-gift-reveal .box-onboarding-gift-contents small{font-size:7px}
+}
