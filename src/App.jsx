@@ -102,7 +102,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action && <button className="text-action" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</div>;
 }
 
-function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, spinInfo }) {
+function HomePage({ user, referralStats, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, spinInfo }) {
   const nextDay = checkinDay;
   const weekStart=Math.floor((nextDay-1)/7)*7+1;
   const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
@@ -113,7 +113,7 @@ function HomePage({ user, checkedIn, checkinDay, onNavigate, onCheckIn, checking
   const timeGreeting=localHour>=5&&localHour<12?"morning":localHour>=12&&localHour<17?"afternoon":"evening";
   const displayName=String(user?.firstName||"").trim().split(/\\s+/)[0];
   return <div className="page-content home-page">
-    <div className="welcome-row"><div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p></div></div>
+    <div className="welcome-row"><div><h1>Good {timeGreeting}{displayName&&<>, <span className="welcome-name">{displayName}</span></>}<span className="green-dot">.</span></h1><p className="muted">Welcome back.</p>{(referralStats?.qualified||0)>=5&&<span className={"home-status-badge "+((referralStats?.qualified||0)>=10?"legend":"partner")}>{(referralStats?.qualified||0)>=10?"BOX N LEGEND":"GROWTH PARTNER"}</span>}</div></div>
     <section className="balance-card" aria-label="Your token balances">
       <div className="balance-card-top"><span className="balance-caption"><Wallet size={14}/> YOUR TOKEN BALANCES</span><span className="secure-label"><ShieldCheck size={13}/> SECURE WALLET</span></div>
       <div className="balance-assets">
@@ -645,11 +645,13 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   }
   useEffect(()=>{if(!shareOpen)return;const closeOnEscape=event=>{if(event.key==="Escape"&&!shareBusy)setShareOpen(false);};window.addEventListener("keydown",closeOnEscape);return()=>window.removeEventListener("keydown",closeOnEscape);},[shareOpen,shareBusy]);
   const qualified=stats?.qualified||0;
-  const eligible=qualified>=10;
+  const growthPartner=qualified>=5;
+  const legendEligible=qualified>=10;
   const earnedMicro=(stats?.gramEarnedMicro||0)+(campaign?.milestones||[]).filter(m=>m.claimed).reduce((sum,m)=>sum+Math.round(m.reward*1000000),0);
   const earned=(earnedMicro/1000000).toFixed(3);
   const allocation=(Number(campaign?.budgetMicro??18000000000)/1000000).toLocaleString("en-US",{maximumFractionDigits:0});
   const progress=Math.min(100,qualified/10*100);
+  const partnerProgress=Math.min(100,qualified/5*100);
   return <div className="page-content subpage invite-page gifting-invite-page">
     <header className="gifting-intro">
       <span className="gifting-eyebrow"><Gift size={15}/> THE JOY OF SHARING</span>
@@ -681,8 +683,13 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
+    <section className="growth-partner-status-card">
+      <div><span className="eyebrow">STAGE 1 · GROWTH PARTNER</span><strong>{growthPartner?"Growth Partner active":"Unlock Growth Partner"}</strong><p>{growthPartner?"You now earn 0.08 GRAM for every qualified FREND.":"Reach 5 qualified FRENDS to activate automatic GRAM-per-referral earnings."}</p></div>
+      <div className="growth-partner-progress"><b>{Math.min(qualified,5)} / 5</b><i><span style={{width:partnerProgress+"%"}}/></i></div>
+    </section>
+
     <section
-      className={"legend-share-card "+(eligible?"is-unlocked":"")}
+      className={"legend-share-card "+(legendEligible?"is-unlocked":"")}
       aria-label="BOX EARN Community Rewards"
       onClick={()=>setShowLegendInfo(true)}
       onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setShowLegendInfo(true);}}}
@@ -709,7 +716,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       </div>
       <div className="legend-card-footer">
         <button type="button" className="legend-cta" onClick={event=>{event.stopPropagation();setShowLegendInfo(true);}}>
-          {eligible?<><span>View rewards</span><ArrowRight size={16}/></>:<><LockKeyhole size={15}/><span>Unlock access</span></>}
+          {legendEligible?<><span>View rewards</span><ArrowRight size={16}/></>:<><LockKeyhole size={15}/><span>Unlock access</span></>}
         </button>
       </div>
     </section>
@@ -717,13 +724,13 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <section className="legend-info-dialog" role="dialog" aria-modal="true" aria-labelledby="legend-info-title" onClick={event=>event.stopPropagation()}>
         <button type="button" className="legend-info-close" aria-label="Close explanation" onClick={()=>setShowLegendInfo(false)}><X size={20}/></button>
         <span className="legend-info-eyebrow"><Gift size={15}/> BOX EARN COMMUNITY REWARDS</span>
-        <h2 id="legend-info-title">{eligible?<>Welcome to BOX EARN <em>Legend</em></>:<>Unlock BOX EARN <em>Legend</em></>}</h2>
-        {!eligible?<>
+        <h2 id="legend-info-title">{legendEligible?<>Welcome to BOX EARN <em>Legend</em></>:<>Unlock BOX EARN <em>Legend</em></>}</h2>
+        {!legendEligible?<>
           <div className="legend-info-locked"><LockKeyhole size={23}/><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong><span>{Math.max(0,10-qualified)} more to unlock access</span><i><b style={{width:progress+"%"}}/></i></div>
-          <p>Invite 10 FRENDS. Each FREND becomes qualified after completing two verified earning actions. Once you reach 10, your BOX EARN Legend programme and rewards become available.</p>
+          <p>Reach 5 qualified FRENDS to activate Growth Partner and earn 0.08 GRAM per qualified referral. Continue to 10 qualified FRENDS to unlock BOX N LEGEND. Each FREND qualifies after completing two verified earning actions.</p>
         </>:<>
           <div className="legend-info-pool"><GramIcon size={38}/><strong>{allocation}</strong><span>GRAM</span><small>Community reward pool</small></div>
-          <p>You’ve unlocked access to BOX EARN Legend. Keep growing the community to reach the available referral milestones.</p>
+          <p>You’ve unlocked BOX N LEGEND. Your Growth Partner earnings remain active, and you can keep growing the community to reach referral milestones.</p>
           <div className="legend-info-steps">
             <div><span>01</span><p><b>Invite your FRENDS</b>Share your personal invitation link.</p></div>
             <div><span>02</span><p><b>Build your qualified count</b>Each FREND qualifies after two verified earning actions.</p></div>
@@ -735,7 +742,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       </section>
     </div>,document.body)}
 
-    {eligible&&<section className="gifting-milestones">
+    {legendEligible&&<section className="gifting-milestones">
       <div className="gifting-section-head"><div><span className="eyebrow">KEEP GROWING</span><h2>Referral milestones</h2></div><span>ONE-TIME BONUSES</span></div>
       {(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=>{const reached=(stats?.total||0)>=m.count,bar=Math.min(100,(stats?.total||0)/m.count*100);return <article className={"gifting-milestone "+(m.claimed?"claimed":reached?"reached":"")} key={m.count}><span className="gifting-milestone-gift">{m.claimed?<Check size={17}/>:<Gift size={17}/>}</span><div><b>{m.count.toLocaleString()} FRENDS</b><div className="gifting-milestone-track"><i style={{width:bar+"%"}}/></div><small>{m.claimed?"REWARD RECEIVED":reached?"MILESTONE REACHED":"KEEP SHARING"}</small></div><strong><GramIcon size={25}/>{m.reward} GRAM</strong></article>;})}
     </section>}
@@ -746,9 +753,9 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
     </section>
   </div>;
 }
-function ProfilePage({ user, onWithdraw }) {
+function ProfilePage({ user, referralStats, onWithdraw }) {
   return <div className="page-content subpage profile-page"><div className="page-intro"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile<span className="green-dot">.</span></h1><p className="muted">Manage your account.</p></div>
-    <div className="profile-card"><div className="avatar"><UserRound size={25}/></div><div><b>{user?.firstName||"BOX EARN member"}</b><span>{user?.username?"@"+user.username:"Telegram account"}</span></div><span className="member-pill">MEMBER</span></div>
+    <div className="profile-card"><div className="avatar"><UserRound size={25}/></div><div><b>{user?.firstName||"BOX EARN member"}</b><span>{user?.username?"@"+user.username:"Telegram account"}</span></div><span className={"member-pill "+((referralStats?.qualified||0)>=10?"legend-member":(referralStats?.qualified||0)>=5?"growth-member":"")}>{(referralStats?.qualified||0)>=10?"BOX N LEGEND":(referralStats?.qualified||0)>=5?"GROWTH PARTNER":"MEMBER"}</span></div>
     <div className="wallet-panel"><div className="wallet-panel-head"><span><Wallet size={16}/> WALLET BALANCE</span><span className="secure-label"><LockKeyhole size={12}/> SECURE</span></div><b>{Number(user?.balanceUsdt||0).toFixed(2)} <small>USDT</small></b><p>Minimum withdrawal: $0.10 USDT · BEP20</p><button className="primary-button" onClick={onWithdraw}><ArrowDownToLine size={16}/> Withdraw funds</button></div>
     <SectionTitle eyebrow="ACCOUNT" title="Account settings"/>
     <div className="settings-list"><button><span><History size={18}/> Transaction history</span><ChevronRight size={17}/></button><button><Wallet size={18}/><span>Withdrawal history</span><ChevronRight size={17}/></button><button><Settings size={18}/><span>Preferences</span><ChevronRight size={17}/></button><button><CircleHelp size={18}/><span>Help & support</span><ChevronRight size={17}/></button><button><LogOut size={18}/><span>Sign out</span><ChevronRight size={17}/></button></div>
@@ -1108,7 +1115,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onNavigate={setActive} loading={notificationsLoading}/></header>
     <main key={active} className="main-view">
-      {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
+      {active==="home"&&<HomePage user={user} referralStats={stats} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
       {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={result=>{setSpinning(false);if(result&&result.rewardType!=="none"){const items=result.rewardType==="gram"?[{value:formatSlotGram(Number(result.rewardGramMicro||0)/1000000),label:"GRAM"}]:result.rewardType==="bex"?[{value:Number(result.rewardBex||0),label:"BEX"}]:[{value:Number(result.boxesDelta||1),label:Number(result.boxesDelta||1)===1?"MYSTERY BOX":"MYSTERY BOXES"}];setEarnedReward({title:"Daily Spin reward unlocked",description:"Your winning spin has been confirmed. Congratulations!",items});setEarnedRewardClaimed(false);}}}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
