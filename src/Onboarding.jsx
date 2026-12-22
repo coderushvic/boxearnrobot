@@ -36,7 +36,8 @@ export default function OnboardingFlow({ user, onComplete }) {
   const [step,setStep]=useState(-1);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [giftOpened,setGiftOpened]=useState(false);\n  const [firstGoal,setFirstGoal]=useState("");
+  const [giftOpened,setGiftOpened]=useState(false);
+  const [firstGoal,setFirstGoal]=useState("");
   const inviter=(user?.inviterFirstName||"").trim();
   const referred=Boolean(user?.referralWelcomeGift);
   const giftBoxes=1;
