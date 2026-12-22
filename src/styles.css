@@ -4954,3 +4954,18 @@
 .notification-item-row .notification-item{flex:1;min-width:0;border-bottom:0;}
 .notification-dismiss{width:34px;flex:none;display:grid;place-items:center;align-self:flex-start;margin:9px 8px 0 0;border:1px solid #ffffff12;border-radius:9px;background:#ffffff06;color:#91a29a;}
 .notification-dismiss:active{background:#ffffff14;color:#f1e4c4;}
+
+
+/* Available-spin notification on the Boxes page campaign button */
+.daily-spin-card-cta{position:relative!important}
+.daily-spin-notification-badge{
+  position:absolute;top:-9px;right:-8px;z-index:2;
+  min-width:20px;height:20px;padding:0 5px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #17251e;border-radius:999px;
+  background:#f04452;color:#fff;
+  box-shadow:0 2px 8px #0008;
+  font:950 10px/1 Manrope,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+}
