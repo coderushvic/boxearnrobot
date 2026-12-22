@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Share2, Ticket, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Ticket, Users } from "lucide-react";
 
 const scenes = [
   { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
-  { eyebrow: "MAKE EVERY MOVE COUNT", title: "Put your rewards to work", caption: "Check in today, complete an earning task and use your free spins. Start with one activity and build your rewards.", action: "Show Me How" },
-  { eyebrow: "PASS THE GOODNESS ON", title: "The best gifts are shared!", caption: "Invite your friends, complete activities and unlock more opportunities to earn. Share the BOX EARN experience and let the rewards keep going around!", action: "Continue to Snapshot" },
-  { eyebrow: "YOUR NEXT MILESTONE", title: "Your BOX EARN snapshot journey starts here!", caption: "The snapshot is on 30 December 2026. Complete your snapshot requirements now to qualify for the airdrop.", action: "Complete Snapshot Tasks" }
+  { eyebrow: "MAKE EVERY MOVE COUNT", title: "Put your rewards to work", caption: "Check in, try a task or use your free spins. Every little action moves you forward.", action: "Show Me How" },
+  { eyebrow: "PASS THE GOODNESS ON", title: "Share gifts with your friends!", caption: "Invite friends to BOX EARN. When they qualify, you unlock more rewards together.", action: "Continue to Snapshot" },
+  { eyebrow: "YOUR NEXT MILESTONE", title: "Get ready for the snapshot", caption: "Complete your snapshot requirements before 30 December 2026 to put yourself in the best position for the airdrop.", action: "Complete Snapshot Tasks" }
 ];
 
 function SceneArtwork({step}) {
@@ -36,7 +36,7 @@ export default function OnboardingFlow({ user, onComplete }) {
   const [step,setStep]=useState(-1);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [giftOpened,setGiftOpened]=useState(false);
+  const [giftOpened,setGiftOpened]=useState(false);\n  const [firstGoal,setFirstGoal]=useState("");
   const inviter=(user?.inviterFirstName||"").trim();
   const referred=Boolean(user?.referralWelcomeGift);
   const giftBoxes=1;
@@ -71,10 +71,14 @@ export default function OnboardingFlow({ user, onComplete }) {
         </>:<>
           <h1>Your gifts are inside!</h1>
           <p className="box-onboarding-gift-confirmation">These rewards have been added to your account.</p>
-          <div className="box-onboarding-gift-contents is-referral-gift">
-            <div><Coins/><b>55 BEX</b><small>Welcome balance</small></div>
-            <div><Ticket/><b>2 Spins</b><small>Ready to use</small></div>
-            <div><Gift/><b>{giftBoxes} Mystery Box</b><small>Ready to open</small></div>
+          <div className="box-onboarding-gift-reveal">
+            <div className="box-onboarding-gift-reveal-heading"><span>YOUR WELCOME REWARDS</span><b>3 gifts unlocked</b></div>
+            <div className="box-onboarding-gift-contents is-referral-gift">
+              <motion.div initial={{opacity:0,y:18,scale:.9}} animate={{opacity:1,y:0,scale:1}} transition={{delay:.48,duration:.42,ease:[.16,1,.3,1]}}><span className="onboarding-reward-icon"><Coins/></span><b>55 BEX</b><small>Added to balance</small></motion.div>
+              <motion.div initial={{opacity:0,y:18,scale:.9}} animate={{opacity:1,y:0,scale:1}} transition={{delay:.65,duration:.42,ease:[.16,1,.3,1]}}><span className="onboarding-reward-icon"><Ticket/></span><b>2 Spins</b><small>Ready to play</small></motion.div>
+              <motion.div initial={{opacity:0,y:18,scale:.9}} animate={{opacity:1,y:0,scale:1}} transition={{delay:.82,duration:.42,ease:[.16,1,.3,1]}}><span className="onboarding-reward-icon"><Gift/></span><b>{giftBoxes} Mystery Box</b><small>Ready to open</small></motion.div>
+            </div>
+            <div className="box-onboarding-gift-reveal-note"><CheckCircle2 size={14}/> Your welcome gifts are safely in your account.</div>
           </div>
           <button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button>
         </>}
@@ -82,6 +86,15 @@ export default function OnboardingFlow({ user, onComplete }) {
         <span className="box-onboarding-eyebrow">{scene.eyebrow}</span>
         <SceneArtwork step={step}/>
         <h1>{scene.title}</h1><p>{scene.caption}</p>
+        {step===0&&<div className="box-onboarding-first-goal">
+          <div className="box-onboarding-question-heading"><span>QUICK QUESTION</span><b>What would you like to do first?</b><small>Choose what excites you most. You can do everything later.</small></div>
+          <div className="box-onboarding-goal-options">
+            <button type="button" className={firstGoal==="earn"?"is-selected":""} aria-pressed={firstGoal==="earn"} onClick={()=>setFirstGoal("earn")}><Coins/><span><b>Earn BEX</b><small>Complete tasks and check in</small></span><i>{firstGoal==="earn"?"✓":""}</i></button>
+            <button type="button" className={firstGoal==="boxes"?"is-selected":""} aria-pressed={firstGoal==="boxes"} onClick={()=>setFirstGoal("boxes")}><Gift/><span><b>Open mystery boxes</b><small>See what rewards I get</small></span><i>{firstGoal==="boxes"?"✓":""}</i></button>
+            <button type="button" className={firstGoal==="friends"?"is-selected":""} aria-pressed={firstGoal==="friends"} onClick={()=>setFirstGoal("friends")}><Users/><span><b>Invite my friends</b><small>Share gifts and earn together</small></span><i>{firstGoal==="friends"?"✓":""}</i></button>
+          </div>
+          {firstGoal&&<p className="box-onboarding-goal-feedback">Great choice! You can start with that as soon as onboarding is complete.</p>}
+        </div>}
         {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>Growth Partner</b><small>Unlock GRAM referral rewards after 3 qualified FRENDS</small></div></div>}
         {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
