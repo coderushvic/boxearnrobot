@@ -59,15 +59,15 @@ export default function OnboardingFlow({ user, onComplete }) {
     <div className="box-onboarding-top"><img src="/assets/boxearn/boxearn-logo.webp" alt="BOX EARN"/><span>{step<0?"YOUR GIFT IS HERE":"STEP "+(step+1)+" OF 4"}</span></div>
     <div className="box-onboarding-progress" aria-hidden="true">{[0,1,2,3].map(item=><i key={item} className={step>=item?"is-active":""}/>)}</div>
     <AnimatePresence mode="wait">
-      {step===-1?<motion.section key={giftStage==="closed"?"invitation":"gift-"+giftStage} className={"box-onboarding-scene invitation-scene "+(giftStage!=="closed"?"invitation-gift-opened":"")} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.42,ease:"easeOut"}}>
+      {step===-1?<motion.section key="invitation" className={"box-onboarding-scene invitation-scene "+(giftStage!=="closed"?"invitation-gift-opened":"")} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.42,ease:"easeOut"}}>
         <span className="box-onboarding-eyebrow">{giftStage==="closed"?"A PERSONAL GIFT INVITATION":giftStage==="opening"?"YOUR GIFT IS OPENING":giftStage==="revealed"?"YOUR GIFTS HAVE ARRIVED":"GIFT SUCCESSFULLY CLAIMED"}</span>
         <div className="box-onboarding-gift-sender">
           <span className="box-onboarding-sender-icon"><Gift size={16}/></span>
           <span>GIFT FROM <b>{referred?(inviter||"YOUR FRIEND"):"BOX EARN TEAM"}</b></span>
         </div>
         <div className="box-onboarding-art box-onboarding-invitation-art">
-          <BoxArtwork revealing={giftStage==="opening"} />
-          {giftStage==="revealed"&&<motion.div className="box-onboarding-reward-burst" initial={{opacity:0,y:62,scale:.55}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.78,ease:[.16,1,.3,1]}}>
+          <BoxArtwork revealing={giftStage!=="closed"} />
+          {(giftStage==="revealed"||giftStage==="claimed")&&<motion.div className="box-onboarding-reward-burst" initial={{opacity:0,y:58,scale:.55}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.78,ease:[.16,1,.3,1]}}>
             <motion.span animate={{y:[0,-7,0],rotate:[0,-5,0]}} transition={{duration:2.2,repeat:Infinity}}><Coins size={25}/><b>55 BEX</b></motion.span>
             <motion.span animate={{y:[0,-10,0],rotate:[0,4,0]}} transition={{duration:2.4,repeat:Infinity}}><Ticket size={25}/><b>2 SPINS</b></motion.span>
             <motion.span animate={{y:[0,-6,0],rotate:[0,-3,0]}} transition={{duration:2.1,repeat:Infinity}}><Gift size={25}/><b>1 BOX</b></motion.span>
@@ -85,27 +85,10 @@ export default function OnboardingFlow({ user, onComplete }) {
         </>:giftStage==="revealed"?<>
           <h1>Your gifts have arrived!</h1>
           <p className="box-onboarding-gift-confirmation">A little something to help you get started. Claim your gifts below.</p>
-          <div className="box-onboarding-gift-reveal">
-            <div className="box-onboarding-gift-reveal-heading"><span>YOUR WELCOME GIFTS</span><b>READY TO CLAIM</b></div>
-            <div className="box-onboarding-gift-contents is-referral-gift">
-              <div><span className="onboarding-reward-icon"><Coins/></span><b>55 BEX</b><small>Welcome reward</small></div>
-              <div><span className="onboarding-reward-icon"><Ticket/></span><b>2 Spins</b><small>Extra plays</small></div>
-              <div><span className="onboarding-reward-icon"><Gift/></span><b>1 Mystery Box</b><small>Surprise inside</small></div>
-            </div>
-          </div>
           <button className="box-onboarding-cta" onClick={claimGift} disabled={claimBusy}>{claimBusy?"Claiming…":"Claim My Gifts"} <Gift size={18}/></button>
         </>:<>
           <h1>Your gifts are yours!</h1>
           <p className="box-onboarding-gift-confirmation">Your welcome rewards have been added to your BOX EARN account.</p>
-          <div className="box-onboarding-gift-reveal is-claimed">
-            <div className="box-onboarding-gift-reveal-heading"><span>SUCCESSFULLY CLAIMED</span><b><CheckCircle2 size={15}/> 3 GIFTS</b></div>
-            <div className="box-onboarding-gift-contents is-referral-gift">
-              <div><span className="onboarding-reward-icon"><Coins/></span><b>55 BEX</b><small>Added to balance</small></div>
-              <div><span className="onboarding-reward-icon"><Ticket/></span><b>2 Spins</b><small>Ready to play</small></div>
-              <div><span className="onboarding-reward-icon"><Gift/></span><b>1 Mystery Box</b><small>Ready to open</small></div>
-            </div>
-            <div className="box-onboarding-gift-reveal-note"><CheckCircle2 size={14}/> Your welcome gifts are safely in your account.</div>
-          </div>
           <button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button>
         </>}
       </motion.section>:<motion.section key={"scene-"+step} className="box-onboarding-scene" initial={{opacity:0,y:20,scale:.985}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-16,scale:.99}} transition={{duration:.38,ease:"easeOut"}}>
