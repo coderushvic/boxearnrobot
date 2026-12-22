@@ -39,7 +39,7 @@ export default function OnboardingFlow({ user, onComplete }) {
   const [giftOpened,setGiftOpened]=useState(false);
   const inviter=(user?.inviterFirstName||"").trim();
   const referred=Boolean(user?.referralWelcomeGift);
-  const giftBoxes=Math.max(0,Math.trunc(Number(user?.boxes ?? (referred?1:2))));
+  const giftBoxes=1;
   const next=()=>{setError("");setStep(value=>Math.min(3,value+1));};
   async function finish(){
     if(busy)return;
@@ -71,9 +71,10 @@ export default function OnboardingFlow({ user, onComplete }) {
         </>:<>
           <h1>Your gifts are inside!</h1>
           <p className="box-onboarding-gift-confirmation">These rewards have been added to your account.</p>
-          <div className={"box-onboarding-gift-contents "+(referred?"is-referral-gift":"")}>
-            {referred&&<><div><Coins/><b>55 BEX</b><small>Welcome balance</small></div><div><Ticket/><b>2 Spins</b><small>Ready to use</small></div></>}
-            <div><Gift/><b>{giftBoxes} {giftBoxes===1?"Mystery Box":"Mystery Boxes"}</b><small>Ready to open</small></div>
+          <div className="box-onboarding-gift-contents is-referral-gift">
+            <div><Coins/><b>55 BEX</b><small>Welcome balance</small></div>
+            <div><Ticket/><b>2 Spins</b><small>Ready to use</small></div>
+            <div><Gift/><b>{giftBoxes} Mystery Box</b><small>Ready to open</small></div>
           </div>
           <button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button>
         </>}
