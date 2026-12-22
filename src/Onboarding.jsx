@@ -58,7 +58,6 @@ export default function OnboardingFlow({ user, onComplete, onUserUpdate }) {
   const [firstGoal,setFirstGoal]=useState("");
   const inviter=(user?.inviterFirstName||"").trim();
   const referred=Boolean(user?.referralWelcomeGift);
-  const giftBoxes=1;
   useEffect(()=>{if(giftStage!=="opening")return;const timer=window.setTimeout(()=>setGiftStage("revealed"),4800);return()=>window.clearTimeout(timer);},[giftStage]);
   useEffect(()=>{if(giftStage!=="revealed")return;confetti({particleCount:125,spread:88,startVelocity:38,origin:{x:.5,y:.58},colors:["#e9c879","#35d28d","#f8f1d9","#70d9c0"],zIndex:2200});},[giftStage]);
   async function acceptGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{const result=await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});if(result?.user)onUserUpdate?.(result.user);setGiftStage("opening");}catch(e){setError(e?.message||"We couldn't deliver your gift. Please try again.");}finally{setClaimBusy(false);}}
@@ -85,8 +84,8 @@ export default function OnboardingFlow({ user, onComplete, onUserUpdate }) {
           <BoxArtwork revealing={giftStage!=="closed"} />
           {(giftStage==="revealed")&&<motion.div className="box-onboarding-reward-burst" initial={{opacity:0,y:58,scale:.55}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.78,ease:[.16,1,.3,1]}}>
             <motion.span animate={{y:[0,-7,0],rotate:[0,-5,0]}} transition={{duration:2.2,repeat:Infinity}}><Coins size={25}/><b>55 BEX</b></motion.span>
-            <motion.span animate={{y:[0,-10,0],rotate:[0,4,0]}} transition={{duration:2.4,repeat:Infinity}}><Ticket size={25}/><b>2 SPINS</b></motion.span>
-            <motion.span animate={{y:[0,-6,0],rotate:[0,-3,0]}} transition={{duration:2.1,repeat:Infinity}}><Gift size={25}/><b>1 BOX</b></motion.span>
+            <motion.span animate={{y:[0,-10,0],rotate:[0,4,0]}} transition={{duration:2.4,repeat:Infinity}}><Ticket size={25}/><b>1 SPIN</b></motion.span>
+            <motion.span animate={{y:[0,-6,0],rotate:[0,-3,0]}} transition={{duration:2.1,repeat:Infinity}}><Gift size={25}/><b>2 MYSTERY BOXES</b></motion.span>
           </motion.div>}
           
           <span className="box-onboarding-art-glow"/>
