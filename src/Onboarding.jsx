@@ -46,8 +46,8 @@ export default function OnboardingFlow({ user, onComplete }) {
   const referred=Boolean(user?.referralWelcomeGift);
   const giftBoxes=1;
   useEffect(()=>{if(giftStage!=="opening")return;const timer=window.setTimeout(()=>setGiftStage("revealed"),4800);return()=>window.clearTimeout(timer);},[giftStage]);
-  useEffect(()=>{if(giftStage!=="revealed"&&giftStage!=="claimed")return;confetti({particleCount:giftStage==="claimed"?150:105,spread:giftStage==="claimed"?95:78,startVelocity:giftStage==="claimed"?42:34,origin:{x:.5,y:.58},colors:["#e9c879","#35d28d","#f8f1d9","#70d9c0"],zIndex:2200});},[giftStage]);
-  async function claimGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});setGiftStage("claimed");}catch(e){setError(e?.message||"Your gift could not be claimed. Please try again.");}finally{setClaimBusy(false);}}
+  useEffect(()=>{if(giftStage!=="revealed")return;confetti({particleCount:125,spread:88,startVelocity:38,origin:{x:.5,y:.58},colors:["#e9c879","#35d28d","#f8f1d9","#70d9c0"],zIndex:2200});},[giftStage]);
+  async function acceptGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});setGiftStage("opening");}catch(e){setError(e?.message||"We couldn't deliver your gift. Please try again.");}finally{setClaimBusy(false);}}
   const next=()=>{setError("");setStep(value=>Math.min(3,value+1));};
   async function finish(){
     if(busy)return;
@@ -62,37 +62,33 @@ export default function OnboardingFlow({ user, onComplete }) {
     <div className="box-onboarding-progress" aria-hidden="true">{[0,1,2,3].map(item=><i key={item} className={step>=item?"is-active":""}/>)}</div>
     <AnimatePresence mode="wait">
       {step===-1?<motion.section key="invitation" className={"box-onboarding-scene invitation-scene "+(giftStage!=="closed"?"invitation-gift-opened":"")} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.42,ease:"easeOut"}}>
-        <span className="box-onboarding-eyebrow">{giftStage==="closed"?"A PERSONAL GIFT INVITATION":giftStage==="opening"?"YOUR GIFT IS OPENING":giftStage==="revealed"?"YOUR GIFTS HAVE ARRIVED":"GIFT SUCCESSFULLY CLAIMED"}</span>
+        <span className="box-onboarding-eyebrow">{giftStage==="closed"?"A PERSONAL GIFT INVITATION":giftStage==="opening"?"YOUR GIFT IS OPENING":giftStage==="revealed"?"YOUR GIFTS HAVE ARRIVED":"YOUR GIFTS HAVE ARRIVED"}</span>
         <div className="box-onboarding-gift-sender">
           <span className="box-onboarding-sender-icon"><Gift size={16}/></span>
           <span>GIFT FROM <b>{referred?(inviter||"YOUR FRIEND"):"BOX EARN TEAM"}</b></span>
         </div>
         <div className="box-onboarding-art box-onboarding-invitation-art">
           <BoxArtwork revealing={giftStage!=="closed"} />
-          {(giftStage==="revealed"||giftStage==="claimed")&&<motion.div className="box-onboarding-reward-burst" initial={{opacity:0,y:58,scale:.55}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.78,ease:[.16,1,.3,1]}}>
+          {(giftStage==="revealed")&&<motion.div className="box-onboarding-reward-burst" initial={{opacity:0,y:58,scale:.55}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.78,ease:[.16,1,.3,1]}}>
             <motion.span animate={{y:[0,-7,0],rotate:[0,-5,0]}} transition={{duration:2.2,repeat:Infinity}}><Coins size={25}/><b>55 BEX</b></motion.span>
             <motion.span animate={{y:[0,-10,0],rotate:[0,4,0]}} transition={{duration:2.4,repeat:Infinity}}><Ticket size={25}/><b>2 SPINS</b></motion.span>
             <motion.span animate={{y:[0,-6,0],rotate:[0,-3,0]}} transition={{duration:2.1,repeat:Infinity}}><Gift size={25}/><b>1 BOX</b></motion.span>
           </motion.div>}
-          {giftStage==="claimed"&&<motion.div className="box-onboarding-claimed-stamp" initial={{scale:.5,opacity:0,rotate:-12}} animate={{scale:1,opacity:1,rotate:0}} transition={{type:"spring",stiffness:220,damping:15}}><CheckCircle2 size={22}/> GIFT CLAIMED</motion.div>}
+          
           <span className="box-onboarding-art-glow"/>
         </div>
         {giftStage==="closed"?<><h1>{referred?(inviter?inviter+" saved a gift just for you!":"Your friend saved a gift just for you!"):"We've saved a gift just for you!"}</h1>
           <p>Accept your gift to see what's inside.</p>
-          <button className="box-onboarding-cta" onClick={()=>setGiftStage("opening")}>Accept My Gift <Gift size={18}/></button>
+          <button className="box-onboarding-cta" onClick={acceptGift} disabled={claimBusy}>{claimBusy?"Accepting…":"Accept My Gift"} <Gift size={18}/></button>
         </>:giftStage==="opening"?<>
           <h1>Opening your gift…</h1>
           <p className="box-onboarding-gift-confirmation">A little surprise is on its way.</p>
           <div className="box-onboarding-opening-hint"><span/> YOUR REWARDS ARE WAITING INSIDE</div>
         </>:giftStage==="revealed"?<>
           <h1>Your gifts have arrived!</h1>
-          <p className="box-onboarding-gift-confirmation">A little something to help you get started. Claim your gifts below.</p>
-          <button className="box-onboarding-cta" onClick={claimGift} disabled={claimBusy}>{claimBusy?"Claiming…":"Claim My Gifts"} <Gift size={18}/></button>
-        </>:<>
-          <h1>Your gifts are yours!</h1>
-          <p className="box-onboarding-gift-confirmation">Your welcome rewards have been added to your BOX EARN account.</p>
+          <p className="box-onboarding-gift-confirmation">Your rewards have been added to your account.</p>
           <button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button>
-        </>}
+        </>:null}
       </motion.section>:<motion.section key={"scene-"+step} className="box-onboarding-scene" initial={{opacity:0,y:20,scale:.985}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-16,scale:.99}} transition={{duration:.38,ease:"easeOut"}}>
         <span className="box-onboarding-eyebrow">{scene.eyebrow}</span>
         {step===0&&<><h1>{scene.title}</h1><p>Earn rewards, open surprises and share gifts with friends.</p></>}
@@ -110,7 +106,6 @@ export default function OnboardingFlow({ user, onComplete }) {
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
       </motion.section>}
     </AnimatePresence>
-    {giftStage==="claimed"&&step===-1&&<motion.div className="box-onboarding-claim-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="box-onboarding-claim-dialog" role="dialog" aria-modal="true" aria-labelledby="box-gift-claimed-title" initial={{opacity:0,scale:.82,y:18}} animate={{opacity:1,scale:1,y:0}} transition={{type:"spring",stiffness:240,damping:20}}><span className="box-onboarding-claim-icon"><CheckCircle2 size={34}/></span><span className="box-onboarding-claim-kicker">SUCCESSFULLY CLAIMED</span><h2 id="box-gift-claimed-title">Your gifts are yours!</h2><p>Your welcome rewards have been added to your BOX EARN account.</p><button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button></motion.div></motion.div>}
     {step>=0&&<div className="box-onboarding-step-note"><span>{step+1} / 4</span><span>BOX EARN · SHARE THE GIFTS</span></div>}
   </div>;
 }
