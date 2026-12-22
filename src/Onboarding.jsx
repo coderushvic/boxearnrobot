@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "./api.js";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Ticket, Users } from "lucide-react";
+import confetti from "canvas-confetti";
 import BoxArtwork from "./BoxArtwork.jsx";
 
 const scenes = [
@@ -12,7 +13,7 @@ const scenes = [
 ];
 
 function SceneArtwork({step}) {
-  if(step===0) return <div className="box-onboarding-art box-onboarding-gift-art"><motion.img src="/assets/boxearn/box-sequence.webp" alt="BOX EARN emerald gift box" initial={{scale:.82,opacity:0,y:16}} animate={{scale:1,opacity:1,y:0}} transition={{duration:.72,ease:[.16,1,.3,1]}}/><span className="box-onboarding-art-glow"/><motion.div className="box-onboarding-reward-spark" initial={{scale:.65,opacity:0}} animate={{scale:1,opacity:1}} transition={{delay:.45,duration:.45}}><CheckCircle2 size={24}/></motion.div></div>;
+  if(step===0) return <div className="box-onboarding-art box-onboarding-gift-art box-onboarding-welcome-box"><BoxArtwork/></div>;
   if(step===1) return <div className="box-onboarding-art box-onboarding-activity-art">
     <motion.div className="onboarding-activity-main" animate={{y:[0,-7,0],rotate:[0,-2,0]}} transition={{duration:3,repeat:Infinity,ease:"easeInOut"}}><PlayCircle size={43}/><b>MAKE IT COUNT</b></motion.div>
     <motion.div className="onboarding-activity-float activity-checkin" animate={{y:[0,-8,0]}} transition={{duration:2.5,repeat:Infinity,ease:"easeInOut"}}><CalendarDays size={24}/><span>DAILY</span></motion.div>
@@ -45,6 +46,7 @@ export default function OnboardingFlow({ user, onComplete }) {
   const referred=Boolean(user?.referralWelcomeGift);
   const giftBoxes=1;
   useEffect(()=>{if(giftStage!=="opening")return;const timer=window.setTimeout(()=>setGiftStage("revealed"),4800);return()=>window.clearTimeout(timer);},[giftStage]);
+  useEffect(()=>{if(giftStage!=="revealed"&&giftStage!=="claimed")return;confetti({particleCount:giftStage==="claimed"?150:105,spread:giftStage==="claimed"?95:78,startVelocity:giftStage==="claimed"?42:34,origin:{x:.5,y:.58},colors:["#e9c879","#35d28d","#f8f1d9","#70d9c0"],zIndex:2200});},[giftStage]);
   async function claimGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});setGiftStage("claimed");}catch(e){setError(e?.message||"Your gift could not be claimed. Please try again.");}finally{setClaimBusy(false);}}
   const next=()=>{setError("");setStep(value=>Math.min(3,value+1));};
   async function finish(){
@@ -93,8 +95,9 @@ export default function OnboardingFlow({ user, onComplete }) {
         </>}
       </motion.section>:<motion.section key={"scene-"+step} className="box-onboarding-scene" initial={{opacity:0,y:20,scale:.985}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-16,scale:.99}} transition={{duration:.38,ease:"easeOut"}}>
         <span className="box-onboarding-eyebrow">{scene.eyebrow}</span>
+        {step===0&&<><h1>{scene.title}</h1><p>Earn rewards, open surprises and share gifts with friends.</p></>}
         <SceneArtwork step={step}/>
-        <h1>{scene.title}</h1><p>{scene.caption}</p>
+        {step!==0&&<><h1>{scene.title}</h1><p>{scene.caption}</p></>}
         {step===0&&<div className="box-onboarding-first-goal">
           <div className="box-onboarding-question-heading"><span>QUICK QUESTION</span><b>What makes a gift worth sharing?</b></div>
           <div className="box-onboarding-goal-options">
@@ -103,10 +106,11 @@ export default function OnboardingFlow({ user, onComplete }) {
           </div>
         </div>}
         {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>Growth Partner</b><small>Unlock 0.08 GRAM per qualified referral after 5 FRENDS</small></div></div>}
-        {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
+        {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:step===0?(firstGoal&&<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>):<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
       </motion.section>}
     </AnimatePresence>
+    {giftStage==="claimed"&&step===-1&&<motion.div className="box-onboarding-claim-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="box-onboarding-claim-dialog" role="dialog" aria-modal="true" aria-labelledby="box-gift-claimed-title" initial={{opacity:0,scale:.82,y:18}} animate={{opacity:1,scale:1,y:0}} transition={{type:"spring",stiffness:240,damping:20}}><span className="box-onboarding-claim-icon"><CheckCircle2 size={34}/></span><span className="box-onboarding-claim-kicker">SUCCESSFULLY CLAIMED</span><h2 id="box-gift-claimed-title">Your gifts are yours!</h2><p>Your welcome rewards have been added to your BOX EARN account.</p><button className="box-onboarding-cta" onClick={next}>Continue <ArrowRight size={18}/></button></motion.div></motion.div>}
     {step>=0&&<div className="box-onboarding-step-note"><span>{step+1} / 4</span><span>BOX EARN · SHARE THE GIFTS</span></div>}
   </div>;
 }
