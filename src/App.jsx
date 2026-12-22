@@ -62,7 +62,7 @@ const navItems = [
 function Brand() {
   return <div className="brand" aria-label="BOX EARN"><img src="/assets/boxearn/310112-removebg-preview.png" alt="BOX EARN" /></div>;
 }
-function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, onNavigate, loading }) {
+function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, onDismiss, onNavigate, loading }) {
   function activateNotification(item) {
     if (!item.readAt) onRead(item.id);
     if (item.type === "boxes") {
@@ -77,9 +77,12 @@ function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead
     {open&&<div className="notification-panel" role="dialog" aria-label="Notifications">
       <div className="notification-panel-head"><div><span className="eyebrow">BOX EARN UPDATES</span><h2>Notifications</h2></div><button type="button" aria-label="Close notifications" onClick={onToggle}><X size={17}/></button></div>
       <div className="notification-list">
-        {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><button type="button" key={item.id} className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>activateNotification(item)}>
-          <span className="notification-item-icon">{item.type==="boxes"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span>{item.type==="boxes"&&<strong className="notification-item-action">OPEN BOXES <ArrowRight size={13}/></strong>}<small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
-        </button>)}
+        {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><div key={item.id} className="notification-item-row">
+          <button type="button" className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>activateNotification(item)}>
+            <span className="notification-item-icon">{item.type==="boxes"||item.type==="welcome_gift"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span>{item.type==="boxes"&&<strong className="notification-item-action">OPEN BOXES <ArrowRight size={13}/></strong>}<small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
+          </button>
+          <button type="button" className="notification-dismiss" aria-label="Dismiss notification" title="Dismiss notification" onClick={()=>onDismiss(item.id)}><X size={14}/></button>
+        </div>)}
       </div>
     </div>}
   </div>;
@@ -942,7 +945,7 @@ export default function App() {
 
   async function refreshData() {
     const results=await Promise.all([apiRequest("/api/me"),apiRequest("/api/referrals"),apiRequest("/api/tasks"),apiRequest("/api/ads/stats"),apiRequest("/api/activity"),apiRequest("/api/airdrop"),apiRequest("/api/spin"),apiRequest("/api/notifications")]);
-    setUser(results[0].user); setOnboardingOpen(!results[0].onboardingCompleted); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); const nextActivity=results[4].activity||[]; if(activityRef.current){const known=new Set(activityRef.current.map(item=>item.reference||item.event_type+":"+item.created_at));const fresh=nextActivity.filter(item=>!known.has(item.reference||item.event_type+":"+item.created_at)&&["task_approved","referral_milestone","referral_snapshot_bonus","referral_welcome_gift","welcome_bonus"].includes(item.event_type));if(fresh.length){const bex=fresh.reduce((sum,item)=>sum+Number(item.amount_bex||0),0);const gram=fresh.reduce((sum,item)=>sum+Number(item.amount_gram_micro||0),0)/1000000;const boxes=fresh.reduce((sum,item)=>sum+Number(item.boxes_delta||0),0);const items=[...(bex>0?[{value:bex,label:"BEX"}]:[]),...(gram>0?[{value:formatSlotGram(gram),label:"GRAM"}]:[]),...(boxes>0?[{value:boxes,label:boxes===1?"MYSTERY BOX":"MYSTERY BOXES"}]:[])];if(items.length){setEarnedReward({title:"New rewards credited",description:"Your BOX EARN rewards are ready to claim.",items});setEarnedRewardClaimed(false);}}} activityRef.current=nextActivity; setActivity(nextActivity); setActivityStats(results[4].stats||null); const nextAirdrop=results[5].airdrop||null; if(nextAirdrop?.snapshotRewardAwarded&&!airdrop?.snapshotRewardAwarded){setEarnedReward({title:"Snapshot reward unlocked",description:"You completed the BOX EARN snapshot requirements.",items:[{value:560,label:"BEX"},{value:3,label:"MYSTERY BOXES"}]});setEarnedRewardClaimed(false);} setAirdrop(nextAirdrop);
+    setUser(results[0].user); setOnboardingOpen(!results[0].onboardingCompleted); setStats(results[1].stats); setReferralCampaign(results[1].campaign||null); setSpinInfo(results[6]||null); setReferrals(results[1].referrals||[]); setTasks(results[2].tasks||[]); setAdStats(results[3].stats); setAdCooldown(results[3].stats?.cooldownRemainingSeconds||0); const nextActivity=results[4].activity||[]; if(activityRef.current){const known=new Set(activityRef.current.map(item=>item.reference||item.event_type+":"+item.created_at));const fresh=nextActivity.filter(item=>!known.has(item.reference||item.event_type+":"+item.created_at)&&["task_approved","referral_milestone","referral_snapshot_bonus","referral_welcome_gift","welcome_bonus","welcome_gift"].includes(item.event_type));if(fresh.length){const bex=fresh.reduce((sum,item)=>sum+Number(item.amount_bex||0),0);const gram=fresh.reduce((sum,item)=>sum+Number(item.amount_gram_micro||0),0)/1000000;const boxes=fresh.reduce((sum,item)=>sum+Number(item.boxes_delta||0),0);const spins=fresh.reduce((sum,item)=>sum+Number(item.spins_delta||0),0);const items=[...(bex>0?[{value:bex,label:"BEX"}]:[]),...(gram>0?[{value:formatSlotGram(gram),label:"GRAM"}]:[]),...(boxes>0?[{value:boxes,label:boxes===1?"MYSTERY BOX":"MYSTERY BOXES"}]:[]),...(spins>0?[{value:spins,label:spins===1?"DAILY SPIN":"DAILY SPINS"}]:[])];if(items.length){setEarnedReward({title:"New rewards credited",description:"Your BOX EARN rewards are ready to claim.",items});setEarnedRewardClaimed(false);}}} activityRef.current=nextActivity; setActivity(nextActivity); setActivityStats(results[4].stats||null); const nextAirdrop=results[5].airdrop||null; if(nextAirdrop?.snapshotRewardAwarded&&!airdrop?.snapshotRewardAwarded){setEarnedReward({title:"Snapshot reward unlocked",description:"You completed the BOX EARN snapshot requirements.",items:[{value:560,label:"BEX"},{value:3,label:"MYSTERY BOXES"}]});setEarnedRewardClaimed(false);} setAirdrop(nextAirdrop);
     setNotifications(results[7]?.notifications||[]);
   }
   useEffect(()=>{
@@ -982,6 +985,12 @@ export default function App() {
       await apiRequest("/api/notifications/read",{method:"POST",body:JSON.stringify({id})});
       setNotifications(items=>items.map(item=>item.id===id?{...item,readAt:new Date().toISOString()}:item));
     } catch(e) { setNotice(e.message||"Could not update notification."); }
+  }
+  async function dismissNotification(id) {
+    try {
+      await apiRequest("/api/notifications/dismiss",{method:"POST",body:JSON.stringify({id})});
+      setNotifications(items=>items.filter(item=>item.id!==id));
+    } catch(e) { setNotice(e.message||"Could not dismiss notification."); }
   }
   function toggleNotifications() {
     const next=!notificationsOpen;
@@ -1146,7 +1155,7 @@ export default function App() {
     <div className="loading-logo-pulse"><Brand/><span className="loading-heartbeat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div className="loading-copy"><b>BOX EARN</b><span>Connecting securely</span><div className="loading-progress"><i></i></div></div>
   </div>;
-  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onNavigate={setActive} loading={notificationsLoading}/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
+  if(error&&!user)return <div className="app-shell"><header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onDismiss={dismissNotification} onNavigate={setActive} loading={notificationsLoading}/></header><div className="page-content subpage"><div className="empty-state"><ShieldCheck size={24}/><b>Telegram sign-in required</b><span>{error}</span><p>Open the BOX EARN Mini App from @boxearnrobot in Telegram.</p></div></div></div>;
 
   return <div className="app-shell">
     <header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onNavigate={setActive} loading={notificationsLoading}/></header>
