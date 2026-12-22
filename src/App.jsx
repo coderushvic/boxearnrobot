@@ -293,7 +293,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         <div className="snapshot-unified-list">
           <article className={"action-task snapshot-checkpoint-row community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
             <span className="action-task-icon community-icon telegram-icon"><Send size={18}/></span>
-            <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join our official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel verified":"Channel membership"}</span></div>
+            <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join our official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel verified":(airdrop?.channelCheckError?"Verification unavailable · "+airdrop.channelCheckError:"Channel membership")}</span></div>
             {airdrop?.channelJoined?<span className="snapshot-status-pill"><Check size={11}/> Done</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{if(airdrop?.channelUrl)window.open(airdrop.channelUrl,"_blank","noopener,noreferrer");else window.alert("The official BOX EARN channel link will be connected here.");}}>Join</button>}
           </article>
           <article className={"action-task snapshot-checkpoint-row community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
@@ -1106,6 +1106,7 @@ export default function App() {
   }
   async function finishOnboarding() {
     await apiRequest("/api/onboarding/complete",{method:"POST",body:"{}"});
+    await refreshData();
     setOnboardingOpen(false);
     setActive("tasks");
     window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),220);
@@ -1143,7 +1144,7 @@ export default function App() {
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
     {earnedReward&&<RewardCelebration reward={earnedReward} claimed={earnedRewardClaimed} onClaim={()=>setEarnedRewardClaimed(true)} onDismiss={()=>{setEarnedReward(null);setEarnedRewardClaimed(false);}}/>}
-    {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
+    {onboardingOpen&&<OnboardingFlow user={user} onUserUpdate={setUser} onComplete={finishOnboarding}/>}  onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
     {withdrawOpen&&createPortal(<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>,document.body)}
