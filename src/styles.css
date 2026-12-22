@@ -4682,3 +4682,111 @@
   .box-onboarding-welcome-box{height:clamp(150px,25vh,185px);margin:3px auto}
   .box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-first-goal{margin-top:5px}
 }
+
+
+/* Step 2 earning screen refresh: action-first iconography and compact premium layout. */
+.box-onboarding-activity-art{
+  position:relative;
+  width:min(100%,350px);
+  height:clamp(190px,31vh,235px);
+  margin:15px auto 13px;
+  isolation:isolate;
+}
+.box-onboarding-activity-art:before{
+  content:"";
+  position:absolute;
+  width:210px;height:150px;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse,#36d58b24 0%,#d8b96b12 48%,transparent 72%);
+  filter:blur(13px);
+  z-index:-1;
+}
+.onboarding-activity-main{
+  position:relative;
+  z-index:2;
+  width:154px;height:154px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px solid rgba(231,202,132,.8);
+  border-radius:38px;
+  background:
+    radial-gradient(circle at 50% 12%,rgba(93,205,139,.32),transparent 55%),
+    linear-gradient(150deg,#20583a 0%,#123522 60%,#0b2419 100%);
+  color:#f3d998;
+  box-shadow:0 22px 48px rgba(0,0,0,.42),0 0 34px rgba(49,210,138,.13),inset 0 1px rgba(255,255,255,.2);
+}
+.onboarding-activity-main:after{
+  content:"";
+  position:absolute;inset:7px;
+  border:1px solid rgba(238,215,164,.15);
+  border-radius:31px;
+  pointer-events:none;
+}
+.onboarding-activity-main-icon{
+  width:66px;height:66px;
+  display:grid;place-items:center;
+  border:1px solid rgba(240,215,155,.55);
+  border-radius:21px;
+  background:linear-gradient(145deg,rgba(238,207,135,.2),rgba(255,255,255,.035));
+  color:#f2d38e;
+  filter:drop-shadow(0 0 13px rgba(234,199,119,.23));
+}
+.onboarding-activity-main-icon svg{stroke-width:1.8}
+.onboarding-activity-main>b{
+  color:#fff1cb;font-size:11px;font-weight:950;letter-spacing:1.25px;
+}
+.onboarding-activity-main>small{
+  color:#a8d5b7;font-size:7px;font-weight:900;letter-spacing:1px;
+}
+.onboarding-activity-float{
+  position:absolute;z-index:3;
+  min-width:128px;min-height:67px;
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;
+  border:1px solid rgba(224,194,124,.64);
+  border-radius:17px;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(55,178,111,.2),transparent 65%),
+    linear-gradient(145deg,rgba(26,61,41,.98),rgba(10,29,20,.98));
+  color:#efd28f;
+  box-shadow:0 13px 28px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.11);
+}
+.onboarding-activity-float>svg{width:27px;height:27px;flex:none;stroke-width:1.8;filter:drop-shadow(0 0 7px rgba(232,199,123,.25))}
+.onboarding-activity-float>span{display:flex;flex-direction:column;gap:4px;text-align:left}
+.onboarding-activity-float>span>b{color:#f8e7bb;font-size:9px;font-weight:950;letter-spacing:.7px;white-space:nowrap}
+.onboarding-activity-float>span>small{color:#a8c7b2;font-size:7px;font-weight:800;letter-spacing:.45px;white-space:nowrap}
+.activity-checkin{top:13%;left:0}
+.activity-spin{right:0;bottom:10%}
+.box-onboarding-scene:has(.box-onboarding-activity-art)>h1{
+  margin:7px 0 6px;
+  font-size:clamp(25px,6.5vw,32px);
+}
+.box-onboarding-scene:has(.box-onboarding-activity-art)>p{
+  max-width:310px;
+  font-size:12px;line-height:1.45;
+}
+.box-onboarding-scene:has(.box-onboarding-activity-art) .box-onboarding-cta{
+  margin-top:19px;
+}
+@media(max-width:380px){
+  .box-onboarding-activity-art{height:clamp(178px,29vh,210px);margin:10px auto}
+  .onboarding-activity-main{width:137px;height:137px;border-radius:34px}
+  .onboarding-activity-main:after{border-radius:27px}
+  .onboarding-activity-main-icon{width:58px;height:58px;border-radius:18px}
+  .onboarding-activity-main-icon svg{width:42px;height:42px}
+  .onboarding-activity-float{min-width:116px;min-height:61px;padding:8px 9px;gap:7px}
+  .onboarding-activity-float>svg{width:23px;height:23px}
+  .onboarding-activity-float>span>b{font-size:8px}
+  .activity-checkin{left:-2px}
+  .activity-spin{right:-2px}
+}
+@media(max-height:700px){
+  .box-onboarding-activity-art{height:clamp(165px,26vh,190px);margin:7px auto}
+  .onboarding-activity-main{width:128px;height:128px}
+  .onboarding-activity-main-icon{width:53px;height:53px}
+  .onboarding-activity-float{min-height:57px}
+}
+@media(prefers-reduced-motion:reduce){
+  .box-onboarding-activity-art *{animation:none!important}
+}
