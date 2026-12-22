@@ -4572,3 +4572,113 @@
   .box-onboarding-reward-burst>span svg{width:22px;height:22px}
   .box-onboarding-reward-burst b{font-size:9px}
 }
+
+
+/* Welcome scene: use the shared BOX EARN mystery box instead of the three-box banner. */
+.box-onboarding-welcome-box{
+  width:min(100%,330px);
+  height:clamp(175px,29vh,225px);
+  margin:7px auto 5px;
+}
+.box-onboarding-welcome-box>.box-stage{
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.box-onboarding-welcome-box .custom-gift{
+  width:clamp(155px,43vw,190px);
+  height:clamp(155px,43vw,190px);
+}
+.box-onboarding-welcome-box .custom-gift-shadow{width:145px;bottom:10px}
+.box-onboarding-scene:has(.box-onboarding-welcome-box)>h1{
+  margin:8px 0 6px;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box)>p{
+  max-width:330px;
+  font-size:12px;
+  line-height:1.45;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-first-goal{
+  margin-top:8px;
+  padding:12px;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-goal-options button{
+  min-height:54px;
+  padding:10px 12px;
+  border-width:1.5px;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-goal-options button>span b{
+  font-size:12px;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-goal-options button>i{
+  width:22px;height:22px;
+  border:2px solid rgba(221,232,222,.48);
+  background:rgba(255,255,255,.035);
+  color:transparent;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-goal-options button.is-selected>i{
+  border-color:#7de4a9;
+  background:#7de4a9;
+  color:#0d2417;
+}
+.box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-cta{margin-top:13px}
+
+/* Reward claim confirmation is a true centred modal, not an inline status. */
+.box-onboarding-claim-backdrop{
+  position:fixed;
+  z-index:2100;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:22px;
+  background:rgba(2,10,7,.78);
+  backdrop-filter:blur(9px);
+}
+.box-onboarding-claim-dialog{
+  width:min(100%,360px);
+  padding:25px 21px 21px;
+  border:1px solid rgba(232,202,132,.75);
+  border-radius:23px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(58,191,120,.22),transparent 58%),
+    linear-gradient(150deg,#173b29,#0d2118 78%);
+  box-shadow:0 25px 85px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.1);
+  text-align:center;
+}
+.box-onboarding-claim-icon{
+  width:68px;height:68px;
+  display:grid;place-items:center;
+  margin:0 auto 13px;
+  border:1px solid rgba(235,208,145,.68);
+  border-radius:21px;
+  background:linear-gradient(145deg,rgba(228,196,120,.22),rgba(255,255,255,.04));
+  color:#f2d895;
+  box-shadow:0 0 30px rgba(229,196,119,.16);
+}
+.box-onboarding-claim-kicker{
+  color:#e8d29a;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:1.3px;
+}
+.box-onboarding-claim-dialog h2{
+  margin:9px 0 7px;
+  color:#fff6df;
+  font:900 23px/1.15 Manrope,sans-serif;
+}
+.box-onboarding-claim-dialog p{
+  margin:0 auto;
+  max-width:285px;
+  color:#c4d5c8;
+  font-size:12px;
+  line-height:1.5;
+}
+.box-onboarding-claim-dialog .box-onboarding-cta{
+  margin:20px auto 0;
+}
+@media(max-height:700px){
+  .box-onboarding-welcome-box{height:clamp(150px,25vh,185px);margin:3px auto}
+  .box-onboarding-scene:has(.box-onboarding-welcome-box) .box-onboarding-first-goal{margin-top:5px}
+}
