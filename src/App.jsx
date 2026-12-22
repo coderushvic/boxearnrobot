@@ -294,7 +294,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
           <article className={"action-task snapshot-checkpoint-row community-action community-telegram "+(airdrop?.channelJoined?"snapshot-done":"")}>
             <span className="action-task-icon community-icon telegram-icon"><Send size={18}/></span>
             <div className="action-task-copy"><div className="action-task-title"><b>Join our Telegram</b></div><p>Join our official channel.</p><span className="task-box-reward">{airdrop?.channelJoined?"✓ Channel verified":(airdrop?.channelCheckError?"Verification unavailable · "+airdrop.channelCheckError:"Channel membership")}</span></div>
-            {airdrop?.channelJoined?<span className="snapshot-status-pill"><Check size={11}/> Done</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>{if(airdrop?.channelUrl)window.open(airdrop.channelUrl,"_blank","noopener,noreferrer");else window.alert("The official BOX EARN channel link will be connected here.");}}>Join</button>}
+            {airdrop?.channelJoined?<span className="snapshot-status-pill"><Check size={11}/> Done</span>:<button type="button" className="action-task-button withdraw-button task-cta" onClick={()=>window.open(airdrop?.channelUrl||"https://t.me/boxearnofficial","_blank","noopener,noreferrer")}>Join</button>}
           </article>
           <article className={"action-task snapshot-checkpoint-row community-action snapshot-profile-action "+(airdrop?.profileNameValid?"snapshot-done":"")}>
             <span className="action-task-icon"><UserRound size={18}/></span>
