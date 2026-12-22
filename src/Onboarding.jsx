@@ -9,7 +9,7 @@ const scenes = [
   { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
   { eyebrow: "EARN MORE EVERY DAY", title: "Turn actions into rewards", caption: "Check in. Complete tasks. Spin daily.", action: "Show Me How" },
   { eyebrow: "SHARE THE GIFTS", title: "Invite friends. Earn together.", caption: "Share your link. Earn when friends qualify.", action: "Continue to Snapshot" },
-  { eyebrow: "YOUR NEXT MILESTONE", title: "Get ready for the snapshot", caption: "Complete your snapshot requirements before 30 December 2026 to put yourself in the best position for the airdrop.", action: "Complete Snapshot Tasks" }
+  { eyebrow: "YOUR NEXT MILESTONE", title: "Get ready for the snapshot", caption: "Complete your snapshot requirements before 1 January 2027 to put yourself in the best position for the airdrop.", action: "Complete Snapshot Tasks" }
 ];
 
 function SceneArtwork({step}) {
