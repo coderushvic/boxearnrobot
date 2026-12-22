@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "./api.js";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, PlayCircle, Ticket, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Coins, Gift, HandCoins, Ticket, Users } from "lucide-react";
 import confetti from "canvas-confetti";
 import BoxArtwork from "./BoxArtwork.jsx";
 
 const scenes = [
   { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
-  { eyebrow: "MAKE EVERY MOVE COUNT", title: "Put your rewards to work", caption: "Check in, try a task or use your free spins. Every little action moves you forward.", action: "Show Me How" },
+  { eyebrow: "EARN MORE EVERY DAY", title: "Turn actions into rewards", caption: "Check in. Complete tasks. Spin daily.", action: "Show Me How" },
   { eyebrow: "PASS THE GOODNESS ON", title: "Share gifts with your friends!", caption: "Invite friends to BOX EARN. When they qualify, you unlock more rewards together.", action: "Continue to Snapshot" },
   { eyebrow: "YOUR NEXT MILESTONE", title: "Get ready for the snapshot", caption: "Complete your snapshot requirements before 30 December 2026 to put yourself in the best position for the airdrop.", action: "Complete Snapshot Tasks" }
 ];
@@ -15,9 +15,17 @@ const scenes = [
 function SceneArtwork({step}) {
   if(step===0) return <div className="box-onboarding-art box-onboarding-gift-art box-onboarding-welcome-box"><BoxArtwork/></div>;
   if(step===1) return <div className="box-onboarding-art box-onboarding-activity-art">
-    <motion.div className="onboarding-activity-main" animate={{y:[0,-7,0],rotate:[0,-2,0]}} transition={{duration:3,repeat:Infinity,ease:"easeInOut"}}><PlayCircle size={43}/><b>MAKE IT COUNT</b></motion.div>
-    <motion.div className="onboarding-activity-float activity-checkin" animate={{y:[0,-8,0]}} transition={{duration:2.5,repeat:Infinity,ease:"easeInOut"}}><CalendarDays size={24}/><span>DAILY</span></motion.div>
-    <motion.div className="onboarding-activity-float activity-spin" animate={{y:[0,8,0]}} transition={{duration:2.8,repeat:Infinity,ease:"easeInOut"}}><Ticket size={24}/><span>SPIN</span></motion.div>
+    <motion.div className="onboarding-activity-main" animate={{y:[0,-8,0],rotate:[0,-1.5,0]}} transition={{duration:3.2,repeat:Infinity,ease:"easeInOut"}}>
+      <motion.span className="onboarding-activity-main-icon" animate={{scale:[1,1.08,1]}} transition={{duration:2.2,repeat:Infinity,ease:"easeInOut"}}><HandCoins size={48}/></motion.span>
+      <b>EARN BEX</b>
+      <small>EVERY ACTION COUNTS</small>
+    </motion.div>
+    <motion.div className="onboarding-activity-float activity-checkin" animate={{y:[0,-9,0]}} transition={{duration:2.7,repeat:Infinity,ease:"easeInOut"}}>
+      <CalendarDays size={25}/><span><b>CHECK IN</b><small>DAILY REWARDS</small></span>
+    </motion.div>
+    <motion.div className="onboarding-activity-float activity-spin" animate={{y:[0,9,0]}} transition={{duration:2.9,repeat:Infinity,ease:"easeInOut"}}>
+      <Ticket size={25}/><span><b>DAILY SPIN</b><small>WIN MORE</small></span>
+    </motion.div>
     <span className="box-onboarding-art-glow"/>
   </div>;
   if(step===2) return <div className="box-onboarding-art box-onboarding-sharing-art">
