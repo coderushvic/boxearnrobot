@@ -49,7 +49,7 @@ function SceneArtwork({step}) {
   </div>;
 }
 
-export default function OnboardingFlow({ user, onComplete }) {
+export default function OnboardingFlow({ user, onComplete, onUserUpdate }) {
   const [step,setStep]=useState(-1);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -61,7 +61,7 @@ export default function OnboardingFlow({ user, onComplete }) {
   const giftBoxes=1;
   useEffect(()=>{if(giftStage!=="opening")return;const timer=window.setTimeout(()=>setGiftStage("revealed"),4800);return()=>window.clearTimeout(timer);},[giftStage]);
   useEffect(()=>{if(giftStage!=="revealed")return;confetti({particleCount:125,spread:88,startVelocity:38,origin:{x:.5,y:.58},colors:["#e9c879","#35d28d","#f8f1d9","#70d9c0"],zIndex:2200});},[giftStage]);
-  async function acceptGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});setGiftStage("opening");}catch(e){setError(e?.message||"We couldn't deliver your gift. Please try again.");}finally{setClaimBusy(false);}}
+  async function acceptGift(){if(claimBusy)return;setClaimBusy(true);setError("");try{const result=await apiRequest("/api/onboarding/claim-gift",{method:"POST",body:"{}"});if(result?.user)onUserUpdate?.(result.user);setGiftStage("opening");}catch(e){setError(e?.message||"We couldn't deliver your gift. Please try again.");}finally{setClaimBusy(false);}}
   const next=()=>{setError("");setStep(value=>Math.min(3,value+1));};
   async function finish(){
     if(busy)return;
