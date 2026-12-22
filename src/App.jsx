@@ -93,7 +93,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action && <button className="text-action" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</div>;
 }
 
-function HomePage({ user, referralStats, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, spinInfo }) {
+function HomePage({ user, referralStats, checkedIn, checkinDay, onNavigate, onCheckIn, checkingIn, spinInfo, onOpenWithdraw }) {
   const nextDay = checkinDay;
   const weekStart=Math.floor((nextDay-1)/7)*7+1;
   const visibleDays=Array.from({length:Math.min(7,41-weekStart)},(_,i)=>weekStart+i);
@@ -117,6 +117,10 @@ function HomePage({ user, referralStats, checkedIn, checkinDay, onNavigate, onCh
           <span className="balance-asset-label">GRAM BALANCE</span>
           <div className="balance-asset-value"><GramIcon size={25}/><strong>{Number(user?.balanceGram || 0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3})}</strong><span className="balance-asset-unit">GRAM</span></div>
         </div>
+      </div>
+      <div className="balance-withdraw-row">
+        <span><LockKeyhole size={13}/> WALLET DISTRIBUTION SCHEDULED</span>
+        <button type="button" className="balance-withdraw-button" onClick={onOpenWithdraw}><LockKeyhole size={14}/> Withdraw <ArrowRight size={14}/></button>
       </div>
       <div className="balance-orb" />
     </section>
@@ -938,9 +942,6 @@ export default function App() {
   const rewardAudio=useRef(null);
   const activityRef=useRef(null);
   const [withdrawOpen,setWithdrawOpen]=useState(false);
-  const [amount,setAmount]=useState("0.10");
-  const [wallet,setWallet]=useState("");
-  const [withdrawing,setWithdrawing]=useState(false);
   const current=useMemo(()=>navItems.find(n=>n.id===active),[active]);
 
   async function refreshData() {
@@ -1141,14 +1142,6 @@ export default function App() {
     setSubmitting("");
     return result;
   }
-  async function submitWithdrawal(e) {
-    e.preventDefault();if(withdrawing)return;
-    setWithdrawing(true);
-    const result=await perform(()=>apiRequest("/api/withdrawals",{method:"POST",body:JSON.stringify({amountUsdt:amount,walletAddress:wallet})}),"Withdrawal request submitted successfully.");
-    if(result){setWithdrawOpen(false);setWallet("");}
-    setWithdrawing(false);
-  }
-
   if(loading)return <div className="app-shell loading-screen">
     <div className="loading-orbit loading-orbit-one" aria-hidden="true"></div>
     <div className="loading-orbit loading-orbit-two" aria-hidden="true"></div>
@@ -1160,7 +1153,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar"><Brand/><NotificationCenter notifications={notifications} unreadCount={notifications.filter(item=>!item.readAt).length} open={notificationsOpen} onToggle={toggleNotifications} onRead={markNotificationRead} onNavigate={setActive} loading={notificationsLoading}/></header>
     <main key={active} className="main-view">
-      {active==="home"&&<HomePage user={user} referralStats={stats} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
+      {active==="home"&&<HomePage user={user} referralStats={stats} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo} onOpenWithdraw={()=>setWithdrawOpen(true)}/>}
       {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}} channelJoinStarted={channelJoinStarted} setChannelJoinStarted={setChannelJoinStarted} channelVerifying={channelVerifying} setChannelVerifying={setChannelVerifying} channelVerifyOpen={channelVerifyOpen} setChannelVerifyOpen={setChannelVerifyOpen} channelVerifyMessage={channelVerifyMessage} setChannelVerifyMessage={setChannelVerifyMessage}/>}
       {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={result=>{setSpinning(false);if(result&&result.rewardType!=="none"){const items=result.rewardType==="gram"?[{value:formatSlotGram(Number(result.rewardGramMicro||0)/1000000),label:"GRAM"}]:result.rewardType==="bex"?[{value:Number(result.rewardBex||0),label:"BEX"}]:[{value:Number(result.boxesDelta||1),label:Number(result.boxesDelta||1)===1?"MYSTERY BOX":"MYSTERY BOXES"}];setEarnedReward({title:"Daily Spin reward unlocked",description:"Your winning spin has been confirmed. Congratulations!",items});setEarnedRewardClaimed(false);}}}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
@@ -1170,6 +1163,19 @@ export default function App() {
     {onboardingOpen&&<OnboardingFlow user={user} onUserUpdate={setUser} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
-    {withdrawOpen&&createPortal(<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>,document.body)}
+    {withdrawOpen&&createPortal(<div className="modal-backdrop distribution-backdrop" onClick={()=>setWithdrawOpen(false)}><section className="distribution-modal" role="dialog" aria-modal="true" aria-labelledby="distribution-title" onClick={e=>e.stopPropagation()}>
+      <button type="button" className="modal-close" aria-label="Close withdrawal information" onClick={()=>setWithdrawOpen(false)}>×</button>
+      <div className="distribution-lock-art"><span className="distribution-lock-glow"/><LockKeyhole size={30}/></div>
+      <span className="distribution-kicker"><ShieldCheck size={13}/> SECURE TOKEN DISTRIBUTION</span>
+      <h2 id="distribution-title">Your tokens are<br/><em>on their way.</em></h2>
+      <p className="distribution-intro">Your rewards are being prepared for delivery. Withdrawals are temporarily locked while we get your wallet allocation ready.</p>
+      <div className="distribution-timeline">
+        <div className="distribution-date-row"><span className="distribution-date-icon bex"><Coins size={18}/></span><div><small>18 JANUARY 2027</small><b>BEX allocation</b><span>Your BEX tokens are scheduled to be sent to your wallet.</span></div><span className="distribution-status"><LockKeyhole size={12}/> LOCKED</span></div>
+        <div className="distribution-date-row"><span className="distribution-date-icon gram"><GramIcon size={20}/></span><div><small>19 JANUARY 2027</small><b>GRAM distribution</b><span>Your GRAM tokens are scheduled to arrive in your wallet.</span></div><span className="distribution-status"><LockKeyhole size={12}/> LOCKED</span></div>
+        <div className="distribution-date-row listing"><span className="distribution-date-icon listing"><Rocket size={18}/></span><div><small>20 JANUARY 2027</small><b>Official TON listing</b><span>The next milestone in the BOX EARN journey.</span></div><span className="distribution-status upcoming">UP NEXT</span></div>
+      </div>
+      <div className="distribution-note"><ShieldCheck size={16}/><span><b>No action is needed right now.</b> Keep your wallet details safe and watch BOX EARN announcements for official distribution updates.</span></div>
+      <button type="button" className="distribution-close-button" onClick={()=>setWithdrawOpen(false)}>Got it <ArrowRight size={16}/></button>
+    </section></div>,document.body)}
   </div>;
 }
