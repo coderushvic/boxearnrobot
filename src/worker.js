@@ -96,7 +96,12 @@ async function getAirdropChannelStatus(env, telegramId) {
   const channelId = env.AIRDROP_CHANNEL_ID || "@boxearnofficial";
   const channelUrl = env.AIRDROP_CHANNEL_URL || "https://t.me/boxearnofficial";
   let channelJoined = false;
-  if (env.TELEGRAM_BOT_TOKEN) {
+  let channelCheckError = "";
+  let channelCheckCode = "";
+  if (!env.TELEGRAM_BOT_TOKEN) {
+    channelCheckError = "The Telegram bot token is not configured on the Worker.";
+    channelCheckCode = "telegram_not_configured";
+  } else {
     try {
       const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getChatMember", {
         method: "POST",
@@ -104,13 +109,19 @@ async function getAirdropChannelStatus(env, telegramId) {
         body: JSON.stringify({ chat_id: channelId, user_id: String(telegramId) })
       });
       const data = await response.json();
-      const member = data?.result;
-      channelJoined = Boolean(data?.ok && (["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member === true)));
-    } catch {
-      channelJoined = false;
+      if (!response.ok || !data?.ok) {
+        channelCheckError = data?.description || "Telegram could not verify channel membership.";
+        channelCheckCode = String(data?.error_code || response.status || "telegram_api_error");
+      } else {
+        const member = data.result;
+        channelJoined = ["member", "administrator", "creator"].includes(member?.status) || (member?.status === "restricted" && member?.is_member === true);
+      }
+    } catch (error) {
+      channelCheckError = error?.message || "Could not reach Telegram to verify channel membership.";
+      channelCheckCode = "telegram_network_error";
     }
   }
-  return { channelJoined, channelConfigured: Boolean(channelId && channelUrl), channelUrl };
+  return { channelJoined, channelConfigured: Boolean(channelId && channelUrl), channelUrl, channelCheckError, channelCheckCode };
 }
 
 async function readJson(request) {
