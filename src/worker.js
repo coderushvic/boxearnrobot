@@ -791,7 +791,10 @@ const ADMIN_SESSION_COOKIE="boxearn_admin_session",ADMIN_SESSION_SECONDS=43200;
 function adminCookie(request){const raw=request.headers.get("cookie")||"",item=raw.split(";").map(x=>x.trim()).find(x=>x.startsWith(ADMIN_SESSION_COOKIE+"="));return item?decodeURIComponent(item.slice(ADMIN_SESSION_COOKIE.length+1)):"";}
 function adminCookieHeader(token,maxAge=ADMIN_SESSION_SECONDS){return ADMIN_SESSION_COOKIE+"="+encodeURIComponent(token)+"; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;}
 async function sha256Hex(value){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))));}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:310000,hash:"SHA-256"},key,256);return hex(new Uint8Array(bits));}
+// Cloudflare Workers production Web Crypto rejects PBKDF2 calls above 100,000 iterations.
+// Keep this aligned with the hosted runtime, not Node.js/local workerd behavior.
+const ADMIN_PASSWORD_ITERATIONS = 100000;
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:ADMIN_PASSWORD_ITERATIONS,hash:"SHA-256"},key,256);return hex(new Uint8Array(bits));}
 async function createAdminSession(db,adminId){const token=randomHex(32),hash=await sha256Hex(token);await db.prepare("INSERT INTO admin_sessions (token_hash,admin_id,expires_at) VALUES (?,?,datetime('now','+12 hours'))").bind(hash,adminId).run();return token;}
 async function currentAdmin(request,db){const token=adminCookie(request);if(!token)return null;const hash=await sha256Hex(token);return await db.prepare("SELECT a.id,a.username,a.email,a.role,a.created_at,a.last_login_at FROM admin_sessions s JOIN admin_accounts a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND a.is_active=1").bind(hash).first()||null;}
 async function adminAuthApi(request,env,path){
@@ -875,7 +878,7 @@ async function adminApi(request, env, path) {
   if(path==="/api/admin/admins"&&request.method==="POST"){
    if(admin.role!=="super_admin")return fail("Only the Super Admin can create admin accounts.",403,"forbidden");
    const b=await readJson(request),username=String(b.username||"").trim().toLowerCase(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
-   if(!/^[a-z0-9_.-]{3,32}$/.test(username)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128)return fail("Enter a valid username, email and password (minimum 12 characters).");
+   if(!/^[a-z0-9_.-]{3,32}$/.test(username)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128)return fail("Enter a valid username, email and password (minimum 12 characters).");
    const salt=randomHex(16),hash=await passwordHash(password,salt),id=crypto.randomUUID();
    try{await env.DB.prepare("INSERT INTO admin_accounts (id,username,email,password_hash,password_salt,role) VALUES (?,?,?,?,?,'admin')").bind(id,username,email,hash,salt).run();}catch{return fail("That username or email address is already in use.",409,"admin_exists");}
    return json({ok:true,admin:{id,username,email,role:"admin",is_active:1}},201);
