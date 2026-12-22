@@ -4083,3 +4083,19 @@
 .earned-reward-items .reward-amount{margin:5px 0;color:#f0d18c;font-size:clamp(27px,7vw,38px);line-height:1.15}
 .earned-reward-items .reward-amount small{display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.2px}
 .earned-reward-items .reward-amount small img{width:16px;height:16px;object-fit:contain}
+
+
+/* Two-stage referral status badges and Growth Partner progress. */
+.home-status-badge{display:inline-flex;align-items:center;width:max-content;margin-top:7px;padding:5px 9px;border:1px solid rgba(67,213,153,.38);border-radius:999px;background:rgba(25,125,85,.16);color:#75e0b2;font-size:9px;font-weight:800;letter-spacing:.8px}
+.home-status-badge.legend,.member-pill.legend-member{border-color:rgba(238,201,112,.48);background:rgba(180,133,45,.16);color:#f0d18c}
+.member-pill.growth-member{border-color:rgba(67,213,153,.38);background:rgba(25,125,85,.16);color:#75e0b2}
+.growth-partner-status-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:16px;border:1px solid rgba(67,213,153,.32);border-radius:18px;background:linear-gradient(135deg,rgba(15,87,60,.24),rgba(14,27,27,.94))}
+.growth-partner-status-card>div:first-child{min-width:0;flex:1}
+.growth-partner-status-card .eyebrow{display:block;margin-bottom:6px;color:#79d9ad;font-size:9px;letter-spacing:1px}
+.growth-partner-status-card strong{display:block;color:#f1f5ed;font-size:16px}
+.growth-partner-status-card p{margin:5px 0 0;color:#aab8b0;font-size:12px;line-height:1.45}
+.growth-partner-progress{width:76px;flex:0 0 76px;text-align:right}
+.growth-partner-progress>b{display:block;margin-bottom:8px;color:#e9d49a;font-size:13px}
+.growth-partner-progress>i{display:block;height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
+.growth-partner-progress>i>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#31d49a,#e8c879)}
+@media(max-width:380px){.growth-partner-status-card{padding:13px;gap:9px}.growth-partner-status-card p{font-size:11px}.growth-partner-progress{width:62px;flex-basis:62px}}
