@@ -4969,3 +4969,42 @@
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }
+
+
+/* Locked token distribution: premium withdrawal entry point and schedule modal */
+.balance-card{padding-bottom:14px;}
+.balance-withdraw-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:14px;padding-top:11px;border-top:1px solid #ffffff18;}
+.balance-withdraw-row>span{display:flex;align-items:center;gap:5px;color:#a8c3b3;font-size:7px;font-weight:800;letter-spacing:.65px;}
+.balance-withdraw-row>span svg{color:#e5c77f;}
+.balance-withdraw-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:33px;padding:0 12px;border:1px solid #e6c77c70;border-radius:999px;background:linear-gradient(135deg,#e3bf7826,#e3bf780d);color:#f4d998;font:800 10px Manrope,sans-serif;box-shadow:inset 0 1px #ffffff12,0 4px 15px #0002;transition:transform .18s ease,border-color .18s ease,background .18s ease;}
+.balance-withdraw-button:active{transform:scale(.97);}
+.balance-withdraw-button svg:first-child{color:#f2d28e;}
+.distribution-backdrop{z-index:1000;padding:18px;overflow-y:auto;background:#030807d9;backdrop-filter:blur(13px);}
+.distribution-modal{position:relative;isolation:isolate;overflow:hidden;width:min(100%,410px);margin:auto;padding:25px 21px 20px;border:1px solid #d7bd7655;border-radius:26px;background:radial-gradient(ellipse at 50% -8%,#d8b96724,transparent 43%),radial-gradient(ellipse at 100% 40%,#31d28a0d,transparent 45%),linear-gradient(155deg,#1a2922 0%,#101820 58%,#151725 100%);box-shadow:0 28px 100px #000c, inset 0 1px #ffffff12;animation:distribution-rise .32s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes distribution-rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.distribution-modal:before{content:"";position:absolute;z-index:-1;top:-125px;left:50%;width:250px;height:210px;transform:translateX(-50%);border-radius:50%;background:#d7b85b18;filter:blur(40px);pointer-events:none;}
+.distribution-modal .modal-close{z-index:2;right:14px;top:12px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff15;border-radius:50%;background:#ffffff08;color:#c5d0c9;font-size:22px;}
+.distribution-lock-art{position:relative;width:76px;height:76px;margin:2px auto 15px;display:grid;place-items:center;border:1px solid #e2c47b75;border-radius:24px;background:linear-gradient(145deg,#e3bf7826,#e3bf7809);color:#f1d18c;box-shadow:0 0 0 8px #e3bf7808,0 12px 32px #0004,inset 0 1px #ffffff20;}
+.distribution-lock-glow{position:absolute;inset:-10px;border-radius:30px;background:#e3bf7812;filter:blur(15px);z-index:-1;}
+.distribution-kicker{display:flex;align-items:center;justify-content:center;gap:6px;color:#b8d9c4;font-size:8px;font-weight:800;letter-spacing:1.35px;}
+.distribution-kicker svg{color:#78dfa7;}
+.distribution-modal h2{margin:12px 0 8px;color:#f4f7f3;text-align:center;font:800 clamp(27px,7vw,32px)/1.12 Manrope,sans-serif;letter-spacing:-1.25px;}
+.distribution-modal h2 em{color:#e8ca82;font-style:normal;}
+.distribution-intro{max-width:315px;margin:0 auto 20px;color:#aebdb5;text-align:center;font-size:11px;line-height:1.7;}
+.distribution-timeline{position:relative;display:flex;flex-direction:column;gap:0;padding:3px 12px;border:1px solid #ffffff14;border-radius:17px;background:linear-gradient(145deg,#ffffff08,#ffffff03);}
+.distribution-date-row{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #ffffff12;}
+.distribution-date-row:last-child{border-bottom:0;}
+.distribution-date-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#e3bf7818;color:#f0d18d;}
+.distribution-date-icon.gram{background:#5ab9f019;color:#7ecbfa;}
+.distribution-date-icon.listing{background:#31d28a19;color:#7ce5af;}
+.distribution-date-row>div{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.distribution-date-row small{color:#d8bd7b;font-size:7px;font-weight:800;letter-spacing:.85px;}
+.distribution-date-row b{color:#f2f6f2;font:800 12px Manrope,sans-serif;}
+.distribution-date-row>div>span{color:#9eada5;font-size:9px;line-height:1.45;}
+.distribution-status{display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid #e3bf7833;border-radius:99px;background:#e3bf780c;color:#e5c77f;font-size:6px;font-weight:900;letter-spacing:.35px;white-space:nowrap;}
+.distribution-status.upcoming{border-color:#31d28a3b;background:#31d28a10;color:#7ce5af;}
+.distribution-note{display:flex;align-items:flex-start;gap:9px;margin:14px 1px 15px;padding:11px;border:1px solid #31d28a24;border-radius:12px;background:#31d28a0a;color:#a9c5b5;font-size:9px;line-height:1.6;}
+.distribution-note svg{flex:none;margin-top:1px;color:#78dfa7;}
+.distribution-note b{color:#d9f0e1;}
+.distribution-close-button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #e6c77c75;border-radius:13px;background:linear-gradient(110deg,#e5c77f,#c9a95f);color:#172018;font:900 11px Manrope,sans-serif;box-shadow:0 8px 22px #d8b96720;}
+@media(max-width:370px){.distribution-modal{padding:22px 14px 15px;border-radius:22px}.distribution-date-row{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}.distribution-date-icon{width:32px;height:32px}.distribution-date-row>div>span{font-size:8px}.distribution-status{font-size:5px;padding:4px 5px}.balance-withdraw-row>span{font-size:6px;letter-spacing:.3px}}
