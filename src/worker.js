@@ -126,22 +126,8 @@ async function qualifyReferral(db, inviteeId) {
   const inviterId=referral.inviter_id;
   const totalRow=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified'").bind(inviterId).first();
   const total=totalRow?.total||0;
-  if(total>=10)await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
+  await activateGrowthPartner(db,inviterId,total);
   let awarded=0;
-  if(total>=10){
-    const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
-    const rewardCount=unpaid?.total||0;
-    if(rewardCount>0){
-      const amount=rewardCount*80000;
-      const base=await db.batch([
-        db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro").bind(amount,amount),
-        db.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL AND changes()>0").bind(inviterId),
-        db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()>0").bind(amount,inviterId),
-        db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',?,?,? WHERE changes()>0").bind(crypto.randomUUID(),inviterId,`referral-gram-batch:${total}`,amount,JSON.stringify({qualifiedReferralsCredited:rewardCount,rateGram:0.08}))
-      ]);
-      if(base[3]?.meta?.changes)awarded+=amount;
-    }
-  }
   const milestoneRewards={200:20000000,500:50000000,1000:100000000,5000:500000000,10000:1000000000};
   for(const [milestoneText,amount] of Object.entries(milestoneRewards)){
     const milestone=Number(milestoneText);
@@ -155,6 +141,23 @@ async function qualifyReferral(db, inviteeId) {
     if(bonus[3]?.meta?.changes)awarded+=amount;
   }
   return {qualified:true,gramAwardedMicro:awarded,qualifiedReferrals:total};
+}
+async function activateGrowthPartner(db,inviterId,total) {
+  if(total<5)return 0;
+  await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
+  await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'growth_partner','Growth Partner unlocked!','You have 5 qualified FRENDS. You now earn 0.08 GRAM per qualified referral.','growth_partner') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
+  if(total>=10)await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'box_n_legend','BOX N LEGEND unlocked!','Congratulations! You have reached 10 qualified FRENDS. Your BOX N LEGEND access is now unlocked.','box_n_legend') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
+  const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
+  const rewardCount=unpaid?.total||0;
+  if(!rewardCount)return 0;
+  const amount=rewardCount*80000;
+  const results=await db.batch([
+    db.prepare("UPDATE gram_campaign_budget SET spent_micro=spent_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE campaign_key='referral_marketing' AND spent_micro+?<=budget_micro").bind(amount,amount),
+    db.prepare("UPDATE referrals SET gram_rewarded_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),gram_reward_micro=80000 WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL AND changes()>0").bind(inviterId),
+    db.prepare("UPDATE users SET balance_gram_micro=balance_gram_micro+? WHERE telegram_id=? AND changes()>0").bind(amount,inviterId),
+    db.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_gram_micro,reference,metadata) SELECT ?,?,'referral_gram',?,?,? WHERE changes()>0").bind(crypto.randomUUID(),inviterId,'referral-gram-batch:'+total,amount,JSON.stringify({qualifiedReferralsCredited:rewardCount,rateGram:0.08,activationThreshold:5}))
+  ]);
+  return results[3]?.meta?.changes?amount:0;
 }
 async function monetagPostback(request, env) {
   if (!env.MONETAG_POSTBACK_SECRET) return fail("Monetag postback secret is not configured.", 503, "monetag_not_configured");
@@ -593,8 +596,9 @@ async function api(request, env) {
       env.DB.prepare("SELECT milestone,reward_gram_micro FROM referral_milestone_rewards WHERE inviter_id=? ORDER BY milestone").bind(uid).all()
     ]);
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
-    const eligible=qualified>=10;
-    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,eligible,qualifiedUntilUnlock:Math.max(0,10-qualified),...(eligible?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
+    const growthPartner=qualified>=5,legendEligible=qualified>=10;
+    if(growthPartner)await activateGrowthPartner(env.DB,uid,qualified);
+    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,growthPartner,legendEligible,eligible:legendEligible,qualifiedUntilGrowthPartner:Math.max(0,5-qualified),qualifiedUntilLegend:Math.max(0,10-qualified),...(growthPartner?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
