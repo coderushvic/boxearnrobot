@@ -712,7 +712,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         <div className="legend-progress-track" role="progressbar" aria-label="Qualified FRENDS progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={Math.min(qualified,10)}>
           <i style={{width:progress+"%"}}/>
         </div>
-        <span className="legend-progress-caption">{eligible?"10 qualified FRENDS reached":"10 qualified referrals to unlock"}</span>
+        <span className="legend-progress-caption">{legendEligible?"10 qualified FRENDS reached":"10 qualified referrals to unlock"}</span>
       </div>
       <div className="legend-card-footer">
         <button type="button" className="legend-cta" onClick={event=>{event.stopPropagation();setShowLegendInfo(true);}}>
