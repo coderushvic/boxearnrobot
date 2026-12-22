@@ -4315,3 +4315,69 @@
 @media(max-width:380px){
   .growth-partner-status-card{padding:9px 11px!important;gap:5px!important}
 }
+
+
+/* First-run gift reveal: clear sender, compact rewards and an animated open state */
+.box-onboarding-scene.invitation-scene{margin-top:58px;margin-bottom:42px;gap:0}
+.box-onboarding-gift-sender{
+  display:inline-flex;align-items:center;gap:7px;margin:12px 0 0;
+  padding:7px 11px;border:1px solid rgba(224,195,126,.3);border-radius:999px;
+  background:linear-gradient(105deg,rgba(218,185,112,.13),rgba(255,255,255,.035));
+  color:#c5d4c8;font-size:9px;font-weight:850;letter-spacing:.8px;
+}
+.box-onboarding-sender-icon{display:grid;place-items:center;color:#f0d28f}
+.box-onboarding-gift-sender b{color:#f0d28f}
+.box-onboarding-invitation-art{
+  height:clamp(155px,27vh,220px);width:min(100%,320px);
+  margin:8px auto 4px;
+}
+.box-onboarding-invitation-art img{
+  width:100%;height:100%;object-fit:contain;
+}
+.invitation-gift-opened .box-onboarding-invitation-art{
+  height:clamp(135px,23vh,185px);margin:5px auto 2px;
+}
+.invitation-gift-opened .box-onboarding-invitation-art img{
+  filter:drop-shadow(0 13px 25px rgba(44,211,139,.18)) drop-shadow(0 14px 20px #0008);
+}
+.box-onboarding-scene.invitation-scene h1{
+  margin:7px 0 7px;font-size:clamp(24px,6.2vw,31px);
+}
+.box-onboarding-scene.invitation-scene>p{
+  max-width:330px;font-size:12px;line-height:1.45;
+}
+.box-onboarding-gift-confirmation{color:#9be0b9!important;font-weight:750}
+.box-onboarding-gift-contents{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  width:min(100%,350px);margin:12px auto 0;
+}
+.box-onboarding-gift-contents.is-referral-gift{grid-template-columns:repeat(3,minmax(0,1fr))}
+.box-onboarding-gift-contents>div{
+  min-width:0;min-height:74px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;padding:8px 5px;
+  border:1px solid rgba(224,194,124,.34);border-radius:13px;
+  background:linear-gradient(150deg,rgba(34,75,49,.94),rgba(13,30,21,.97));
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.18);
+}
+.box-onboarding-gift-contents svg{
+  width:20px;height:20px;color:#e8ce91;stroke-width:1.9;
+}
+.box-onboarding-gift-contents b{
+  color:#fff0c9;font-size:13px;font-weight:950;white-space:nowrap;
+}
+.box-onboarding-gift-contents small{
+  color:#a9c0af;font-size:8px;line-height:1.2;text-align:center;
+}
+.invitation-scene .box-onboarding-cta{margin-top:15px}
+@media(max-width:360px){
+  .box-onboarding-gift-contents.is-referral-gift{gap:5px}
+  .box-onboarding-gift-contents>div{min-height:68px;padding:7px 3px}
+  .box-onboarding-gift-contents b{font-size:11px}
+  .box-onboarding-gift-contents small{font-size:7px}
+}
+@media(max-height:700px){
+  .box-onboarding-scene.invitation-scene{margin-top:53px;margin-bottom:37px}
+  .box-onboarding-invitation-art{height:clamp(125px,23vh,165px)}
+  .invitation-gift-opened .box-onboarding-invitation-art{height:clamp(110px,19vh,145px)}
+  .box-onboarding-gift-contents>div{min-height:65px}
+}
