@@ -888,7 +888,8 @@ export default function App() {
   const [claimSuccessOpen,setClaimSuccessOpen]=useState(false);\n  const [earnedReward,setEarnedReward]=useState(null);\n  const [earnedRewardClaimed,setEarnedRewardClaimed]=useState(false);
   const [boxCountOverride,setBoxCountOverride]=useState(null);
   const [soundOn,setSoundOn]=useState(true);
-  const rewardAudio=useRef(null);\n  const activityRef=useRef(null);
+  const rewardAudio=useRef(null);
+  const activityRef=useRef(null);
   const [withdrawOpen,setWithdrawOpen]=useState(false);
   const [amount,setAmount]=useState("0.10");
   const [wallet,setWallet]=useState("");
