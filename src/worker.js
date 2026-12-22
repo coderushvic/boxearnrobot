@@ -627,7 +627,7 @@ async function api(request, env) {
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
     const growthPartner=qualified>=5,legendEligible=qualified>=10;
     if(growthPartner)await activateGrowthPartner(env.DB,uid,qualified);
-    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,growthPartner,legendEligible,eligible:legendEligible,qualifiedUntilGrowthPartner:Math.max(0,5-qualified),qualifiedUntilLegend:Math.max(0,10-qualified),...(growthPartner?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(eligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
+    return json({ok:true,referrals:rows.results||[],stats:{total:stats?.total||0,qualified,growthPartner,legendEligible,eligible:legendEligible,qualifiedUntilGrowthPartner:Math.max(0,5-qualified),qualifiedUntilLegend:Math.max(0,10-qualified),...(growthPartner?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(legendEligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
     const [rows, totals] = await Promise.all([
