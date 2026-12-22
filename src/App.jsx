@@ -154,7 +154,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
   const [shareError,setShareError]=useState("");
   const referralLink=user?.referralLink||"";
   const referralFirstName=String(user?.firstName||user?.first_name||"Your friend").trim().split(/\s+/)[0];
-  const referralShareText=`🎁 ${referralFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 30 DEC 2026\n\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
+  const referralShareText=`🎁 ${referralFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 01 JAN 2027\n\n💎 TON LISTING: 20 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
   async function launchTelegramShare(){
     if(!referralLink||shareBusy)return;
     const webApp=window.Telegram?.WebApp;
@@ -288,7 +288,7 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
     <section className="snapshot-tasks-section" id="snapshot-requirements">
       <div className="snapshot-unified-card">
         <div className="snapshot-unified-header">
-          <div className="snapshot-unified-kicker"><span className="snapshot-live-dot"/> BEX AIRDROP CHECKLIST <span className="snapshot-date-chip">30 DEC 2026</span></div>
+          <div className="snapshot-unified-kicker"><span className="snapshot-live-dot"/> BEX AIRDROP CHECKLIST <span className="snapshot-date-chip">01 JAN 2027</span></div>
           <div className="snapshot-unified-title-row"><div><h2>Snapshot requirements</h2><p>Complete all four to qualify.</p></div><span className="snapshot-check-count">{[airdrop?.channelJoined,airdrop?.profileNameValid,airdrop?.walletSubmitted,airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2].filter(Boolean).length}<i>/4</i></span></div>
           <div className="snapshot-unified-progress"><i style={{width:([airdrop?.channelJoined,airdrop?.profileNameValid,airdrop?.walletSubmitted,airdrop?.telegramShared&&airdrop?.socialShared&&(airdrop?.referralCount||0)>=2].filter(Boolean).length/4*100)+"%"}}/></div>
         </div>
@@ -626,7 +626,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
   const [shareError,setShareError]=useState("");
   const link=user?.referralLink||"";
   const senderFirstName=String(user?.firstName||[user?.firstName,user?.lastName].filter(Boolean).join(" ")||"Your friend").trim().split(/\s+/)[0];
-  const referralShareText=`🎁 ${senderFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 30 DEC 2026\n\n💎 TON LISTING: 14 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
+  const referralShareText=`🎁 ${senderFirstName} saved a gift for you! 💚\n\nHey! Your friend invites you to join BOX EARN!\n\nEarn BEX & GRAM, open mystery boxes and spin for exciting rewards. 🎰\n\n📸 SNAPSHOT: 01 JAN 2027\n\n💎 TON LISTING: 20 JAN 2027\n\n💎 18,000 GRAM up for grabs in our referral rewards campaign! 🏆\n\n🎁 Your gift is waiting. Tap below to open BOX EARN! 🚀`;
   async function launchTelegramShare(){
     if(!link||shareBusy)return;const webApp=window.Telegram?.WebApp;setShareError("");
     if(typeof webApp?.shareMessage!=="function"){setShareError("Telegram's prepared-message sharing is unavailable. Please update Telegram and reopen BOX EARN.");return;}
@@ -804,7 +804,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
     const timer=window.setInterval(()=>setNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
   },[]);
-  const snapshotAt=Date.parse("2026-12-30T00:00:00+01:00");
+  const snapshotAt=Date.parse("2027-01-02T00:00:00+01:00");
   const total=Math.max(0,snapshotAt-now);
   const snapshot={days:Math.floor(total/86400000),hours:Math.floor(total/3600000)%24,minutes:Math.floor(total/60000)%60,seconds:Math.floor(total/1000)%60};
   const referralSharingComplete=Boolean(airdrop?.telegramShared&&airdrop?.socialShared);
@@ -822,14 +822,14 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
       <div className="snapshot-feature-top"><span className="snapshot-live-indicator"><i/> UPCOMING MILESTONE</span><span className="snapshot-season">2026 / 2027</span></div>
       <div className="snapshot-feature-main">
         <div className="snapshot-feature-copy"><span className="snapshot-overline">THE BEX AIRDROP SNAPSHOT</span><h2>Be ready<br/>when it counts.</h2><p>Your eligibility is checked on snapshot day.</p></div>
-        <div className="snapshot-date-lockup"><strong>30</strong><span>DECEMBER</span><small>2026</small></div>
+        <div className="snapshot-date-lockup"><strong>01</strong><span>JANUARY</span><small>2027</small></div>
       </div>
       <div className="snapshot-countdown-block"><div className="snapshot-countdown-label"><span>TIME UNTIL SNAPSHOT</span><span>AFRICA / LAGOS</span></div><div className="snapshot-countdown-values">{Object.entries(snapshot).map(([label,value])=><div key={label}><b>{String(value).padStart(2,"0")}</b><small>{label}</small></div>)}</div></div>
       <button className="snapshot-jump-button" type="button" onClick={()=>document.getElementById("bex-eligibility")?.scrollIntoView({behavior:"smooth",block:"start"})}>Review eligibility requirements <ArrowDownToLine size={16}/></button>
     </section>
     <section className="listing-milestone">
       <span className="listing-ton-logo" aria-label="TON logo"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0098EA"/><path d="M37.56 15.63H18.44c-3.52 0-5.75 3.79-3.98 6.86l11.8 20.45c.77 1.34 2.7 1.34 3.47 0l11.8-20.45c1.77-3.06-.46-6.86-3.97-6.86ZM26.25 36.81 17.48 20.74c-.41-.71.1-1.62.96-1.62h7.81v17.69Zm3.49 0V19.12h7.82c.86 0 1.37.91.95 1.62l-8.77 16.07Z" fill="#fff"/></svg></span>
-      <div className="listing-milestone-copy"><span className="eyebrow">NEXT MILESTONE</span><h2>BEX listing on TON</h2><p>14 January 2027</p></div><span className="listing-milestone-status">AFTER SNAPSHOT</span>
+      <div className="listing-milestone-copy"><span className="eyebrow">NEXT MILESTONE</span><h2>BEX listing on TON</h2><p>20 January 2027</p></div><span className="listing-milestone-status">AFTER SNAPSHOT</span>
     </section>
     <section className="supply-feature">
       <div className="supply-feature-top"><div><span className="eyebrow">BUILT WITH A FIXED LIMIT</span><h2>BEX supply</h2></div><span className="supply-lock-mark"><LockKeyhole size={19}/></span></div>
@@ -851,7 +851,7 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
     </section>
     <section className="eligibility-redesign" id="bex-eligibility">
       <div className="eligibility-redesign-head">
-        <div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Snapshot eligibility</h2><p>4 steps · Snapshot 30 December 2026</p></div>
+        <div><span className="eyebrow">YOUR SNAPSHOT CHECKLIST</span><h2>Snapshot eligibility</h2><p>4 steps · Snapshot 1 January 2027</p></div>
         <div className="eligibility-score"><b>{completed}<small>/4</small></b><span>DONE</span></div>
       </div>
       <div className="eligibility-meter"><i style={{width:(completed/4*100)+"%"}}/></div>
