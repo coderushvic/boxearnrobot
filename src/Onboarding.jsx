@@ -96,13 +96,11 @@ export default function OnboardingFlow({ user, onComplete }) {
         <SceneArtwork step={step}/>
         <h1>{scene.title}</h1><p>{scene.caption}</p>
         {step===0&&<div className="box-onboarding-first-goal">
-          <div className="box-onboarding-question-heading"><span>QUICK QUESTION</span><b>What would you like to do first?</b><small>Choose what excites you most. You can do everything later.</small></div>
+          <div className="box-onboarding-question-heading"><span>QUICK QUESTION</span><b>What makes a gift worth sharing?</b></div>
           <div className="box-onboarding-goal-options">
-            <button type="button" className={firstGoal==="earn"?"is-selected":""} aria-pressed={firstGoal==="earn"} onClick={()=>setFirstGoal("earn")}><Coins/><span><b>Earn BEX</b><small>Complete tasks and check in</small></span><i>{firstGoal==="earn"?"✓":""}</i></button>
-            <button type="button" className={firstGoal==="boxes"?"is-selected":""} aria-pressed={firstGoal==="boxes"} onClick={()=>setFirstGoal("boxes")}><Gift/><span><b>Open mystery boxes</b><small>See what rewards I get</small></span><i>{firstGoal==="boxes"?"✓":""}</i></button>
-            <button type="button" className={firstGoal==="friends"?"is-selected":""} aria-pressed={firstGoal==="friends"} onClick={()=>setFirstGoal("friends")}><Users/><span><b>Invite my friends</b><small>Share gifts and earn together</small></span><i>{firstGoal==="friends"?"✓":""}</i></button>
+            <button type="button" className={firstGoal==="receiving"?"is-selected":""} aria-pressed={firstGoal==="receiving"} onClick={()=>setFirstGoal("receiving")}><Gift/><span><b>The joy of receiving it.</b></span><i>{firstGoal==="receiving"?"✓":""}</i></button>
+            <button type="button" className={firstGoal==="sharing"?"is-selected":""} aria-pressed={firstGoal==="sharing"} onClick={()=>setFirstGoal("sharing")}><Users/><span><b>The joy of sharing it.</b></span><i>{firstGoal==="sharing"?"✓":""}</i></button>
           </div>
-          {firstGoal&&<p className="box-onboarding-goal-feedback">Great choice! You can start with that as soon as onboarding is complete.</p>}
         </div>}
         {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>Growth Partner</b><small>Unlock 0.08 GRAM per qualified referral after 5 FRENDS</small></div></div>}
         {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
