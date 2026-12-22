@@ -801,7 +801,7 @@ async function adminAuthApi(request,env,path){
   if(!setupRequired)return fail("Initial setup has already been completed.",409,"setup_closed");
   const b=await readJson(request),username=String(b.username||"").trim().toLowerCase(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
   if(!/^[a-z0-9_.-]{3,32}$/.test(username))return fail("Username must be 3–32 characters and use letters, numbers, dots, underscores or hyphens.");
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return fail("Enter a valid email address.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return fail("Enter a valid email address.");
   if(password.length<12||password.length>128)return fail("Password must be at least 12 characters.");
   const salt=randomHex(16),hash=await passwordHash(password,salt),id=crypto.randomUUID();
   const result=await env.DB.prepare("INSERT INTO admin_accounts (id,username,email,password_hash,password_salt,role) SELECT ?,?,?,?,?,'super_admin' WHERE NOT EXISTS (SELECT 1 FROM admin_accounts)").bind(id,username,email,hash,salt).run();
