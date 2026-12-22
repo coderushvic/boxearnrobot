@@ -786,10 +786,47 @@ async function api(request, env) {
   }
   return fail("API route not found.", 404, "not_found");
 }
+
+const ADMIN_SESSION_COOKIE="boxearn_admin_session",ADMIN_SESSION_SECONDS=43200;
+function adminCookie(request){const raw=request.headers.get("cookie")||"",item=raw.split(";").map(x=>x.trim()).find(x=>x.startsWith(ADMIN_SESSION_COOKIE+"="));return item?decodeURIComponent(item.slice(ADMIN_SESSION_COOKIE.length+1)):"";}
+function adminCookieHeader(token,maxAge=ADMIN_SESSION_SECONDS){return ADMIN_SESSION_COOKIE+"="+encodeURIComponent(token)+"; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;}
+async function sha256Hex(value){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))));}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:310000,hash:"SHA-256"},key,256);return hex(new Uint8Array(bits));}
+async function createAdminSession(db,adminId){const token=randomHex(32),hash=await sha256Hex(token);await db.prepare("INSERT INTO admin_sessions (token_hash,admin_id,expires_at) VALUES (?,?,datetime('now','+12 hours'))").bind(hash,adminId).run();return token;}
+async function currentAdmin(request,db){const token=adminCookie(request);if(!token)return null;const hash=await sha256Hex(token);return await db.prepare("SELECT a.id,a.username,a.email,a.role,a.created_at,a.last_login_at FROM admin_sessions s JOIN admin_accounts a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND a.is_active=1").bind(hash).first()||null;}
+async function adminAuthApi(request,env,path){
+ const row=await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_accounts").first(),setupRequired=(row?.total||0)===0;
+ if(path==="/api/admin/auth/status"&&request.method==="GET")return json({ok:true,setupRequired});
+ if(path==="/api/admin/auth/setup"&&request.method==="POST"){
+  if(!setupRequired)return fail("Initial setup has already been completed.",409,"setup_closed");
+  const b=await readJson(request),username=String(b.username||"").trim().toLowerCase(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
+  if(!/^[a-z0-9_.-]{3,32}$/.test(username))return fail("Username must be 3–32 characters and use letters, numbers, dots, underscores or hyphens.");
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return fail("Enter a valid email address.");
+  if(password.length<12||password.length>128)return fail("Password must be at least 12 characters.");
+  const salt=randomHex(16),hash=await passwordHash(password,salt),id=crypto.randomUUID();
+  const result=await env.DB.prepare("INSERT INTO admin_accounts (id,username,email,password_hash,password_salt,role) SELECT ?,?,?,?,?,'super_admin' WHERE NOT EXISTS (SELECT 1 FROM admin_accounts)").bind(id,username,email,hash,salt).run();
+  if(!result.meta?.changes)return fail("Initial setup has already been completed.",409,"setup_closed");
+  const token=await createAdminSession(env.DB,id);return json({ok:true,admin:{id,username,email,role:"super_admin"}},201,{"set-cookie":adminCookieHeader(token)});
+ }
+ if(path==="/api/admin/auth/login"&&request.method==="POST"){
+  const b=await readJson(request),username=String(b.username||"").trim().toLowerCase(),password=String(b.password||"");if(!username||!password)return fail("Enter your username and password.");
+  const attempt=await env.DB.prepare("SELECT failed_attempts,locked_until FROM admin_login_attempts WHERE username=?").bind(username).first();
+  if(attempt?.locked_until&&new Date(attempt.locked_until+"Z").getTime()>Date.now())return fail("Too many failed attempts. Try again in 15 minutes.",429,"login_locked");
+  const a=await env.DB.prepare("SELECT id,username,email,password_hash,password_salt,role,is_active FROM admin_accounts WHERE username=? COLLATE NOCASE").bind(username).first();
+  const candidate=await passwordHash(password,a?.password_salt||"fixed-dummy-salt");
+  if(!a||!a.is_active||!safeEqual(candidate,a.password_hash)){await env.DB.prepare("INSERT INTO admin_login_attempts (username,failed_attempts,locked_until) VALUES (?,1,NULL) ON CONFLICT(username) DO UPDATE SET failed_attempts=failed_attempts+1,locked_until=CASE WHEN failed_attempts+1>=5 THEN datetime('now','+15 minutes') ELSE NULL END").bind(username).run();return fail("Incorrect username or password.",401,"invalid_credentials");}
+  await env.DB.prepare("DELETE FROM admin_login_attempts WHERE username=?").bind(username).run();await env.DB.prepare("UPDATE admin_accounts SET last_login_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(a.id).run();
+  const token=await createAdminSession(env.DB,a.id);return json({ok:true,admin:{id:a.id,username:a.username,email:a.email,role:a.role}},200,{"set-cookie":adminCookieHeader(token)});
+ }
+ if(path==="/api/admin/auth/logout"&&request.method==="POST"){const token=adminCookie(request);if(token)await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();return json({ok:true},200,{"set-cookie":adminCookieHeader("",0)});}
+ if(path==="/api/admin/auth/me"&&request.method==="GET"){const a=await currentAdmin(request,env.DB);return a?json({ok:true,admin:a}):fail("Please sign in.",401,"admin_unauthorized");}
+ return null;
+}
+
 async function adminApi(request, env, path) {
-  if (!env.ADMIN_SECRET) return fail("Admin actions are not configured.", 503, "admin_not_configured");
-  const provided = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!safeEqual(provided, env.ADMIN_SECRET)) return fail("Not authorized.", 401, "admin_unauthorized");
+  if(path.startsWith("/api/admin/auth/")){const response=await adminAuthApi(request,env,path);if(response)return response;}
+  const admin=await currentAdmin(request,env.DB);
+  if(!admin)return fail("Please sign in.",401,"admin_unauthorized");
   if (path === "/api/admin/notifications" && request.method === "GET") {
     const rows=await env.DB.prepare("SELECT title,body,created_at,COUNT(*) AS recipients FROM notifications WHERE type='announcement' GROUP BY title,body,created_at ORDER BY created_at DESC LIMIT 30").all();
     return json({ok:true,announcements:rows.results||[]});
@@ -803,21 +840,58 @@ async function adminApi(request, env, path) {
       SELECT lower(hex(randomblob(16))),telegram_id,'announcement',?,? FROM users`).bind(title,message).run();
     return json({ok:true,sent:true,recipientCount:result.meta?.changes||0});
   }
-  if (path === "/api/admin/dashboard" && request.method === "GET") {
-    const [users, pendingTasks, pendingWithdrawals, balances] = await Promise.all([
-      env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM task_submissions WHERE status='pending'").first(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM withdrawals WHERE status='pending'").first(),
-      env.DB.prepare("SELECT COALESCE(SUM(balance_micro),0) AS total_micro, COALESCE(SUM(boxes),0) AS total_boxes FROM users").first()
-    ]);
-    return json({ ok: true, dashboard: { users: users?.total || 0, pendingTasks: pendingTasks?.total || 0, pendingWithdrawals: pendingWithdrawals?.total || 0, balanceMicro: balances?.total_micro || 0, boxesOutstanding: balances?.total_boxes || 0 } });
+
+  if(path==="/api/admin/dashboard"&&request.method==="GET"){
+   const [u,pt,pw,bal,ref,spin,air,active,series,recent]=await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) total,SUM(CASE WHEN date(created_at)=date('now') THEN 1 ELSE 0 END) today FROM users").first(),
+    env.DB.prepare("SELECT COUNT(*) total FROM task_submissions WHERE status='pending'").first(),
+    env.DB.prepare("SELECT COUNT(*) total FROM withdrawals WHERE status='pending'").first(),
+    env.DB.prepare("SELECT COALESCE(SUM(balance_micro),0) micro,COALESCE(SUM(balance_bex),0) bex,COALESCE(SUM(balance_gram_micro),0) gram,COALESCE(SUM(boxes),0) boxes FROM users").first(),
+    env.DB.prepare("SELECT COUNT(*) total,SUM(CASE WHEN status='qualified' THEN 1 ELSE 0 END) qualified FROM referrals").first(),
+    env.DB.prepare("SELECT COUNT(*) total FROM daily_spins WHERE spin_date=?").bind(lagosDate()).first(),
+    env.DB.prepare("SELECT COUNT(*) total FROM airdrop_participants").first(),
+    env.DB.prepare("SELECT COUNT(*) total FROM tasks WHERE active=1").first(),
+    env.DB.prepare("SELECT date(created_at) day,COUNT(*) total FROM users WHERE created_at>=datetime('now','-6 days') GROUP BY date(created_at) ORDER BY day").all(),
+    env.DB.prepare("SELECT telegram_id,username,first_name,last_name,balance_bex,balance_gram_micro,boxes,created_at FROM users ORDER BY created_at DESC LIMIT 6").all()
+   ]);
+   return json({ok:true,dashboard:{users:u?.total||0,newUsersToday:u?.today||0,pendingTasks:pt?.total||0,pendingWithdrawals:pw?.total||0,balanceMicro:bal?.micro||0,balanceBex:bal?.bex||0,balanceGramMicro:bal?.gram||0,boxesOutstanding:bal?.boxes||0,referrals:ref?.total||0,qualifiedReferrals:ref?.qualified||0,spinsToday:spin?.total||0,airdropParticipants:air?.total||0,activeTasks:active?.total||0,userGrowth:series.results||[],recentUsers:recent.results||[]}});
+  }
+  if(path==="/api/admin/users"&&request.method==="GET"){
+   const term=String(new URL(request.url).searchParams.get("q")||"").trim().replace(/[%_]/g,"");
+   const q="%"+term+"%";
+   const rows=await env.DB.prepare("SELECT telegram_id,username,first_name,last_name,balance_micro,balance_bex,balance_gram_micro,boxes,created_at FROM users WHERE (?='' OR telegram_id LIKE ? OR username LIKE ? OR first_name LIKE ? OR last_name LIKE ?) ORDER BY created_at DESC LIMIT 150").bind(term,q,q,q,q).all();
+   return json({ok:true,users:rows.results||[]});
+  }
+  if(path==="/api/admin/referrals"&&request.method==="GET"){
+   const rows=await env.DB.prepare("SELECT r.inviter_id,r.invitee_id,r.status,r.created_at,i.username inviter_username,i.first_name inviter_name,u.username invitee_username,u.first_name invitee_name FROM referrals r LEFT JOIN users i ON i.telegram_id=r.inviter_id LEFT JOIN users u ON u.telegram_id=r.invitee_id ORDER BY r.created_at DESC LIMIT 150").all();return json({ok:true,referrals:rows.results||[]});
+  }
+  if(path==="/api/admin/ledger"&&request.method==="GET"){
+   const rows=await env.DB.prepare("SELECT l.id,l.telegram_id,l.event_type,l.amount_micro,l.amount_bex,l.amount_gram_micro,l.boxes_delta,l.spins_delta,l.reference,l.created_at,u.username,u.first_name FROM ledger l LEFT JOIN users u ON u.telegram_id=l.telegram_id ORDER BY l.created_at DESC LIMIT 100").all();return json({ok:true,entries:rows.results||[]});
+  }
+  if(path==="/api/admin/admins"&&request.method==="GET"){
+   if(admin.role!=="super_admin")return fail("Only the Super Admin can manage admin accounts.",403,"forbidden");
+   const rows=await env.DB.prepare("SELECT id,username,email,role,is_active,created_at,last_login_at FROM admin_accounts ORDER BY created_at").all();return json({ok:true,admins:rows.results||[]});
+  }
+  if(path==="/api/admin/admins"&&request.method==="POST"){
+   if(admin.role!=="super_admin")return fail("Only the Super Admin can create admin accounts.",403,"forbidden");
+   const b=await readJson(request),username=String(b.username||"").trim().toLowerCase(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
+   if(!/^[a-z0-9_.-]{3,32}$/.test(username)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128)return fail("Enter a valid username, email and password (minimum 12 characters).");
+   const salt=randomHex(16),hash=await passwordHash(password,salt),id=crypto.randomUUID();
+   try{await env.DB.prepare("INSERT INTO admin_accounts (id,username,email,password_hash,password_salt,role) VALUES (?,?,?,?,?,'admin')").bind(id,username,email,hash,salt).run();}catch{return fail("That username or email address is already in use.",409,"admin_exists");}
+   return json({ok:true,admin:{id,username,email,role:"admin",is_active:1}},201);
+  }
+  if(path==="/api/admin/admins/status"&&request.method==="POST"){
+   if(admin.role!=="super_admin")return fail("Only the Super Admin can manage admin accounts.",403,"forbidden");
+   const b=await readJson(request);if(b.id===admin.id)return fail("You cannot disable your own account.");
+   const target=await env.DB.prepare("SELECT role FROM admin_accounts WHERE id=?").bind(b.id||"").first();
+   if(!target||target.role==="super_admin"||typeof b.active!=="boolean")return fail("Admin account not found or cannot be changed.",404);
+   await env.DB.prepare("UPDATE admin_accounts SET is_active=? WHERE id=?").bind(b.active?1:0,b.id).run();if(!b.active)await env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id=?").bind(b.id).run();return json({ok:true});
   }
   if (path === "/api/admin/tasks/status" && request.method === "POST") {
     const body = await readJson(request);
     const id = String(body.id || "").trim();
-    const allowed = new Set(["facebook-follow", "youtube-subscribe", "instagram-follow"]);
-    if (!allowed.has(id) || typeof body.active !== "boolean") return fail("Choose a supported social task and a valid status.");
-    const result = await env.DB.prepare("UPDATE tasks SET active=? WHERE id=? AND task_type IN ('facebook','youtube','instagram')").bind(body.active ? 1 : 0, id).run();
+    if (!/^[a-z0-9_-]{3,60}$/.test(id) || typeof body.active !== "boolean") return fail("Choose a valid task and status.");
+    const result = await env.DB.prepare("UPDATE tasks SET active=? WHERE id=?").bind(body.active ? 1 : 0, id).run();
     if (!result.meta?.changes) return fail("Task not found.", 404, "task_not_found");
     const task = await env.DB.prepare("SELECT id,title,description,reward_bex,task_type,active FROM tasks WHERE id=?").bind(id).first();
     return json({ ok: true, task });
