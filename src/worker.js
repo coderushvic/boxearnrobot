@@ -844,6 +844,29 @@ async function adminApi(request, env, path) {
     return json({ok:true,sent:true,recipientCount:result.meta?.changes||0});
   }
 
+  if(path==="/api/admin/broadcasts"&&request.method==="GET"){
+    const rows=await env.DB.prepare("SELECT id,target,message,status,recipient_total,sent_count,failed_count,last_error,created_at,completed_at FROM telegram_broadcasts ORDER BY created_at DESC LIMIT 30").all();
+    return json({ok:true,broadcasts:rows.results||[]});
+  }
+  if(path==="/api/admin/broadcasts"&&request.method==="POST"){
+    if(!env.TELEGRAM_BOT_TOKEN)return fail("Telegram bot token is not configured.",503,"telegram_not_configured");
+    const b=await readJson(request),target=String(b.target||""),message=String(b.message||"").trim();
+    if(!["bot","channel"].includes(target))return fail("Choose a valid broadcast destination.");
+    if(!message||message.length>4096)return fail("Enter a message between 1 and 4,096 characters.");
+    const id=crypto.randomUUID();
+    if(target==="channel"){
+      const chatId=env.AIRDROP_CHANNEL_ID||"@boxearnofficial";
+      const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:message,disable_web_page_preview:false})});
+      const result=await response.json();
+      if(!response.ok||!result?.ok)return fail(result?.description||"Telegram could not publish to the channel.",502,"telegram_broadcast_failed");
+      await env.DB.prepare("INSERT INTO telegram_broadcasts (id,target,message,status,recipient_total,sent_count,created_by,completed_at) VALUES (?,'channel',?,'completed',1,1,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))").bind(id,message,admin.id).run();
+      return json({ok:true,broadcast:{id,target,status:"completed",sentCount:1}});
+    }
+    const total=await env.DB.prepare("SELECT COUNT(*) AS total FROM users").first();
+    await env.DB.prepare("INSERT INTO telegram_broadcasts (id,target,message,status,cursor_telegram_id,recipient_total,created_by) VALUES (?,'bot',?,'queued','0',?,?)").bind(id,message,total?.total||0,admin.id).run();
+    return json({ok:true,broadcast:{id,target,status:"queued",recipientTotal:total?.total||0}});
+  }
+
   if(path==="/api/admin/dashboard"&&request.method==="GET"){
    const [u,pt,pw,bal,ref,spin,air,active,series,recent]=await Promise.all([
     env.DB.prepare("SELECT COUNT(*) total,SUM(CASE WHEN date(created_at)=date('now') THEN 1 ELSE 0 END) today FROM users").first(),
@@ -958,6 +981,30 @@ async function adminApi(request, env, path) {
   }
   return fail("Admin route not found.", 404, "not_found");
 }
+async function processTelegramBroadcasts(env) {
+  if(!env.DB||!env.TELEGRAM_BOT_TOKEN)return;
+  const job=await env.DB.prepare("SELECT * FROM telegram_broadcasts WHERE target='bot' AND status IN ('queued','sending') ORDER BY created_at LIMIT 1").first();
+  if(!job)return;
+  await env.DB.prepare("UPDATE telegram_broadcasts SET status='sending' WHERE id=?").bind(job.id).run();
+  const batch=await env.DB.prepare("SELECT telegram_id FROM users WHERE CAST(telegram_id AS INTEGER)>CAST(? AS INTEGER) ORDER BY CAST(telegram_id AS INTEGER) LIMIT 20").bind(job.cursor_telegram_id||"0").all();
+  const recipients=batch.results||[];
+  if(!recipients.length){
+    await env.DB.prepare("UPDATE telegram_broadcasts SET status='completed',completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(job.id).run();
+    return;
+  }
+  const outcomes=await Promise.all(recipients.map(async user=>{
+    try{
+      const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:user.telegram_id,text:job.message,disable_web_page_preview:false})});
+      const result=await response.json();
+      return {ok:response.ok&&result?.ok===true,error:result?.description||""};
+    }catch(error){return {ok:false,error:error?.message||"Telegram request failed."};}
+  }));
+  const sent=outcomes.filter(x=>x.ok).length,failed=outcomes.length-sent;
+  const lastError=outcomes.find(x=>!x.ok)?.error||null;
+  const cursor=recipients[recipients.length-1].telegram_id;
+  await env.DB.prepare("UPDATE telegram_broadcasts SET cursor_telegram_id=?,sent_count=sent_count+?,failed_count=failed_count+?,last_error=? WHERE id=?").bind(cursor,sent,failed,lastError,job.id).run();
+}
+
 async function ensureTelegramWebhook(env) {
   if (!env.TELEGRAM_BOT_TOKEN) {
     console.warn("BOX EARN Telegram webhook auto-registration skipped: bot token is not configured.");
@@ -1017,8 +1064,13 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(ensureTelegramWebhook(env).catch((error) => {
-      console.error("BOX EARN Telegram webhook auto-registration failed:", error?.message || error);
-    }));
+    ctx.waitUntil(Promise.all([
+      ensureTelegramWebhook(env).catch((error) => {
+        console.error("BOX EARN Telegram webhook auto-registration failed:", error?.message || error);
+      }),
+      processTelegramBroadcasts(env).catch((error) => {
+        console.error("BOX EARN Telegram broadcast processing failed:", error?.message || error);
+      })
+    ]));
   }
 };
