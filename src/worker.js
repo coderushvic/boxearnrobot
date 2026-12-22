@@ -605,11 +605,11 @@ async function api(request, env) {
     const results=await env.DB.batch([
       env.DB.prepare("UPDATE daily_spin_test_credits SET spins_remaining=spins_remaining-1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND spins_remaining>0 AND ?=1").bind(uid,isTestSpin?1:0),
       env.DB.prepare("UPDATE daily_spin_campaign SET spent_gram_micro=spent_gram_micro+? WHERE campaign_key='daily_spin' AND spent_gram_micro+?<=budget_gram_micro AND EXISTS (SELECT 1 FROM daily_spin_campaign_window WHERE campaign_key='daily_spin' AND starts_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND (?=1 OR NOT EXISTS (SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?)) AND (?=0 OR changes()=1)").bind(rewardGramMicro,rewardGramMicro,isTestSpin?1:0,uid,spinDate,isTestSpin?1:0),
-      env.DB.prepare("INSERT INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) SELECT ?,?,?,?,?,?,? WHERE changes()=1").bind(spinId,uid,spinRecordDate,rewardType,rewardBex,rewardGramMicro,boxesDelta),
+      env.DB.prepare("INSERT INTO daily_spins (id,telegram_id,spin_date,reward_type,reward_bex,reward_gram_micro,boxes_delta) SELECT ?,?,?,?,?,?,?,? WHERE ?=1 OR changes()=1").bind(spinId,uid,spinRecordDate,rewardType,rewardBex,rewardGramMicro,boxesDelta,isTestSpin?1:0),
       env.DB.prepare("UPDATE users SET balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,boxes=boxes+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(rewardBex,rewardGramMicro,boxesDelta,uid),
       env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,amount_gram_micro,boxes_delta,reference,metadata) SELECT ?,?,'daily_spin',?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,rewardBex,rewardGramMicro,boxesDelta,`spin:${uid}:${spinRecordDate}`,JSON.stringify({spinId,rewardType,matchCount,testSpin:isTestSpin}))
     ]);
-    if(!results[1]?.meta?.changes){
+    if(!results[2]?.meta?.changes){
       const alreadyUsed=await env.DB.prepare("SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?").bind(uid,spinDate).first();
       if(alreadyUsed)return fail("You have already used today's Daily Spin.",409,"daily_spin_used");
       return fail("Daily Spin rewards are being updated. Please try again.",503,"daily_spin_unavailable");
