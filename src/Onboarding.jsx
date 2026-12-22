@@ -65,8 +65,8 @@ export default function OnboardingFlow({ user, onComplete }) {
           <BoxArtwork revealing={giftOpened} />
           <span className="box-onboarding-art-glow"/>
         </div>
-        {!giftOpened?<><h1>{referred?(inviter?inviter+" sent you a gift!":"Your friend sent you a gift!"):"A welcome gift from BOX EARN!"}</h1>
-          <p>Your gift is ready. Accept it to open your BOX EARN rewards.</p>
+        {!giftOpened?<><h1>{referred?(inviter?inviter+" saved a gift just for you!":"Your friend saved a gift just for you!"):"We've saved a gift just for you!"}</h1>
+          <p>Accept your gift to see what's inside.</p>
           <button className="box-onboarding-cta" onClick={()=>setGiftOpened(true)}>Accept My Gift <Gift size={18}/></button>
         </>:<>
           <h1>Your gifts are inside!</h1>
