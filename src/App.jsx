@@ -1107,8 +1107,8 @@ export default function App() {
   async function finishOnboarding() {
     await apiRequest("/api/onboarding/complete",{method:"POST",body:"{}"});
     setOnboardingOpen(false);
-    setActive("airdrop");
-    window.setTimeout(()=>document.getElementById("bex-eligibility")?.scrollIntoView({behavior:"smooth",block:"start"}),180);
+    setActive("tasks");
+    window.setTimeout(()=>document.getElementById("snapshot-requirements")?.scrollIntoView({behavior:"smooth",block:"start"}),220);
   }
   async function submitTask(taskId) {
     setSubmitting(taskId);
