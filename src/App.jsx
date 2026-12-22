@@ -473,7 +473,7 @@ function BoxesPage({ user, boxCountOverride, onOpen, opening, revealing, reward,
     animationRefs.current.forEach((animation,index)=>{try{animation?.cancel();}catch{} const node=reelRefs.current[index];if(node)node.style.transform='translate3d(0,'+(-24*63)+'px,0)';});
     animationRefs.current=[];clearSpinTimers();
     if(slotAudioRef.current&&slotAudioRef.current.state!=='closed'){try{slotAudioRef.current.suspend();}catch{}}
-    setSlotSpinning(false);if(localSpinResult)setSpinRevealOpen(true);onSpinComplete?.();
+    setSlotSpinning(false);if(localSpinResult?.rewardType==="none")setSpinRevealOpen(true);onSpinComplete?.(localSpinResult);
   }
   useEffect(()=>{
     if(!spinStartPending)return;
@@ -837,6 +837,23 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   </div>;
 }
 
+function RewardCelebration({ reward, claimed, onClaim, onDismiss }) {
+  if (!reward) return null;
+  const items = (reward.items || []).filter(item => Number(item.value) > 0);
+  return createPortal(<div className="reward-backdrop" role="presentation">
+    <div className="reward-popup" role="dialog" aria-modal="true" aria-labelledby="earned-reward-title">
+      <div className="reward-popup-glow"></div>
+      <span className="reward-kicker">{claimed?<><CheckCircle2 size={13}/> REWARD SUCCESSFULLY CLAIMED</>:<><Sparkles size={13}/> A LITTLE SOMETHING FOR YOU</>}</span>
+      <div className="reward-gift-mark">{claimed?<CheckCircle2 size={30}/>:<Gift size={30}/>}</div>
+      <h2 id="earned-reward-title">{claimed?"Congratulations!":(reward.title||"You earned a reward!")}</h2>
+      <p>{claimed?"Your reward has been credited successfully.":(reward.description||"Your reward is ready to claim.")}</p>
+      <div className="earned-reward-items">{items.map((item,index)=><strong className="reward-amount" key={item.label+index}>+{item.value} <small>{item.label==="GRAM"?<><GramIcon size={15}/> GRAM</>:item.label}</small></strong>)}</div>
+      <span className="reward-added"><CheckCircle2 size={14}/>{claimed?"Reward credited successfully":"Added to your balance"}</span>
+      {claimed?<button className="primary-button" type="button" onClick={onDismiss}>OK</button>:<button className="primary-button" type="button" onClick={onClaim}>Claim my reward <Sparkles size={15}/></button>}
+    </div>
+  </div>,document.body);
+}
+
 export default function App() {
   const [active,setActive]=useState("home");
   const [user,setUser]=useState(null);
@@ -868,7 +885,7 @@ export default function App() {
   const [revealing,setRevealing]=useState(false);
   const [pendingReward,setPendingReward]=useState("");
   const [rewardModalOpen,setRewardModalOpen]=useState(false);
-  const [claimSuccessOpen,setClaimSuccessOpen]=useState(false);
+  const [claimSuccessOpen,setClaimSuccessOpen]=useState(false);\n  const [earnedReward,setEarnedReward]=useState(null);\n  const [earnedRewardClaimed,setEarnedRewardClaimed]=useState(false);
   const [boxCountOverride,setBoxCountOverride]=useState(null);
   const [soundOn,setSoundOn]=useState(true);
   const rewardAudio=useRef(null);
@@ -953,7 +970,7 @@ export default function App() {
     if(checkedIn||checkingIn)return;
     setCheckingIn(true);
     const result=await perform(()=>apiRequest("/api/checkin",{method:"POST",body:"{}"}));
-    if(result)setNotice("You received "+result.bexAwarded+" BEX"+(result.boxesAwarded>0?" and "+result.boxesAwarded+" mystery "+(result.boxesAwarded===1?"box":"boxes"):"")+"!");
+    if(result){setEarnedReward({title:"Daily reward unlocked",description:"Your daily check-in reward is ready.",items:[{value:result.bexAwarded,label:"BEX"},...(result.boxesAwarded>0?[{value:result.boxesAwarded,label:result.boxesAwarded===1?"MYSTERY BOX":"MYSTERY BOXES"}]:[])]});setEarnedRewardClaimed(false);}
     setCheckingIn(false);
   }
   function playRewardChime() {
@@ -980,7 +997,7 @@ export default function App() {
     playRewardChime();
   }
   useEffect(() => {
-    if (!claimSuccessOpen) return undefined;
+    if (!claimSuccessOpen && !earnedRewardClaimed) return undefined;
     const colors = ["#12b875", "#e6bd68", "#f4e7c5", "#68dce4", "#a88be8", "#ffffff"];
     const timers = [];
     const burst = (origin,count,spread,velocity) => confetti({particleCount:count,spread,startVelocity:velocity,gravity:.82,ticks:260,decay:.91,scalar:1.08,origin,colors,shapes:["square","circle"],zIndex:10000});
@@ -993,7 +1010,7 @@ export default function App() {
     const sideCannons=()=>{burst({x:0,y:.68},4,48,34);burst({x:1,y:.68},4,48,34);if(Date.now()<end)frameId=requestAnimationFrame(sideCannons);};
     frameId=requestAnimationFrame(sideCannons);
     return ()=>{timers.forEach(window.clearTimeout);cancelAnimationFrame(frameId);confetti.reset();};
-  }, [claimSuccessOpen]);
+  }, [claimSuccessOpen, earnedRewardClaimed]);
   useEffect(() => {
     if (!revealing || !pendingReward) return undefined;
     // Fallback for devices that fail to dispatch animationend (e.g. a tab resumes late).
@@ -1047,7 +1064,7 @@ export default function App() {
         if((result.stats?.verifiedViews||0)>viewsBefore){verified=true;break;}
       }
       await refreshData();
-      setNotice(verified?"30 BEX and 1 mystery box have been added to your account!":"Your ad is awaiting confirmation. Your 30 BEX and mystery box will be credited automatically once the view is verified.");
+      if(verified){setEarnedReward({title:"Ad reward unlocked",description:"Thanks for watching. Your verified ad reward is ready.",items:[{value:30,label:"BEX"},{value:1,label:"MYSTERY BOX"}]});setEarnedRewardClaimed(false);}else setNotice("Your ad is awaiting confirmation. Your 30 BEX and mystery box will be credited automatically once the view is verified.");
     } catch(e) {
       if(e?.status===429 || e?.code==="ad_cooldown") {
         const seconds=e.retryAfterSeconds||1500;
@@ -1090,11 +1107,11 @@ export default function App() {
     <main key={active} className="main-view">
       {active==="home"&&<HomePage user={user} onNavigate={setActive} checkedIn={checkedIn} checkinDay={checkinDay} onCheckIn={checkIn} checkingIn={checkingIn} spinInfo={spinInfo}/>}
       {active==="tasks"&&<TasksPage user={user} tasks={tasks} hiddenTaskIds={hiddenTaskIds} onSubmit={submitTask} submitting={submitting} onWatchAd={watchAd} watchingAd={watchingAd} adCooldown={adCooldown} adStats={adStats} onNavigate={setActive} airdrop={airdrop} onAirdropUpdate={async next=>{if(next)setAirdrop(next);else{const result=await apiRequest("/api/airdrop");setAirdrop(result.airdrop);}}}/>}
-      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={()=>setSpinning(false)}/>}
+      {active==="boxes"&&<BoxesPage user={user} boxCountOverride={boxCountOverride} onOpen={openBox} opening={opening} revealing={revealing} reward={lastReward} onRevealComplete={finishReveal} rewardModalOpen={rewardModalOpen} onClaimReward={()=>{setRewardModalOpen(false);setClaimSuccessOpen(true);}} claimSuccessOpen={claimSuccessOpen} onDismissReward={()=>{setClaimSuccessOpen(false);setBoxCountOverride(null);}} soundOn={soundOn} onToggleSound={()=>setSoundOn(v=>!v)} spinInfo={spinInfo} spinResult={spinResult} spinning={spinning} onSpin={spinPrizeDrop} onSpinComplete={result=>{setSpinning(false);if(result&&result.rewardType!=="none"){const items=result.rewardType==="gram"?[{value:formatSlotGram(Number(result.rewardGramMicro||0)/1000000),label:"GRAM"}]:result.rewardType==="bex"?[{value:Number(result.rewardBex||0),label:"BEX"}]:[{value:Number(result.boxesDelta||1),label:Number(result.boxesDelta||1)===1?"MYSTERY BOX":"MYSTERY BOXES"}];setEarnedReward({title:"Daily Spin reward unlocked",description:"Your winning spin has been confirmed. Congratulations!",items});setEarnedRewardClaimed(false);}}}/>}
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
-    {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
+    {earnedReward&&<RewardCelebration reward={earnedReward} claimed={earnedRewardClaimed} onClaim={()=>setEarnedRewardClaimed(true)} onDismiss={()=>{setEarnedReward(null);setEarnedRewardClaimed(false);}}/>}\n    {onboardingOpen&&<OnboardingFlow user={user} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
     {withdrawOpen&&createPortal(<div className="modal-backdrop" onClick={()=>setWithdrawOpen(false)}><form className="withdraw-modal" onSubmit={submitWithdrawal} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setWithdrawOpen(false)}>×</button><span className="modal-icon"><Wallet size={22}/></span><span className="eyebrow">USDT · BEP20</span><h2>Withdraw funds</h2><p>Enter your amount and BEP20 wallet.</p><div className="modal-balance"><span>AVAILABLE BALANCE</span><b>{Number(user?.balanceUsdt||0).toFixed(2)} USDT</b></div><label className="withdraw-label">Amount (USDT)<input type="number" min="0.10" step="0.000001" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="withdraw-label">BEP20 wallet address<input type="text" required placeholder="0x…" value={wallet} onChange={e=>setWallet(e.target.value)}/></label><button className="primary-button" type="submit" disabled={withdrawing}>{withdrawing?"Submitting…":"Submit withdrawal request"}<ArrowRight size={16}/></button></form></div>,document.body)}
