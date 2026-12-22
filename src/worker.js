@@ -410,10 +410,10 @@ async function api(request, env) {
 
   if (path === "/api/notifications" && request.method === "GET") {
     const freshUser = await env.DB.prepare("SELECT boxes FROM users WHERE telegram_id=?").bind(uid).first();
-    const boxCount = Math.max(0, Number(freshUser?.boxes || 0));
+    const boxCount = Math.max(0, Math.trunc(Number(freshUser?.boxes || 0)));
     if (boxCount > 0) {
       await env.DB.prepare(`INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key)
-        VALUES (lower(hex(randomblob(16))),?,'boxes',CASE WHEN ?=1 THEN '1 Mystery Box Ready!' ELSE ? || ' Mystery Boxes Ready!' END,'Open your boxes now.','boxes_available')
+        VALUES (lower(hex(randomblob(16))),?,'boxes',CASE WHEN ?=1 THEN '1 Mystery Box Ready!' ELSE CAST(? AS INTEGER) || ' Mystery Boxes Ready!' END,'Open your boxes now.','boxes_available')
         ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL
         DO UPDATE SET title=excluded.title,body=excluded.body,created_at=CASE WHEN notifications.title<>excluded.title OR notifications.body<>excluded.body THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE notifications.created_at END,
           read_at=CASE WHEN notifications.title<>excluded.title OR notifications.body<>excluded.body THEN NULL ELSE notifications.read_at END`).bind(uid,boxCount,boxCount).run();
