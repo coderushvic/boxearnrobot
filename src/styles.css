@@ -4203,3 +4203,87 @@
   padding-top:7px;
   border-top:1px solid rgba(211,226,211,.11);
 }
+
+
+/* Compact, balanced Growth Partner card layout */
+.growth-partner-status-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:13px 15px 12px!important;
+  margin:0 0 14px!important;
+  text-align:left!important;
+  border-radius:17px!important;
+  background:
+    radial-gradient(ellipse at 94% 0%,rgba(80,213,154,.14),transparent 38%),
+    repeating-linear-gradient(135deg,rgba(218,238,220,.018) 0 1px,transparent 1px 15px),
+    linear-gradient(125deg,#10271f 0%,#10201b 54%,#111d1b 100%)!important;
+}
+.growth-partner-card-topline{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-width:0;
+}
+.growth-partner-card-topline .eyebrow{
+  display:block;margin:0!important;color:#8be0b7!important;
+  font-size:10px!important;line-height:1.2!important;letter-spacing:1.15px!important;
+  font-weight:950!important;white-space:nowrap;
+}
+.growth-partner-card-hint{
+  color:rgba(201,221,207,.56);font-size:8px;font-weight:850;letter-spacing:1px;
+  white-space:nowrap;
+}
+.growth-partner-status-card .growth-partner-rate{
+  display:inline-flex!important;align-self:flex-start;align-items:center;gap:7px;
+  max-width:100%;min-height:35px;padding:4px 9px!important;
+  border:1px solid rgba(225,195,125,.28);border-radius:10px;
+  background:linear-gradient(105deg,rgba(221,190,118,.13),rgba(255,255,255,.035));
+  white-space:nowrap;
+}
+.growth-partner-status-card .growth-partner-rate svg,
+.growth-partner-status-card .growth-partner-rate img{
+  display:block;flex:0 0 25px;width:25px;height:25px;object-fit:contain;
+}
+.growth-partner-status-card .growth-partner-rate>b{
+  color:#f2d99a;font-size:13px;line-height:1;font-weight:950;
+}
+.growth-partner-status-card .growth-partner-rate>small{
+  color:#d0d8cc;font-size:8px;line-height:1;font-weight:850;letter-spacing:.35px;
+}
+.growth-partner-status-card>strong{
+  display:block;margin:1px 0 0!important;color:#f4f4e9;
+  font-size:16px;line-height:1.2;font-weight:850;
+}
+.growth-partner-status-card>p{
+  margin:0!important;max-width:100%;color:#b9c9bf;
+  font-size:11px;line-height:1.35;
+}
+.growth-partner-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:2px;padding-top:8px;border-top:1px solid rgba(220,236,221,.1);
+}
+.growth-partner-status-card .growth-partner-progress{
+  display:flex!important;align-items:center;gap:8px;width:auto;min-width:0;flex:1;
+  margin:0!important;text-align:left;
+}
+.growth-partner-status-card .growth-partner-progress>b{
+  flex:none;margin:0!important;color:#f0d99e;font-size:12px;line-height:1;
+}
+.growth-partner-status-card .growth-partner-progress>i{
+  display:block;flex:1;min-width:28px;height:6px;margin:0!important;
+  overflow:hidden;border-radius:99px;background:rgba(255,255,255,.13);
+}
+.growth-partner-status-card .growth-partner-card-action{
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;
+  flex:none;margin:0!important;padding:0!important;border:0!important;
+  color:#8fe0b9;font-size:8px;line-height:1;font-weight:950;letter-spacing:.65px;
+  white-space:nowrap;
+}
+@media(max-width:380px){
+  .growth-partner-status-card{padding:12px!important;gap:7px!important}
+  .growth-partner-card-hint{font-size:7px}
+  .growth-partner-status-card .growth-partner-rate>small{font-size:7px}
+  .growth-partner-status-card>p{font-size:10.5px}
+}
