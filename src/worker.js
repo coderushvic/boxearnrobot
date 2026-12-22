@@ -554,9 +554,10 @@ async function api(request, env) {
   }
   if (path === "/api/boxes/open" && request.method === "POST") {
     const roll=randomInt(10000);let rewardType,rewardBex=0,rewardGramMicro=0;
-    if(roll<5500){rewardType="bex";rewardBex=randomInt(2)===0?25:50;}
-    else if(roll<8000){rewardType="gram";rewardGramMicro=300000;}
-    else if(roll<9980){rewardType="gram";rewardGramMicro=300000+randomInt(36)*10000;}
+    // Mystery boxes: 85% BEX and 15% total GRAM probability.
+    if(roll<8500){rewardType="bex";rewardBex=randomInt(2)===0?25:50;}
+    else if(roll<9333){rewardType="gram";rewardGramMicro=300000;}
+    else if(roll<9993){rewardType="gram";rewardGramMicro=300000+randomInt(36)*10000;}
     else{rewardType="gram";rewardGramMicro=660000+randomInt(285)*10000;}
     const results=await env.DB.batch([
       env.DB.prepare("UPDATE users SET boxes=boxes-1,balance_bex=balance_bex+?,balance_gram_micro=balance_gram_micro+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND boxes>0").bind(rewardBex,rewardGramMicro,uid),
@@ -598,7 +599,7 @@ async function api(request, env) {
       rewardType="bex";
       rewardBex=randomInt(2)?25:50;
       matchCount=rewardBex===25?2:3;
-    }else if(roll<9980){
+    }else if(roll<9970){
       rewardType="gram";
       matchCount=2;
       rewardGramMicro=50000+randomInt(600001);
