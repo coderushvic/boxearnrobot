@@ -4790,3 +4790,67 @@
 @media(prefers-reduced-motion:reduce){
   .box-onboarding-activity-art *{animation:none!important}
 }
+
+
+/* Step 2: make the central earning card a larger sibling of the check-in and spin cards. */
+/* One shared emerald-and-gold material language across all three activity cards. */
+.box-onboarding-activity-art .onboarding-activity-main,
+.box-onboarding-activity-art .onboarding-activity-float{
+  border:1px solid rgba(217,182,111,.62);
+  background:linear-gradient(145deg,#1a3b29 0%,#10291d 58%,#0c2117 100%);
+  color:#e9d095;
+  box-shadow:0 12px 25px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.09);
+}
+.box-onboarding-activity-art .onboarding-activity-main{
+  width:154px;height:154px;
+  gap:8px;
+  border-radius:25px;
+}
+.box-onboarding-activity-art .onboarding-activity-main:after{display:none}
+.box-onboarding-activity-art .onboarding-activity-main-icon{
+  width:66px;height:66px;
+  display:grid;place-items:center;
+  border:1px solid rgba(217,182,111,.5);
+  border-radius:17px;
+  background:linear-gradient(145deg,#24563a,#10291d);
+  color:#e9d095;
+  filter:none;
+  box-shadow:inset 0 1px rgba(255,255,255,.1);
+}
+.box-onboarding-activity-art .onboarding-activity-main-icon svg{
+  width:43px;height:43px;stroke-width:1.8;
+}
+.box-onboarding-activity-art .onboarding-activity-main>b{
+  color:#f1dba7;
+  font-size:9px;font-weight:950;letter-spacing:1px;
+}
+.box-onboarding-activity-art .onboarding-activity-main>small{
+  color:#a9c6b1;
+  font-size:7px;font-weight:850;letter-spacing:.65px;
+}
+.box-onboarding-activity-art .onboarding-activity-float{
+  min-height:67px;
+  border-radius:17px;
+  padding:10px 12px;
+  gap:9px;
+}
+.box-onboarding-activity-art .onboarding-activity-float>svg{
+  color:#e9d095;
+  filter:none;
+}
+.box-onboarding-activity-art .onboarding-activity-float>span>b{
+  color:#f1dba7;
+  font-size:9px;font-weight:950;letter-spacing:.7px;
+}
+.box-onboarding-activity-art .onboarding-activity-float>span>small{
+  color:#a9c6b1;
+  font-size:7px;font-weight:800;letter-spacing:.45px;
+}
+@media(max-width:380px){
+  .box-onboarding-activity-art .onboarding-activity-main{width:137px;height:137px;border-radius:23px}
+  .box-onboarding-activity-art .onboarding-activity-main-icon{width:58px;height:58px;border-radius:15px}
+}
+@media(max-height:700px){
+  .box-onboarding-activity-art .onboarding-activity-main{width:128px;height:128px}
+  .box-onboarding-activity-art .onboarding-activity-main-icon{width:53px;height:53px}
+}
