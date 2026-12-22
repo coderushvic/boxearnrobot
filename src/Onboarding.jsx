@@ -8,7 +8,7 @@ import BoxArtwork from "./BoxArtwork.jsx";
 const scenes = [
   { eyebrow: "YOUR WELCOME GIFT", title: "Welcome to BOX EARN!", caption: "Your welcome gifts are in your account. Explore earning tasks, daily spins and mystery boxes to make the most of them.", action: "Explore BOX EARN" },
   { eyebrow: "EARN MORE EVERY DAY", title: "Turn actions into rewards", caption: "Check in. Complete tasks. Spin daily.", action: "Show Me How" },
-  { eyebrow: "PASS THE GOODNESS ON", title: "Share gifts with your friends!", caption: "Invite friends to BOX EARN. When they qualify, you unlock more rewards together.", action: "Continue to Snapshot" },
+  { eyebrow: "SHARE THE GIFTS", title: "Invite friends. Earn together.", caption: "Share your link. Earn when friends qualify.", action: "Continue to Snapshot" },
   { eyebrow: "YOUR NEXT MILESTONE", title: "Get ready for the snapshot", caption: "Complete your snapshot requirements before 30 December 2026 to put yourself in the best position for the airdrop.", action: "Complete Snapshot Tasks" }
 ];
 
@@ -29,9 +29,15 @@ function SceneArtwork({step}) {
     <span className="box-onboarding-art-glow"/>
   </div>;
   if(step===2) return <div className="box-onboarding-art box-onboarding-sharing-art">
-    <motion.div className="onboarding-share-node share-friends" animate={{y:[0,-6,0]}} transition={{duration:2.6,repeat:Infinity,ease:"easeInOut"}}><Users size={30}/></motion.div>
-    <motion.div className="onboarding-share-node share-gift" animate={{scale:[1,1.06,1],rotate:[0,3,0]}} transition={{duration:2.8,repeat:Infinity,ease:"easeInOut"}}><Gift size={38}/></motion.div>
-    <motion.div className="onboarding-share-node share-coins" animate={{y:[0,7,0]}} transition={{duration:2.4,repeat:Infinity,ease:"easeInOut"}}><Coins size={29}/></motion.div>
+    <motion.div className="onboarding-share-node share-friends" animate={{y:[0,-7,0]}} transition={{duration:2.7,repeat:Infinity,ease:"easeInOut"}}>
+      <Users size={29}/><b>FRIENDS</b>
+    </motion.div>
+    <motion.div className="onboarding-share-node share-gift" animate={{y:[0,-5,0],scale:[1,1.045,1]}} transition={{duration:2.9,repeat:Infinity,ease:"easeInOut"}}>
+      <Gift size={38}/><b>SHARE GIFTS</b>
+    </motion.div>
+    <motion.div className="onboarding-share-node share-coins" animate={{y:[0,7,0]}} transition={{duration:2.5,repeat:Infinity,ease:"easeInOut"}}>
+      <Coins size={28}/><b>REWARDS</b>
+    </motion.div>
     <span className="box-onboarding-art-glow"/>
   </div>;
   return <div className="box-onboarding-art box-onboarding-snapshot-art">
@@ -109,7 +115,10 @@ export default function OnboardingFlow({ user, onComplete }) {
             <button type="button" className={firstGoal==="sharing"?"is-selected":""} aria-pressed={firstGoal==="sharing"} onClick={()=>setFirstGoal("sharing")}><Users/><span><b>The joy of sharing it.</b></span><i>{firstGoal==="sharing"?"✓":""}</i></button>
           </div>
         </div>}
-        {step===2&&<div className="box-onboarding-referral-rewards"><div><Coins/><b>25 BEX</b><small>When your invited friend completes the snapshot</small></div><div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>Growth Partner</b><small>Unlock 0.08 GRAM per qualified referral after 5 FRENDS</small></div></div>}
+        {step===2&&<div className="box-onboarding-referral-rewards">
+          <div><Coins/><b>25 BEX</b><small>When a friend completes the snapshot.</small></div>
+          <div><img src="/assets/gram/gram_diamond_mark.svg" alt="GRAM"/><b>0.08 GRAM</b><small>Per qualified referral after 5 FRENDS.</small></div>
+        </div>}
         {step===3?<button className="box-onboarding-cta" onClick={finish} disabled={busy}>{busy?"Saving…":scene.action}<ArrowRight size={18}/></button>:step===0?(firstGoal&&<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>):<button className="box-onboarding-cta" onClick={next}>{scene.action}<ArrowRight size={18}/></button>}
         {error&&<p className="box-onboarding-error" role="alert">{error}</p>}
       </motion.section>}
