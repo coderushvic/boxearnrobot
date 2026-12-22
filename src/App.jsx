@@ -368,6 +368,16 @@ function TasksPage({ user, tasks, hiddenTaskIds = [], onSubmit, submitting, onWa
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
+    {channelVerifyOpen&&createPortal(<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>setChannelVerifyOpen(false)}>
+      <section className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="channel-verify-title" onClick={e=>e.stopPropagation()}>
+        <button type="button" className="snapshot-wallet-close" aria-label="Close verification message" onClick={()=>setChannelVerifyOpen(false)}><X size={18}/></button>
+        <span className="eyebrow">BOX EARN · TELEGRAM MEMBERSHIP</span>
+        <h2 id="channel-verify-title" style={{color:airdrop?.channelJoined?"#35d28d":"#ff5b68"}}>{airdrop?.channelJoined?"Membership verified":"Membership not verified"}</h2>
+        <p style={{color:airdrop?.channelJoined?"#d8e6dc":"#ff7b85"}}>{channelVerifyMessage}</p>
+        {!airdrop?.channelJoined&&<button type="button" className="primary-button" onClick={()=>{setChannelVerifyOpen(false);setChannelJoinStarted(true);window.sessionStorage.setItem("boxearn_channel_join_started","1");window.open(airdrop?.channelUrl||"https://t.me/boxearnofficial","_blank","noopener,noreferrer");}}>Join Telegram channel <ArrowRight size={16}/></button>}
+        {airdrop?.channelJoined&&<button type="button" className="primary-button" onClick={()=>setChannelVerifyOpen(false)}>Continue <Check size={16}/></button>}
+      </section>
+    </div>,document.body)}
     {walletModalOpen&&createPortal(<div className="modal-backdrop snapshot-wallet-backdrop" role="presentation" onClick={()=>{if(!savingWallet)setWalletModalOpen(false);}}>
       <form className="snapshot-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="snapshot-wallet-title" onSubmit={submitSnapshotWallet} onClick={e=>e.stopPropagation()}>
         <button type="button" className="snapshot-wallet-close" aria-label="Close wallet submission" onClick={()=>setWalletModalOpen(false)} disabled={savingWallet}><X size={18}/></button>
