@@ -381,7 +381,7 @@ async function api(request, env) {
         VALUES (?, ?, ?, ?, ?, ?, COALESCE(
           (SELECT inviter_id FROM telegram_referral_starts WHERE invitee_id = ? AND inviter_id <> ?),
           (SELECT telegram_id FROM users WHERE referral_code = ? AND telegram_id <> ?)
-        ), 1)`)
+        ), 0)`)
         .bind(id, t.username || null, t.first_name || "Telegram user", t.last_name || null, t.photo_url || null, code, id, id, legacyReferral || "__none__", id),
       env.DB.prepare(`INSERT OR IGNORE INTO ledger (id, telegram_id, event_type, boxes_delta, reference, metadata)
         SELECT ?, ?, 'welcome_bonus', (SELECT boxes FROM users WHERE telegram_id=?), ?, '{"reason":"new_account"}' FROM users WHERE telegram_id=? AND changes() = 1`)
@@ -391,9 +391,7 @@ async function api(request, env) {
       SELECT telegram_id, referred_by FROM users WHERE telegram_id = ? AND referred_by IS NOT NULL`).bind(id).run();
     if (authInsertResults[0]?.meta?.changes) {
       await env.DB.batch([
-        env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=?").bind(id),
-        env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,reference,metadata) VALUES (?,?,'welcome_gift',55,?,?)").bind(crypto.randomUUID(),id,"welcome-gift:"+id,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1})),
-        env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) VALUES (?,2) ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id),
+        env.DB.prepare("INSERT OR IGNORE INTO welcome_gift_claims (telegram_id,status) VALUES (?,'pending')").bind(id),
         env.DB.prepare("INSERT OR IGNORE INTO referral_welcome_gifts (invitee_id,inviter_id) SELECT telegram_id,referred_by FROM users WHERE telegram_id=? AND referred_by IS NOT NULL").bind(id)
       ]);
     }
@@ -475,7 +473,23 @@ async function api(request, env) {
     ]);
     return json({ ok: true, user: { ...presentUser(fresh), referralWelcomeGift:Boolean(welcomeGift) }, onboardingCompleted:Boolean(onboarding?.completed_at) });
   }
+  if (path === "/api/onboarding/claim-gift" && request.method === "POST") {
+    const results = await env.DB.batch([
+      env.DB.prepare("UPDATE welcome_gift_claims SET status='claimed',claimed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND status='pending'").bind(uid),
+      env.DB.prepare("UPDATE users SET balance_bex=balance_bex+55,boxes=boxes+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND changes()=1").bind(uid),
+      env.DB.prepare("INSERT INTO daily_spin_test_credits (telegram_id,spins_remaining) SELECT ?,2 WHERE changes()=1 ON CONFLICT(telegram_id) DO UPDATE SET spins_remaining=daily_spin_test_credits.spins_remaining+2,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid),
+      env.DB.prepare("INSERT INTO ledger (id,telegram_id,event_type,amount_bex,boxes_delta,reference,metadata) SELECT ?,?,'welcome_gift',55,1,?,? WHERE changes()=1").bind(crypto.randomUUID(),uid,"welcome-gift:"+uid,JSON.stringify({rewardBex:55,rewardSpins:2,rewardBoxes:1}))
+    ]);
+    if (!results[0]?.meta?.changes) {
+      const existing = await env.DB.prepare("SELECT status FROM welcome_gift_claims WHERE telegram_id=?").bind(uid).first();
+      if (!existing) return fail("Your welcome gift could not be found. Please contact support.",404,"welcome_gift_not_found");
+      return json({ok:true,alreadyClaimed:true,user:presentUser(await getUser(env.DB,uid))});
+    }
+    return json({ok:true,claimed:true,rewards:{bex:55,spins:2,boxes:1},user:presentUser(await getUser(env.DB,uid))});
+  }
   if (path === "/api/onboarding/complete" && request.method === "POST") {
+    const gift = await env.DB.prepare("SELECT status FROM welcome_gift_claims WHERE telegram_id=?").bind(uid).first();
+    if (gift?.status === "pending") return fail("Please claim your welcome gift before continuing.",409,"welcome_gift_not_claimed");
     await env.DB.prepare("INSERT INTO onboarding_state (telegram_id,current_step,completed_at) VALUES (?,4,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(telegram_id) DO UPDATE SET current_step=4,completed_at=COALESCE(onboarding_state.completed_at,excluded.completed_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(uid).run();
     return json({ok:true,completed:true});
   }
