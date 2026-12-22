@@ -4150,3 +4150,56 @@
 .growth-partner-progress>i{display:block;height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
 .growth-partner-progress>i>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#31d49a,#e8c879)}
 @media(max-width:380px){.growth-partner-status-card{padding:13px;gap:9px}.growth-partner-status-card p{font-size:11px}.growth-partner-progress{width:62px;flex-basis:62px}}
+
+
+/* Premium patterned finish for the Growth Partner reward card */
+.growth-partner-status-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-color:rgba(91,220,164,.48);
+  background:
+    radial-gradient(ellipse at 94% 4%,rgba(91,224,164,.19),transparent 35%),
+    radial-gradient(ellipse at 4% 100%,rgba(212,177,103,.12),transparent 42%),
+    repeating-linear-gradient(135deg,rgba(209,239,216,.026) 0 1px,transparent 1px 13px),
+    linear-gradient(125deg,#102b21 0%,#10221c 48%,#111d1c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 9px 24px rgba(0,0,0,.16);
+}
+.growth-partner-status-card::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  width:174px;height:174px;
+  right:-70px;top:-91px;
+  border:1px solid rgba(225,197,130,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 13px rgba(225,197,130,.035),0 0 0 27px rgba(225,197,130,.025),0 0 0 42px rgba(225,197,130,.018);
+}
+.growth-partner-status-card::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#e8d18f 0%,#36d69c 52%,rgba(54,214,156,0) 100%);
+  opacity:.9;
+}
+.growth-partner-status-card>*{position:relative;z-index:1}
+.growth-partner-status-card.is-active{
+  border-color:rgba(225,197,130,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 22px rgba(47,207,143,.1),0 9px 24px rgba(0,0,0,.18);
+}
+.growth-partner-status-card.is-active::after{
+  background:linear-gradient(180deg,#f1d99c 0%,#4ce1a5 58%,#f1d99c 100%);
+}
+.growth-partner-rate{
+  padding:5px 8px;
+  border:1px solid rgba(224,194,124,.28);
+  border-radius:10px;
+  background:linear-gradient(110deg,rgba(220,190,119,.12),rgba(255,255,255,.035));
+}
+.growth-partner-card-action{
+  padding-top:7px;
+  border-top:1px solid rgba(211,226,211,.11);
+}
