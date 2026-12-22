@@ -571,12 +571,15 @@ async function api(request, env) {
     const now=Date.now(),startsAt=windowRow?.starts_at||null,endsAt=windowRow?.ends_at||null;
     const active=Boolean(startsAt&&endsAt&&Date.parse(startsAt)<=now&&Date.parse(endsAt)>now);
     const testSpinsRemaining=Number(testCredits?.spins_remaining||0);
-    return json({ok:true,canSpin:(!lastSpin||testSpinsRemaining>0)&&active,testSpinsRemaining,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
+    return json({ok:true,canSpin:testSpinsRemaining>0||(!lastSpin&&active),testSpinsRemaining,spinDate,lastSpin:lastSpin||null,campaign:{budgetGram:budgetGramMicro/MICRO,spentGram:spentGramMicro/MICRO,remainingGram:Math.max(0,budgetGramMicro-spentGramMicro)/MICRO,startsAt,endsAt,active}});
   }
   if(path==="/api/spin"&&request.method==="POST"){
     const spinDate=lagosDate();
+    const testCredit=await env.DB.prepare("SELECT spins_remaining FROM daily_spin_test_credits WHERE telegram_id=?").bind(uid).first();
+    const isTestSpin=Number(testCredit?.spins_remaining||0)>0;
     const campaignWindow=await env.DB.prepare("SELECT starts_at,ends_at FROM daily_spin_campaign_window WHERE campaign_key='daily_spin'").first();
-    if(!campaignWindow||Date.parse(campaignWindow.starts_at)>Date.now()||Date.parse(campaignWindow.ends_at)<=Date.now())return fail("The Daily Spin event has ended.",410,"daily_spin_ended");
+    const campaignActive=Boolean(campaignWindow&&Date.parse(campaignWindow.starts_at)<=Date.now()&&Date.parse(campaignWindow.ends_at)>Date.now());
+    if(!campaignActive&&!isTestSpin)return fail("The Daily Spin event has ended.",410,"daily_spin_ended");
     const roll=randomInt(10000);let rewardType="none",rewardBex=0,rewardGramMicro=0,boxesDelta=0,matchCount=0;
     if(roll<4500){
       rewardType="none";
@@ -598,8 +601,6 @@ async function api(request, env) {
       rewardGramMicro=660000+randomInt(2840001);
     }
     const spinId=crypto.randomUUID();
-    const testCredit=await env.DB.prepare("SELECT spins_remaining FROM daily_spin_test_credits WHERE telegram_id=?").bind(uid).first();
-    const isTestSpin=Number(testCredit?.spins_remaining||0)>0;
     const spinRecordDate=isTestSpin?`${spinDate}:test:${spinId}`:spinDate;
     const results=await env.DB.batch([
       env.DB.prepare("UPDATE daily_spin_test_credits SET spins_remaining=spins_remaining-1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE telegram_id=? AND spins_remaining>0 AND ?=1").bind(uid,isTestSpin?1:0),
