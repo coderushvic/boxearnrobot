@@ -5043,28 +5043,3 @@
 .balance-withdraw-button{background:#e3bf78;border:1px solid #e3bf78;color:#101710;box-shadow:0 5px 16px #0003;}
 .balance-withdraw-button svg:first-child{color:#101710;}
 .balance-withdraw-button:active{background:#d7b36c;border-color:#d7b36c;}
-
-
-/* Clear, tappable campaign detail actions on both GRAM referral cards. */
-.growth-partner-status-card .growth-partner-card-action{
-  display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
-  min-height:34px;padding:0 11px!important;border:1px solid rgba(102,220,164,.42)!important;
-  border-radius:9px;background:linear-gradient(135deg,#15583d,#123b2c);
-  color:#c7f4d9!important;font-size:8px;font-weight:950;letter-spacing:.55px;
-  cursor:pointer;white-space:nowrap;
-}
-.growth-partner-status-card .growth-partner-card-action:active{transform:scale(.97);filter:brightness(1.12)}
-.legend-cta{min-height:38px!important;padding:0 14px!important;font-size:10px!important;letter-spacing:.35px}
-.legend-info-milestones{
-  display:grid;gap:7px;margin:13px 0;padding:12px;
-  border:1px solid rgba(217,190,120,.24);border-radius:12px;
-  background:linear-gradient(135deg,rgba(217,190,120,.075),rgba(255,255,255,.025));
-}
-.legend-info-milestones> b{color:#d9c58f;font-size:8px;letter-spacing:.9px}
-.legend-info-milestones>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff10}
-.legend-info-milestones>div:last-of-type{border-bottom:0}
-.legend-info-milestones>div>span{color:#d5e0d7;font-size:10px}
-.legend-info-milestones>div>strong{display:inline-flex;align-items:center;gap:5px;color:#f0d18c;font-size:11px;white-space:nowrap}
-.legend-info-milestones>div>strong img{width:16px;height:16px;object-fit:contain}
-.legend-info-milestones>small{color:#91a397;font-size:8px;line-height:1.45}
-@media(max-width:360px){.growth-partner-status-card .growth-partner-card-action{min-height:32px;padding:0 8px!important;font-size:7px;letter-spacing:.2px}.legend-info-milestones{padding:10px}.legend-info-milestones>div>span{font-size:9px}}
