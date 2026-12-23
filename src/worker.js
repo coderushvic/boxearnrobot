@@ -890,7 +890,26 @@ async function adminApi(request, env, path) {
    return json({ok:true,users:rows.results||[]});
   }
   if(path==="/api/admin/referrals"&&request.method==="GET"){
-   const rows=await env.DB.prepare("SELECT r.inviter_id,r.invitee_id,r.status,r.created_at,i.username inviter_username,i.first_name inviter_name,u.username invitee_username,u.first_name invitee_name FROM referrals r LEFT JOIN users i ON i.telegram_id=r.inviter_id LEFT JOIN users u ON u.telegram_id=r.invitee_id ORDER BY r.created_at DESC LIMIT 150").all();return json({ok:true,referrals:rows.results||[]});
+   const term=String(new URL(request.url).searchParams.get("q")||"").trim().replace(/[%_]/g,"");
+   const q="%"+term+"%";
+   const [leaders,rows,summary]=await Promise.all([
+    env.DB.prepare("SELECT i.telegram_id inviter_id,i.username inviter_username,i.first_name inviter_name,i.last_name inviter_last_name,i.created_at inviter_joined_at,COUNT(r.invitee_id) total_referrals,SUM(CASE WHEN r.status='qualified' THEN 1 ELSE 0 END) qualified_referrals,SUM(CASE WHEN r.status='pending' THEN 1 ELSE 0 END) pending_referrals,MAX(r.created_at) latest_referral FROM referrals r JOIN users i ON i.telegram_id=r.inviter_id WHERE (?='' OR i.telegram_id LIKE ? OR i.username LIKE ? OR i.first_name LIKE ? OR i.last_name LIKE ?) GROUP BY i.telegram_id ORDER BY qualified_referrals DESC,total_referrals DESC,latest_referral DESC LIMIT 250").bind(term,q,q,q,q).all(),
+    env.DB.prepare("SELECT r.inviter_id,r.invitee_id,r.status,r.created_at,i.username inviter_username,i.first_name inviter_name,u.username invitee_username,u.first_name invitee_name,u.last_name invitee_last_name,u.created_at invitee_joined_at FROM referrals r LEFT JOIN users i ON i.telegram_id=r.inviter_id LEFT JOIN users u ON u.telegram_id=r.invitee_id WHERE (?='' OR r.inviter_id LIKE ? OR r.invitee_id LIKE ? OR i.username LIKE ? OR i.first_name LIKE ? OR u.username LIKE ? OR u.first_name LIKE ?) ORDER BY r.created_at DESC LIMIT 1000").bind(term,q,q,q,q,q,q).all(),
+    env.DB.prepare("SELECT COUNT(*) total,SUM(CASE WHEN status='qualified' THEN 1 ELSE 0 END) qualified,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending,COUNT(DISTINCT inviter_id) inviters FROM referrals").first()
+   ]);
+   return json({ok:true,leaders:leaders.results||[],referrals:rows.results||[],stats:{total:summary?.total||0,qualified:summary?.qualified||0,pending:summary?.pending||0,activeReferrers:summary?.inviters||0}});
+  }
+  if(path==="/api/admin/growth"&&request.method==="GET"){
+   const [totals,daily,programs,tasks,spins,boxes]=await Promise.all([
+    env.DB.prepare("SELECT (SELECT COUNT(*) FROM users) users,(SELECT COUNT(*) FROM referrals) referrals,(SELECT COUNT(*) FROM referrals WHERE status='qualified') qualified,(SELECT COUNT(*) FROM users WHERE referred_by IS NULL) direct_users,(SELECT COUNT(DISTINCT inviter_id) FROM referrals) active_referrers").first(),
+    env.DB.prepare("SELECT date(u.created_at) day,COUNT(*) users,SUM(CASE WHEN u.referred_by IS NOT NULL THEN 1 ELSE 0 END) referred,SUM(CASE WHEN u.referred_by IS NULL THEN 1 ELSE 0 END) direct FROM users u WHERE u.created_at>=datetime('now','-29 days') GROUP BY date(u.created_at) ORDER BY day").all(),
+    env.DB.prepare("SELECT (SELECT COUNT(*) FROM ad_events) ad_views,(SELECT COUNT(DISTINCT telegram_id) FROM ad_events) ad_users,(SELECT COUNT(*) FROM task_submissions WHERE status='approved') approved_tasks,(SELECT COUNT(DISTINCT telegram_id) FROM task_submissions WHERE status='approved') task_users,(SELECT COUNT(*) FROM daily_spins) spins,(SELECT COUNT(DISTINCT telegram_id) FROM daily_spins) spin_users,(SELECT COUNT(*) FROM ledger WHERE event_type='box_opened') boxes_opened").first(),
+    env.DB.prepare("SELECT t.id,t.title,COUNT(s.id) submissions,SUM(CASE WHEN s.status='approved' THEN 1 ELSE 0 END) approved,COUNT(DISTINCT s.telegram_id) participants FROM tasks t LEFT JOIN task_submissions s ON s.task_id=t.id GROUP BY t.id,t.title ORDER BY participants DESC,approved DESC LIMIT 20").all(),
+    env.DB.prepare("SELECT reward_type,COUNT(*) total FROM daily_spins GROUP BY reward_type ORDER BY total DESC").all(),
+    env.DB.prepare("SELECT COUNT(*) total,COUNT(DISTINCT telegram_id) users FROM ledger WHERE event_type='box_opened'").first()
+   ]);
+   const total=totals?.users||0,qualified=totals?.qualified||0,referrals=totals?.referrals||0;
+   return json({ok:true,growth:{users:total,referrals,qualified,directUsers:totals?.direct_users||0,activeReferrers:totals?.active_referrers||0,referralConversion:referrals?qualified/referrals*100:0,referralShare:total?(referrals/total)*100:0,daily:daily.results||[],programs:{...(programs||{}),boxesOpened:boxes?.total||0,boxOpeners:boxes?.users||0},tasks:tasks.results||[],spinBreakdown:spins.results||[]}});
   }
   if(path==="/api/admin/ledger"&&request.method==="GET"){
    const rows=await env.DB.prepare("SELECT l.id,l.telegram_id,l.event_type,l.amount_micro,l.amount_bex,l.amount_gram_micro,l.boxes_delta,l.spins_delta,l.reference,l.created_at,u.username,u.first_name FROM ledger l LEFT JOIN users u ON u.telegram_id=l.telegram_id ORDER BY l.created_at DESC LIMIT 100").all();return json({ok:true,entries:rows.results||[]});
