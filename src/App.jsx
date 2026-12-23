@@ -706,7 +706,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       <p>{growthPartner?"Keep inviting FRENDS to earn 0.08 GRAM per qualified referral.":"Invite 5 qualified FRENDS to earn 0.08 GRAM per referral."}</p>
       <div className="growth-partner-bottom">
         <div className="growth-partner-progress"><b>{Math.min(qualified,5)} / 5</b><i><span style={{width:partnerProgress+"%"}}/></i></div>
-        <span className="growth-partner-card-action">VIEW DETAILS <ArrowRight size={14}/></span>
+        <button type="button" className="growth-partner-card-action" onClick={event=>{event.stopPropagation();setShowGrowthInfo(true);}}>VIEW CAMPAIGN DETAILS <ArrowRight size={14}/></button>
       </div>
     </section>
     {showGrowthInfo&&createPortal(<div className="growth-info-backdrop" role="presentation" onClick={()=>setShowGrowthInfo(false)}>
@@ -754,7 +754,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
       </div>
       <div className="legend-card-footer">
         <button type="button" className="legend-cta" onClick={event=>{event.stopPropagation();setShowLegendInfo(true);}}>
-          {legendEligible?<><span>View rewards</span><ArrowRight size={16}/></>:<><LockKeyhole size={15}/><span>Unlock access</span></>}
+          <><span>View campaign details</span><ArrowRight size={16}/></>
         </button>
       </div>
     </section>
@@ -775,7 +775,7 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
             <div><span>03</span><p><b>Reach the milestones</b>Earn the listed GRAM bonuses as your community grows.</p></div>
           </div>
         </>}
-        <div className="legend-info-progress"><span>Your progress</span><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong></div>
+        <div className="legend-info-milestones"><b>COMMUNITY REFERRAL MILESTONES</b>{(campaign?.milestones||[{count:200,reward:20},{count:500,reward:50},{count:1000,reward:100},{count:5000,reward:500},{count:10000,reward:1000}]).map(m=><div key={m.count}><span>{m.count.toLocaleString()} qualified FRENDS</span><strong><GramIcon size={16}/>{m.reward} GRAM</strong></div>)}<small>One-time community milestone rewards. Eligibility and claim status are tracked in your campaign progress.</small></div><div className="legend-info-progress"><span>Your progress</span><strong>{Math.min(qualified,10)} / 10 qualified FRENDS</strong></div>
         <button type="button" className="legend-info-done" onClick={()=>setShowLegendInfo(false)}>Got it</button>
       </section>
     </div>,document.body)}
