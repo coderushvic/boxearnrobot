@@ -889,7 +889,15 @@ function AirdropPage({ user, airdrop, onAirdropUpdate, onNavigate }) {
   </div>;
 }
 
-function RewardCelebration({ reward, claimed, onClaim, onDismiss }) {
+function RewardCelebration({ reward, claimed, onClaim, onDismiss, referralLink }) {
+  const [shareError,setShareError]=useState("");
+  function shareReward(){
+    if(!claimed||!referralLink)return;
+    const summary=(reward.items||[]).filter(item=>Number(item.value)>0).map(item=>`${item.value} ${item.label}`).join(", ");
+    const message=`🎁 I just earned ${summary} on BOX EARN! Join me to open mystery boxes and earn rewards. 💚`;
+    const url="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(message);
+    try{const webApp=window.Telegram?.WebApp;if(webApp?.openTelegramLink)webApp.openTelegramLink(url);else window.open(url,"_blank","noopener,noreferrer");}catch{setShareError("Could not open Telegram sharing. Please try again.");}
+  }
   if (!reward) return null;
   const items = (reward.items || []).filter(item => Number(item.value) > 0);
   return createPortal(<div className="reward-backdrop" role="presentation">
@@ -901,6 +909,8 @@ function RewardCelebration({ reward, claimed, onClaim, onDismiss }) {
       <p>{claimed?"Your reward has been credited successfully.":(reward.description||"Your reward is ready to claim.")}</p>
       <div className="earned-reward-items">{items.map((item,index)=><strong className="reward-amount" key={item.label+index}>+{item.value} <small>{item.label==="GRAM"?<><GramIcon size={15}/> GRAM</>:item.label}</small></strong>)}</div>
       <span className="reward-added"><CheckCircle2 size={14}/>{claimed?"Reward credited successfully":"Added to your balance"}</span>
+      {claimed&&referralLink&&<button className="primary-button" type="button" onClick={shareReward}><Send size={15}/> Share with FRENDS</button>}
+      {shareError&&<p role="status">{shareError}</p>}
       {claimed?<button className="primary-button" type="button" onClick={onDismiss}>OK</button>:<button className="primary-button" type="button" onClick={onClaim}>Claim my reward <Sparkles size={15}/></button>}
     </div>
   </div>,document.body);
@@ -1166,7 +1176,7 @@ export default function App() {
       {active==="invite"&&<InvitePage user={user} stats={stats} referrals={referrals} campaign={referralCampaign} onNavigate={setActive}/>}
       {active==="airdrop"&&<AirdropPage user={user} airdrop={airdrop} onAirdropUpdate={setAirdrop} onNavigate={setActive}/>}
     </main>
-    {earnedReward&&<RewardCelebration reward={earnedReward} claimed={earnedRewardClaimed} onClaim={()=>setEarnedRewardClaimed(true)} onDismiss={()=>{setEarnedReward(null);setEarnedRewardClaimed(false);}}/>}
+    {earnedReward&&<RewardCelebration referralLink={user?.referralLink} reward={earnedReward} claimed={earnedRewardClaimed} onClaim={()=>setEarnedRewardClaimed(true)} onDismiss={()=>{setEarnedReward(null);setEarnedRewardClaimed(false);}}/>}
     {onboardingOpen&&<OnboardingFlow user={user} onUserUpdate={setUser} onComplete={finishOnboarding}/>}
     {notice&&<div className="toast-message" role="status">{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
     <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({id,label,Icon})=><button key={id} className={active===id?"active":""} onClick={()=>setActive(id)}><Icon size={20} strokeWidth={active===id?2.2:1.7}/><span>{label}</span></button>)}</nav>
