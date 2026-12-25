@@ -689,6 +689,12 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
+    {(stats?.pending||0)>0&&<section className="gifting-share-panel" style={{padding:"16px",marginBottom:12}}>
+      <h2 style={{fontSize:17,margin:"0 0 6px"}}>Your referral progress</h2>
+      <p style={{margin:"0 0 8px"}}>{stats.pending} FRENDS are getting started. {stats.oneAction||0} have completed one of two verified earning actions.</p>
+      <p style={{margin:"0 0 10px"}}>A FREND qualifies after two verified earning actions. Share your invite and help them find Tasks or watch an available rewarded ad.</p>
+      <button className="gifting-telegram-button" onClick={()=>onNavigate("tasks")}>Open Tasks <ArrowRight size={15}/></button>
+    </section>}
     <section
       className={"growth-partner-status-card "+(growthPartner?"is-active":"")}
       role="button"
