@@ -643,7 +643,7 @@ async function api(request, env) {
   }
   if (path === "/api/referrals" && request.method === "GET") {
     const [rows,stats,budget,milestoneRows]=await Promise.all([
-      env.DB.prepare("SELECT u.telegram_id,u.username,u.first_name,r.status,r.created_at,r.gram_reward_micro FROM referrals r JOIN users u ON u.telegram_id=r.invitee_id WHERE r.inviter_id=? ORDER BY r.created_at DESC LIMIT 100").bind(uid).all(),
+      env.DB.prepare("SELECT r.invitee_id AS telegram_id,u.username,u.first_name,r.status,r.created_at,r.gram_reward_micro FROM referrals r LEFT JOIN users u ON u.telegram_id=r.invitee_id WHERE r.inviter_id=? ORDER BY r.created_at DESC").bind(uid).all(),
       env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='qualified' THEN 1 ELSE 0 END) AS qualified,COALESCE(SUM(gram_reward_micro),0) AS gram_earned FROM referrals WHERE inviter_id=?").bind(uid).first(),
       env.DB.prepare("SELECT budget_micro,spent_micro FROM gram_campaign_budget WHERE campaign_key='referral_marketing'").first(),
       env.DB.prepare("SELECT milestone,reward_gram_micro FROM referral_milestone_rewards WHERE inviter_id=? ORDER BY milestone").bind(uid).all()
