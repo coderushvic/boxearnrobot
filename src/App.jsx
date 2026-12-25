@@ -690,11 +690,13 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
-    {(stats?.pending||0)>0&&<section className="gifting-share-panel" style={{padding:"16px",marginBottom:12}}>
-      <h2 style={{fontSize:17,margin:"0 0 6px"}}>Your referral progress</h2>
-      <p style={{margin:"0 0 8px"}}>{stats.pending} FRENDS are getting started. {stats.oneAction||0} have completed one of two verified earning actions.</p>
-      <p style={{margin:"0 0 10px"}}>A FREND qualifies after two verified earning actions. Share your invite and help them find Tasks or watch an available rewarded ad.</p>
-      <button className="gifting-telegram-button" onClick={()=>onNavigate("tasks")}>Open Tasks <ArrowRight size={15}/></button>
+    {(stats?.pending||0)>0&&<section aria-label="Referral progress" style={{padding:"12px 14px",marginBottom:12,border:"1px solid rgba(218,185,112,.38)",borderRadius:18,background:"linear-gradient(120deg,#252a20,#10231e)",color:"#f5f3e9",display:"flex",alignItems:"center",gap:10}}>
+      <Users size={23} style={{color:"#e8c77d",flexShrink:0}}/>
+      <div style={{flex:1,minWidth:0}}>
+        <strong style={{display:"block",fontSize:15,lineHeight:1.25}}>{stats.pending} FRENDS getting started</strong>
+        <p style={{margin:"4px 0 0",fontSize:12,lineHeight:1.3,color:"#c0c9c1"}}>{stats.oneAction||0} completed 1 of 2 actions</p>
+      </div>
+      <button type="button" onClick={()=>onNavigate("tasks")} style={{display:"inline-flex",alignItems:"center",gap:4,padding:"8px 10px",borderRadius:10,border:"1px solid rgba(105,211,179,.35)",background:"#183c32",color:"#e3f4eb",fontSize:12,fontWeight:700,flexShrink:0}}>Tasks <ArrowRight size={14}/></button>
     </section>}
     <section
       className={"growth-partner-status-card "+(growthPartner?"is-active":"")}
