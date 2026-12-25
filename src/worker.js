@@ -483,6 +483,11 @@ async function api(request, env) {
     return json({ ok: true, stats: { verifiedViews: views, bexEarned: views * 30, dailyViews:verifiedToday, dailyAdsUsed, dailyLimit:3, remainingAds:Math.max(0,3-dailyAdsUsed), cooldownRemainingSeconds: remaining } });
   }
   if (path === "/api/me" && request.method === "GET") {
+    // Record authenticated app opens once per UTC day, starting at rollout.
+    await env.DB.batch([
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS app_daily_visits (telegram_id TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY(telegram_id,day))"),
+      env.DB.prepare("INSERT OR IGNORE INTO app_daily_visits (telegram_id,day) VALUES (?,date('now'))").bind(uid)
+    ]);
     const [fresh,onboarding,welcomeGift] = await Promise.all([
       getUser(env.DB, uid),
       env.DB.prepare("SELECT completed_at FROM onboarding_state WHERE telegram_id=?").bind(uid).first(),
@@ -635,7 +640,10 @@ async function api(request, env) {
     const qualified=stats?.qualified||0,budgetTotal=budget?.budget_micro||18000000000,spent=budget?.spent_micro||0;
     const growthPartner=qualified>=5,legendEligible=qualified>=10;
     if(growthPartner)await activateGrowthPartner(env.DB,uid,qualified);
-    const funnel=await env.DB.prepare("SELECT COUNT(*) AS pending, SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=0 THEN 1 ELSE 0 END) AS zero_actions, SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=1 THEN 1 ELSE 0 END) AS one_action FROM referrals r LEFT JOIN users u ON u.telegram_id=r.invitee_id WHERE r.inviter_id=? AND r.status='pending'").bind(uid).first();
+    const activityTable=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='app_daily_visits'").first();
+   const activity=activityTable?await env.DB.prepare("SELECT (SELECT COUNT(*) FROM app_daily_visits WHERE day=date('now')) dau,(SELECT COUNT(*) FROM app_daily_visits WHERE day=date('now','-1 day')) yesterday,(SELECT COUNT(*) FROM app_daily_visits a JOIN app_daily_visits b ON a.telegram_id=b.telegram_id WHERE a.day=date('now') AND b.day=date('now','-1 day')) returning,(SELECT MIN(day) FROM app_daily_visits) tracking_since").first():null;
+   const retention=activityTable?await env.DB.prepare("SELECT COUNT(*) eligible, SUM(CASE WHEN EXISTS(SELECT 1 FROM app_daily_visits v WHERE v.telegram_id=u.telegram_id AND v.day=date(u.created_at,'+1 day')) THEN 1 ELSE 0 END) d1, SUM(CASE WHEN date(u.created_at,'+7 days')<date('now') AND EXISTS(SELECT 1 FROM app_daily_visits v WHERE v.telegram_id=u.telegram_id AND v.day=date(u.created_at,'+7 days')) THEN 1 ELSE 0 END) d7, SUM(CASE WHEN date(u.created_at,'+7 days')<date('now') THEN 1 ELSE 0 END) eligible7 FROM users u WHERE date(u.created_at)>=(SELECT MIN(day) FROM app_daily_visits) AND date(u.created_at,'+1 day')<date('now')").first():null;
+   const funnel=await env.DB.prepare("SELECT COUNT(*) AS pending, SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=0 THEN 1 ELSE 0 END) AS zero_actions, SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=1 THEN 1 ELSE 0 END) AS one_action FROM referrals r LEFT JOIN users u ON u.telegram_id=r.invitee_id WHERE r.inviter_id=? AND r.status='pending'").bind(uid).first();
     return json({ok:true,referrals:rows.results||[],stats:{pending:funnel?.pending||0,oneAction:funnel?.one_action||0,total:stats?.total||0,qualified,growthPartner,legendEligible,eligible:legendEligible,qualifiedUntilGrowthPartner:Math.max(0,5-qualified),qualifiedUntilLegend:Math.max(0,10-qualified),...(growthPartner?{gramEarnedMicro:stats?.gram_earned||0}:{})},campaign:{budgetMicro:budgetTotal,spentMicro:spent,remainingMicro:Math.max(0,budgetTotal-spent),...(legendEligible?{milestones:[200,500,1000,5000,10000].map((count,i)=>({count,reward:[20,50,100,500,1000][i],claimed:(milestoneRows.results||[]).some(row=>row.milestone===count)}))}:{})}});
   }
   if (path === "/api/activity" && request.method === "GET") {
@@ -911,7 +919,7 @@ async function adminApi(request, env, path) {
    ]);
    const funnel=await env.DB.prepare("SELECT SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=0 THEN 1 ELSE 0 END) zero_actions, SUM(CASE WHEN COALESCE(u.verified_ad_views,0)+(SELECT COUNT(*) FROM task_submissions t WHERE t.telegram_id=r.invitee_id AND t.status='approved')=1 THEN 1 ELSE 0 END) one_action FROM referrals r LEFT JOIN users u ON u.telegram_id=r.invitee_id WHERE r.status='pending'").first();
    const total=totals?.users||0,qualified=totals?.qualified||0,referrals=totals?.referrals||0;
-   return json({ok:true,growth:{users:total,referrals,qualified,funnel:{zeroActions:funnel?.zero_actions||0,oneAction:funnel?.one_action||0},directUsers:totals?.direct_users||0,activeReferrers:totals?.active_referrers||0,referralConversion:referrals?qualified/referrals*100:0,referralShare:total?(referrals/total)*100:0,daily:daily.results||[],programs:{...(programs||{}),boxesOpened:boxes?.total||0,boxOpeners:boxes?.users||0},tasks:tasks.results||[],spinBreakdown:spins.results||[]}});
+   return json({ok:true,growth:{activity,retention,users:total,referrals,qualified,funnel:{zeroActions:funnel?.zero_actions||0,oneAction:funnel?.one_action||0},directUsers:totals?.direct_users||0,activeReferrers:totals?.active_referrers||0,referralConversion:referrals?qualified/referrals*100:0,referralShare:total?(referrals/total)*100:0,daily:daily.results||[],programs:{...(programs||{}),boxesOpened:boxes?.total||0,boxOpeners:boxes?.users||0},tasks:tasks.results||[],spinBreakdown:spins.results||[]}});
   }
   if(path==="/api/admin/ledger"&&request.method==="GET"){
    const rows=await env.DB.prepare("SELECT l.id,l.telegram_id,l.event_type,l.amount_micro,l.amount_bex,l.amount_gram_micro,l.boxes_delta,l.spins_delta,l.reference,l.created_at,u.username,u.first_name FROM ledger l LEFT JOIN users u ON u.telegram_id=l.telegram_id ORDER BY l.created_at DESC LIMIT 100").all();return json({ok:true,entries:rows.results||[]});
