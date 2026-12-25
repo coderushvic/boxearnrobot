@@ -461,19 +461,19 @@ async function api(request, env) {
   }
 
   if (path === "/api/ads/session" && request.method === "POST") {
-    const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
+    const daily = await env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first();
     if ((daily?.total||0)>=3) return fail("You have reached the limit of 3 rewarded ads today.",429,"ad_daily_limit");
     const ymid = "be_" + uid + "_" + randomHex(16);
     const created = await env.DB.prepare(`INSERT INTO ad_sessions (ymid, telegram_id, expires_at)
       SELECT ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now','+48 hours')
       WHERE NOT EXISTS (
-        SELECT 1 FROM ad_sessions
+        SELECT 1 FROM ad_events
         WHERE telegram_id = ?
           AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-25 minutes')
       )`).bind(ymid, uid, uid).run();
     if (!created.meta?.changes) {
       const cooldown = await env.DB.prepare(`SELECT MAX(0, CAST((julianday(MAX(created_at)) + (25.0 / 1440) - julianday('now')) * 86400 AS INTEGER)) AS remaining
-        FROM ad_sessions WHERE telegram_id = ?`).bind(uid).first();
+        FROM ad_events WHERE telegram_id = ?`).bind(uid).first();
       return json({ ok: false, error: { code: "ad_cooldown", message: "Please wait before watching another ad." }, retryAfterSeconds: Math.max(1, cooldown?.remaining || 1) }, 429);
     }
     return json({ ok: true, ymid });
@@ -481,8 +481,8 @@ async function api(request, env) {
   if (path === "/api/ads/stats" && request.method === "GET") {
     const [stats, lastSession, dailyAds, dailyViews] = await Promise.all([
       env.DB.prepare("SELECT verified_ad_views FROM users WHERE telegram_id = ?").bind(uid).first(),
-      env.DB.prepare("SELECT MAX(created_at) AS created_at FROM ad_sessions WHERE telegram_id = ?").bind(uid).first(),
-      env.DB.prepare("SELECT COUNT(*) AS total FROM ad_sessions WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first(),
+      env.DB.prepare("SELECT MAX(created_at) AS created_at FROM ad_events WHERE telegram_id = ?").bind(uid).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first(),
       env.DB.prepare("SELECT COUNT(*) AS total FROM ad_events WHERE telegram_id=? AND date(created_at,'+1 hours')=date('now','+1 hours')").bind(uid).first()
     ]);
     const views = stats?.verified_ad_views || 0;
