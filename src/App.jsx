@@ -1127,7 +1127,6 @@ export default function App() {
     const viewsBefore=adStats?.verifiedViews||0;
     try {
       const session=await apiRequest("/api/ads/session",{method:"POST",body:"{}"});
-      setAdCooldown(1500);
       await playRewardedAd(session.ymid);
       let verified=false;
       for(let attempt=0;attempt<12;attempt++){
