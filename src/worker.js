@@ -433,6 +433,17 @@ async function api(request, env) {
     else {
       await env.DB.prepare("UPDATE notifications SET title='Mystery boxes opened',body='You have no mystery boxes waiting right now.',read_at=COALESCE(read_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=? AND dedupe_key='boxes_available' AND body<>'You have no mystery boxes waiting right now.'").bind(uid).run();
     }
+    // In-app daily reminders only; no Telegram messages are sent.
+    const dailyDate=lagosDate();
+    const dailyState=await env.DB.prepare("SELECT last_checkin_date, EXISTS(SELECT 1 FROM daily_spins WHERE telegram_id=? AND spin_date=?) AS spun FROM users WHERE telegram_id=?").bind(uid,dailyDate,uid).first();
+    if(dailyState){
+      const reminders=[];
+      if(dailyState.last_checkin_date!==dailyDate) reminders.push(["checkin","Daily check-in available","Visit Home to claim your daily check-in."]);
+      if(!dailyState.spun) reminders.push(["spin","Daily Spin available","Visit Boxes to check your daily spin availability."]);
+      for(const [kind,title,body] of reminders){
+        await env.DB.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'daily_reminder',?,?,?) ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(uid,title,body,"daily_"+kind+"_"+dailyDate).run();
+      }
+    }
     const rows=await env.DB.prepare("SELECT id,type,title,body,created_at,read_at FROM notifications WHERE telegram_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
     return json({ok:true,notifications:(rows.results||[]).map(row=>({id:row.id,type:row.type,title:row.title,body:row.body,createdAt:row.created_at,readAt:row.read_at}))});
   }
