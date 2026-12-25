@@ -690,13 +690,16 @@ function InvitePage({ user, stats, referrals, campaign, onNavigate }) {
         {shareError&&<p className="referral-share-error" role="alert">{shareError}</p>}
       </section>
     </div>,document.body)}
-    {(stats?.pending||0)>0&&<section aria-label="Referral progress" style={{padding:"12px 14px",marginBottom:12,border:"1px solid rgba(218,185,112,.38)",borderRadius:18,background:"linear-gradient(120deg,#252a20,#10231e)",color:"#f5f3e9",display:"flex",alignItems:"center",gap:10}}>
-      <Users size={23} style={{color:"#e8c77d",flexShrink:0}}/>
+    {stats&&<section aria-label="Referral totals" style={{padding:"12px 14px",marginBottom:12,border:"1px solid rgba(218,185,112,.38)",borderRadius:18,background:"linear-gradient(120deg,#252a20,#10231e)",color:"#f5f3e9",display:"flex",alignItems:"center",gap:12}}>
+      <Users size={24} style={{color:"#e8c77d",flexShrink:0}}/>
       <div style={{flex:1,minWidth:0}}>
-        <strong style={{display:"block",fontSize:15,lineHeight:1.25}}>{stats.pending} FRENDS getting started</strong>
-        <p style={{margin:"4px 0 0",fontSize:12,lineHeight:1.3,color:"#c0c9c1"}}>{stats.oneAction||0} completed 1 of 2 actions</p>
+        <span style={{display:"block",fontSize:12,color:"#c0c9c1"}}>Total FRENDS</span>
+        <strong style={{fontSize:23,lineHeight:1.2,color:"#f4d58c"}}>{stats.total||0}</strong>
       </div>
-      <button type="button" onClick={()=>onNavigate("tasks")} style={{display:"inline-flex",alignItems:"center",gap:4,padding:"8px 10px",borderRadius:10,border:"1px solid rgba(105,211,179,.35)",background:"#183c32",color:"#e3f4eb",fontSize:12,fontWeight:700,flexShrink:0}}>Tasks <ArrowRight size={14}/></button>
+      <div style={{flex:1,minWidth:0,borderLeft:"1px solid rgba(218,185,112,.25)",paddingLeft:12}}>
+        <span style={{display:"block",fontSize:12,color:"#c0c9c1"}}>Qualified</span>
+        <strong style={{fontSize:23,lineHeight:1.2,color:"#9be4c3"}}>{stats.qualified||0}</strong>
+      </div>
     </section>}
     <section
       className={"growth-partner-status-card "+(growthPartner?"is-active":"")}
