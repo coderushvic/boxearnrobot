@@ -65,7 +65,7 @@ function Brand() {
 function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead, onDismiss, onNavigate, loading }) {
   function activateNotification(item) {
     if (!item.readAt) onRead(item.id);
-    if (item.type === "boxes" || item.type === "daily_reminder") {
+    if (item.type === "boxes" || item.type === "daily_reminder" || item.title === "Daily Spin available" || item.title === "Daily check-in available") {
       onToggle();
       onNavigate(item.type === "boxes" || item.title === "Daily Spin available" ? "boxes" : "home");
     }
@@ -79,7 +79,7 @@ function NotificationCenter({ notifications, unreadCount, open, onToggle, onRead
       <div className="notification-list">
         {loading?<div className="notification-empty">Loading notifications…</div>:notifications.length===0?<div className="notification-empty"><Bell size={22}/><b>You’re all caught up</b><span>New BOX EARN updates will appear here.</span></div>:notifications.map(item=><div key={item.id} className="notification-item-row">
           <button type="button" className={"notification-item"+(!item.readAt?" is-unread":"")} onClick={()=>activateNotification(item)}>
-            <span className="notification-item-icon">{item.type==="boxes"||item.type==="welcome_gift"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span>{(item.type==="boxes"||item.type==="daily_reminder")&&<strong className="notification-item-action">{item.type==="boxes"?"OPEN BOXES":"OPEN ACTIVITY"} <ArrowRight size={13}/></strong>}<small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
+            <span className="notification-item-icon">{item.type==="boxes"||item.type==="welcome_gift"?<Gift size={17}/>:<Megaphone size={17}/>}</span><span className="notification-item-copy"><b>{item.title}</b><span>{item.body}</span>{(item.type==="boxes"||item.type==="daily_reminder"||item.title==="Daily Spin available"||item.title==="Daily check-in available")&&<strong className="notification-item-action">{item.type==="boxes"?"OPEN BOXES":"OPEN ACTIVITY"} <ArrowRight size={13}/></strong>}<small>{new Date(item.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</small></span>{!item.readAt&&<i aria-label="Unread"/>}
           </button>
           <button type="button" className="notification-dismiss" aria-label="Dismiss notification" title="Dismiss notification" onClick={()=>onDismiss(item.id)}><X size={14}/></button>
         </div>)}
