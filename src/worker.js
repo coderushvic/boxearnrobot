@@ -156,8 +156,8 @@ async function qualifyReferral(db, inviteeId) {
 async function activateGrowthPartner(db,inviterId,total) {
   if(total<5)return 0;
   await db.prepare("UPDATE users SET referral_gram_started_at=COALESCE(referral_gram_started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE telegram_id=?").bind(inviterId).run();
-  await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'growth_partner','Growth Partner unlocked!','You have 5 qualified FRENDS. You now earn 0.08 GRAM per qualified referral.','growth_partner') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
-  if(total>=10)await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'box_n_legend','BOX N LEGEND unlocked!','Congratulations! You have reached 10 qualified FRENDS. Your BOX N LEGEND access is now unlocked.','box_n_legend') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
+  await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'announcement','Growth Partner unlocked!','You have 5 qualified FRENDS. You now earn 0.08 GRAM per qualified referral.','announcement') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
+  if(total>=10)await db.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'announcement','BOX N LEGEND unlocked!','Congratulations! You have reached 10 qualified FRENDS. Your BOX N LEGEND access is now unlocked.','announcement') ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(inviterId).run();
   const unpaid=await db.prepare("SELECT COUNT(*) AS total FROM referrals WHERE inviter_id=? AND status='qualified' AND gram_rewarded_at IS NULL").bind(inviterId).first();
   const rewardCount=unpaid?.total||0;
   if(!rewardCount)return 0;
@@ -441,7 +441,7 @@ async function api(request, env) {
       if(dailyState.last_checkin_date!==dailyDate) reminders.push(["checkin","Daily check-in available","Visit Home to claim your daily check-in."]);
       if(!dailyState.spun) reminders.push(["spin","Daily Spin available","Visit Boxes to check your daily spin availability."]);
       for(const [kind,title,body] of reminders){
-        await env.DB.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'daily_reminder',?,?,?) ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(uid,title,body,"daily_"+kind+"_"+dailyDate).run();
+        await env.DB.prepare("INSERT INTO notifications (id,telegram_id,type,title,body,dedupe_key) VALUES (lower(hex(randomblob(16))),?,'announcement',?,?,?) ON CONFLICT(telegram_id,dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING").bind(uid,title,body,"daily_"+kind+"_"+dailyDate).run();
       }
     }
     const rows=await env.DB.prepare("SELECT id,type,title,body,created_at,read_at FROM notifications WHERE telegram_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
