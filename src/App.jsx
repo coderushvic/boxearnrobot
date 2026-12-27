@@ -12,6 +12,88 @@ import BoxArtwork from "./BoxArtwork.jsx";
 import confetti from "canvas-confetti";
 import { hasMonetagZone, playRewardedAd } from "./monetag.js";
 
+export function CreatorCreditsPopup() {
+  const [open, setOpen] = useState(true);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = event => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  const services = [
+    { title: "Telegram bots & Mini Apps", description: "Custom Telegram experiences built around your idea." },
+    { title: "Websites & web applications", description: "Modern, responsive websites and useful web platforms." },
+    { title: "Automation & integrations", description: "Connect tools and simplify repetitive work." },
+    { title: "Custom development & source code", description: "Purpose-built software and project source code." }
+  ];
+
+  return createPortal(
+    <div className="creator-credits-backdrop">
+      <style>{`
+        .creator-credits-backdrop{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(2,10,7,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);overflow-y:auto}
+        .creator-credits-card{position:relative;box-sizing:border-box;width:min(100%,440px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:25px 23px 22px;border:1px solid rgba(220,190,116,.55);border-radius:26px;background:radial-gradient(ellipse at 100% 0%,rgba(201,165,83,.17),transparent 38%),linear-gradient(145deg,#172d24 0%,#0b1713 58%,#101f19 100%);color:#f5f4eb;box-shadow:0 28px 90px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.07);animation:creatorCreditsIn .32s cubic-bezier(.2,.8,.2,1)}
+        @keyframes creatorCreditsIn{from{opacity:0;transform:translateY(15px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+        .creator-credits-close{position:absolute;top:13px;right:13px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.06);color:#e8e2d2;cursor:pointer}
+        .creator-credits-accent{height:4px;margin:0 48px 21px 0;border-radius:9px;background:linear-gradient(90deg,#45c58a,#d8b76c,#f0dfaa)}
+        .creator-credits-brand{display:flex;align-items:center;gap:13px}
+        .creator-credits-mark{width:49px;height:49px;flex:0 0 49px;display:grid;place-items:center;border:1px solid rgba(232,199,125,.45);border-radius:16px;background:linear-gradient(145deg,#f0d58c,#a77b37);color:#14251c;box-shadow:0 8px 24px rgba(204,164,85,.2)}
+        .creator-credits-kicker{display:block;margin-bottom:4px;color:#e6c77e;font-size:10px;font-weight:800;letter-spacing:1.55px}
+        .creator-credits-title{margin:0;font-size:23px;line-height:1.16;letter-spacing:-.55px}
+        .creator-credits-intro{margin:21px 0 17px;color:#d7e0d8;font-size:14px;line-height:1.55}
+        .creator-credits-intro strong{color:#fff5dc}
+        .creator-credits-services{display:grid;gap:9px;margin:0 0 19px}
+        .creator-credits-service{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border:1px solid rgba(185,211,190,.12);border-radius:14px;background:rgba(255,255,255,.035)}
+        .creator-credits-check{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:8px;background:rgba(76,194,135,.14);color:#7fe0a9;font-size:14px;font-weight:900}
+        .creator-credits-service b{display:block;margin:1px 0 3px;color:#f3e8c9;font-size:13px}
+        .creator-credits-service span{display:block;color:#b8c8bd;font-size:11.5px;line-height:1.4}
+        .creator-credits-cta{display:flex;min-height:49px;box-sizing:border-box;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border:0;border-radius:15px;background:#229ED9;color:white;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 8px 24px rgba(34,158,217,.22);transition:transform .18s,filter .18s}
+        .creator-credits-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+        .creator-credits-foot{margin:13px 0 0;text-align:center;color:#94a99b;font-size:11px;line-height:1.45}
+        @media(max-width:380px){.creator-credits-card{padding:21px 17px 18px;border-radius:22px}.creator-credits-title{font-size:21px}.creator-credits-intro{font-size:13px}}
+        @media(prefers-reduced-motion:reduce){.creator-credits-card{animation:none}.creator-credits-cta{transition:none}}
+      `}</style>
+      <section className="creator-credits-card" role="dialog" aria-modal="true" aria-labelledby="creator-credits-title">
+        <button className="creator-credits-close" type="button" aria-label="Close creator information" onClick={() => setOpen(false)}>
+          <X size={19}/>
+        </button>
+        <div className="creator-credits-accent"/>
+        <div className="creator-credits-brand">
+          <span className="creator-credits-mark"><Gift size={25}/></span>
+          <div>
+            <span className="creator-credits-kicker">BOX EARN · CREATOR</span>
+            <h2 className="creator-credits-title" id="creator-credits-title">Built by @dondeev</h2>
+          </div>
+        </div>
+        <p className="creator-credits-intro"><strong>Have an idea you want to bring to life?</strong><br/>I build digital products and custom technology for people and businesses.</p>
+        <div className="creator-credits-services">
+          {services.map(service => <div className="creator-credits-service" key={service.title}>
+            <span className="creator-credits-check">✓</span>
+            <div><b>{service.title}</b><span>{service.description}</span></div>
+          </div>)}
+        </div>
+        <a className="creator-credits-cta" href="https://t.me/dondeev" target="_blank" rel="noopener noreferrer">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M21.8 4.3 18.6 20c-.24 1.1-.88 1.36-1.78.85l-4.93-3.63-2.38 2.3c-.27.27-.5.5-1.02.5l.36-5.02 9.14-8.26c.4-.36-.09-.56-.62-.2L6.07 13.7l-4.82-1.5c-1.05-.33-1.07-1.05.22-1.56L20.3 3.2c.87-.32 1.63.21 1.5 1.1Z"/></svg>
+          Message me on Telegram
+          <ArrowUpRight size={16}/>
+        </a>
+        <p className="creator-credits-foot">Let’s build something great together.</p>
+      </section>
+    </div>,
+    document.body
+  );
+}
+
 function AirdropIcon({ size = 20, className = "" }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
     <path d="M3.2 9.1a8.8 8.8 0 0 1 17.6 0"/>
@@ -965,17 +1047,7 @@ export default function App() {
   const activityRef=useRef(null);
   const [withdrawOpen,setWithdrawOpen]=useState(false);
   const current=useMemo(()=>navItems.find(n=>n.id===active),[active]);
-  const [creditsDue,setCreditsDue]=useState(false);
-  const [creditsClosed,setCreditsClosed]=useState(false);
-  useEffect(()=>{
-    if(loading||!user)return;
-    let remaining=20000, started=0, timer;
-    const pause=()=>{if(timer){clearTimeout(timer);timer=null;remaining=Math.max(0,remaining-(Date.now()-started));}};
-    const resume=()=>{if(document.visibilityState!=="visible"||timer)return;started=Date.now();timer=setTimeout(()=>{timer=null;setCreditsDue(true);},remaining);};
-    const visibility=()=>{if(document.visibilityState==="visible")resume();else pause();};
-    resume();document.addEventListener("visibilitychange",visibility);
-    return ()=>{pause();document.removeEventListener("visibilitychange",visibility);};
-  },[loading,Boolean(user)]);
+
 
 
   async function refreshData() {
@@ -1210,19 +1282,6 @@ export default function App() {
       <div className="distribution-note"><ShieldCheck size={16}/><span><b>No action is needed right now.</b> Keep your wallet details safe and watch BOX EARN announcements for official distribution updates.</span></div>
       <button type="button" className="distribution-close-button" onClick={()=>setWithdrawOpen(false)}>Got it <ArrowRight size={16}/></button>
     </section></div>,document.body)}
-    {creditsDue&&!creditsClosed&&!onboardingOpen&&!rewardModalOpen&&!claimSuccessOpen&&!watchingAd&&
-      createPortal(<div style={{position:"fixed",inset:0,zIndex:10000,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:18}} onClick={()=>setCreditsClosed(true)}>
-        <section role="dialog" aria-modal="true" aria-label="BOX EARN developer credits" onClick={e=>e.stopPropagation()} style={{position:"relative",boxSizing:"border-box",width:"100%",maxWidth:360,padding:20,borderRadius:22,border:"1px solid #88784d",background:"linear-gradient(145deg,#263126,#0d201c)",color:"#f5f3e9",boxShadow:"0 16px 50px #0008"}}>
-          <button type="button" aria-label="Close developer credits" onClick={()=>setCreditsClosed(true)} style={{position:"absolute",right:12,top:12,background:"transparent",border:0,color:"#e2d8b9",padding:6}}><X size={20}/></button>
-          <div style={{height:4,borderRadius:8,background:"linear-gradient(90deg,#6ee7b7,#e8c77d,#a78bfa)",margin:"0 32px 18px 0"}}/>
-          <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <span style={{display:"grid",placeItems:"center",width:44,height:44,borderRadius:14,background:"linear-gradient(135deg,#e8c77d,#8f6b32)",color:"#14241d"}}><Gift size={24}/></span>
-            <div><div style={{fontSize:11,letterSpacing:1.3,color:"#e8c77d",fontWeight:700}}>BOX EARN · CREATOR</div><h2 style={{fontSize:22,margin:"3px 0 0"}}>Built by @dondeev</h2></div>
-          </div>
-          <p style={{fontSize:15,fontWeight:700,margin:"18px 0 5px"}}>Want your own Telegram mini app?</p>
-          <p style={{fontSize:13,lineHeight:1.45,color:"#c9d4cc",margin:"0 0 16px"}}>Get a custom bot or the BOX EARN source code.</p>
-          <a href="https://t.me/dondeev" target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:9,padding:"13px 14px",borderRadius:14,background:"linear-gradient(100deg,#f1d78d,#c7a052)",boxShadow:"0 4px 18px #d9b96c35",color:"#15221a",fontWeight:800,textDecoration:"none"}}><Send size={17}/> Message on Telegram <ArrowUpRight size={16}/></a>
-        </section>
-      </div>,document.body)}
+
   </div>;
 }
