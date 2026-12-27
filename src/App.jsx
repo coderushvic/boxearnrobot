@@ -1214,10 +1214,14 @@ export default function App() {
       createPortal(<div style={{position:"fixed",inset:0,zIndex:10000,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:18}} onClick={()=>setCreditsClosed(true)}>
         <section role="dialog" aria-modal="true" aria-label="BOX EARN developer credits" onClick={e=>e.stopPropagation()} style={{position:"relative",boxSizing:"border-box",width:"100%",maxWidth:360,padding:20,borderRadius:22,border:"1px solid #88784d",background:"linear-gradient(145deg,#263126,#0d201c)",color:"#f5f3e9",boxShadow:"0 16px 50px #0008"}}>
           <button type="button" aria-label="Close developer credits" onClick={()=>setCreditsClosed(true)} style={{position:"absolute",right:12,top:12,background:"transparent",border:0,color:"#e2d8b9",padding:6}}><X size={20}/></button>
-          <div style={{fontSize:11,letterSpacing:1.4,color:"#e8c77d",fontWeight:700}}>BOX EARN · DEVELOPER CREDITS</div>
-          <h2 style={{fontSize:21,margin:"10px 0 6px"}}>Built by @dondeev</h2>
-          <p style={{fontSize:14,lineHeight:1.45,color:"#c9d4cc",margin:"0 0 14px"}}>Need a Telegram bot, mini app or this project’s source code? Message me.</p>
-          <a href="https://t.me/dondeev" target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"11px 14px",borderRadius:12,background:"#d9b96c",color:"#15221a",fontWeight:700,textDecoration:"none"}}><Send size={16}/> Message on Telegram</a>
+          <div style={{height:4,borderRadius:8,background:"linear-gradient(90deg,#6ee7b7,#e8c77d,#a78bfa)",margin:"0 32px 18px 0"}}/>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <span style={{display:"grid",placeItems:"center",width:44,height:44,borderRadius:14,background:"linear-gradient(135deg,#e8c77d,#8f6b32)",color:"#14241d"}}><Gift size={24}/></span>
+            <div><div style={{fontSize:11,letterSpacing:1.3,color:"#e8c77d",fontWeight:700}}>BOX EARN · CREATOR</div><h2 style={{fontSize:22,margin:"3px 0 0"}}>Built by @dondeev</h2></div>
+          </div>
+          <p style={{fontSize:15,fontWeight:700,margin:"18px 0 5px"}}>Want your own Telegram mini app?</p>
+          <p style={{fontSize:13,lineHeight:1.45,color:"#c9d4cc",margin:"0 0 16px"}}>Get a custom bot or the BOX EARN source code.</p>
+          <a href="https://t.me/dondeev" target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:9,padding:"13px 14px",borderRadius:14,background:"linear-gradient(100deg,#f1d78d,#c7a052)",boxShadow:"0 4px 18px #d9b96c35",color:"#15221a",fontWeight:800,textDecoration:"none"}}><Send size={17}/> Message on Telegram <ArrowUpRight size={16}/></a>
         </section>
       </div>,document.body)}
   </div>;
