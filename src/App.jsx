@@ -77,7 +77,7 @@ export function CreatorCreditsPopup() {
           <span className="creator-credits-mark"><Gift size={25}/></span>
           <div>
             <span className="creator-credits-kicker">BOX EARN · CREATOR</span>
-            <h2 className="creator-credits-title" id="creator-credits-title">Built by @dondeev</h2>
+            <h2 className="creator-credits-title" id="creator-credits-title">This Telegram bot is built by @dondeev</h2>
           </div>
         </div>
         <p className="creator-credits-intro"><strong>Have an idea you want to bring to life?</strong><br/>I build digital products and custom technology for people and businesses.</p>
